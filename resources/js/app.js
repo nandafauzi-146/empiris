@@ -1,3 +1,8 @@
+import Alpine from 'alpinejs';
+
+window.Alpine = Alpine;
+Alpine.start();
+
 const menuButton = document.querySelector('[data-mobile-menu-button]');
 const mobileMenu = document.querySelector('#mobile-menu');
 const scrollHeader = document.querySelector('[data-scroll-header]');
