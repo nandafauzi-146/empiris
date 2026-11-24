@@ -415,14 +415,11 @@
                 </div>
             </section>
 
-            <x-why-empirise />
-
-            <section class="content-section content-section-tint">
+            <section class="content-section content-section-tint" id="testimoni">
                 <div class="page-shell">
                     <x-section-heading
                         eyebrow="TESTIMONI TERBARU"
                         title="Apa kata klien kami"
-                        align="left"
                     />
                     <div class="testimonial-grid">
                         @foreach ($testimonials as [$quote, $author])
@@ -431,6 +428,8 @@
                     </div>
                 </div>
             </section>
+
+            <x-why-empirise />
 
             <section class="content-section page-shell" id="klien">
                 <x-section-heading

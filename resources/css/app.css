@@ -2193,10 +2193,12 @@ button {
 
 .content-section {
     padding-block: var(--spacing-public-section-y);
+    color: var(--color-ink);
 }
 
 .content-section-tint {
     background: var(--color-surface-tint);
+    color: var(--color-ink);
 }
 
 .section-heading {
@@ -2206,6 +2208,7 @@ button {
     gap: var(--spacing-small-gap);
     margin: 0 auto var(--spacing-section-heading-bottom);
     text-align: center;
+    color: var(--color-ink);
 }
 
 .section-heading-left {
@@ -2223,6 +2226,7 @@ button {
     font-size: var(--text-section-title);
     font-weight: 600;
     line-height: var(--leading-section);
+    color: var(--color-ink);
 }
 
 .section-subtitle {
