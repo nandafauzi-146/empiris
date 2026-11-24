@@ -415,18 +415,6 @@
                 </div>
             </section>
 
-            <section class="content-section page-shell" id="klien">
-                <x-section-heading
-                    eyebrow="KLIEN KAMI"
-                    title="Dipercaya berbagai instansi dan perusahaan"
-                />
-                <div class="client-grid">
-                    @foreach ($clients as $client)
-                        <x-client-logo :name="$client" />
-                    @endforeach
-                </div>
-            </section>
-
             <x-why-empirise />
 
             <section class="content-section content-section-tint">
@@ -441,6 +429,18 @@
                             <x-testimonial-card :quote="$quote" :author="$author" />
                         @endforeach
                     </div>
+                </div>
+            </section>
+
+            <section class="content-section page-shell" id="klien">
+                <x-section-heading
+                    eyebrow="KLIEN KAMI"
+                    title="Dipercaya berbagai instansi dan perusahaan"
+                />
+                <div class="client-grid">
+                    @foreach ($clients as $client)
+                        <x-client-logo :name="$client" />
+                    @endforeach
                 </div>
             </section>
 
