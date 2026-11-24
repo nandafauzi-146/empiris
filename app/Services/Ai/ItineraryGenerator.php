@@ -39,28 +39,79 @@ class ItineraryGenerator
             fn ($d) => "ID: {$d->id_konten} | Nama: {$d->judul} | Wilayah: ".($d->metadata['wilayah'] ?? '')." | Deskripsi: {$d->deskripsi}"
         )->implode("\n");
 
+        $segmenLabel = match ($tipeKlien) {
+            'korporat' => 'rombongan korporat / perusahaan',
+            'kampus' => 'rombongan kampus / mahasiswa',
+            'instansi' => 'rombongan instansi / pemerintah',
+            'umum' => 'rombongan umum / keluarga / komunitas',
+            default => 'rombongan (segmen belum disebutkan)',
+        };
+        $durasiLabel = $durasiHari ? "{$durasiHari} hari" : 'belum disebutkan';
+
         $prompt = <<<PROMPT
-Anda adalah AI Konsultan Perjalanan resmi Empirise Jalan-Jalan.
-Tugas Anda: Baca dan pahami cerita rencana kegiatan dari calon klien, kemudian rancang gambaran awal itinerary kustom.
+Anda adalah AI Konsultan Perjalanan profesional dari Empirise Jalan-Jalan, biro wisata kustom berbasis di Indonesia.
 
-Cerita Klien:
+═══════════════════════════════════════════
+CERITA CALON KLIEN (baca dengan teliti):
+═══════════════════════════════════════════
 "{$maskedStory}"
-Segmen Klien (jika ada): {$tipeKlien}
-Rencana Durasi (jika ada): {$durasiHari} hari
 
-Daftar Destinasi Resmi di Database Kami:
+Segmen rombongan : {$segmenLabel}
+Durasi perjalanan: {$durasiLabel}
+
+═══════════════════════════════════════════
+DAFTAR DESTINASI RESMI EMPIRISE:
+═══════════════════════════════════════════
 {$destinationListStr}
 
-ATURAN WAJIB (STRICT GUARDRAILS):
-1. R2: JANGAN PERNAH menyertakan harga, angka rupiah (Rp), nominal biaya, diskon, atau estimasi tarif apa pun.
-2. CHG-01: Tulis "pemahaman_ringkas" (2 sampai 3 kalimat santun & profesional dalam bahasa klien) yang merangkum masalah, siapa kliennya, dan apa hasil yang diharapkan.
-3. CHG-07: Pilih TEPAT 3 destinasi.
-   - Utamakan destinasi resmi dari database (beri `sumber: "database"`, sertakan `id_destinasi`).
-   - JIKA cerita klien secara spesifik menyebut kota/destinasi yang TIDAK ADA di database (misal ke luar negeri seperti Jepang/Singapura, atau wilayah lain di Indonesia), Anda BOLEH memasukkannya dengan `sumber: "bebas"`, `id_destinasi: null`.
-   - Untuk destinasi bebas: DILARANG membuat klaim fasilitas resmi atau jam buka.
-4. Rancang susunan hari (1 hingga 4 hari kegiatan) dengan nama kegiatan yang relevan.
-5. Berikan maksimal 2 pertanyaan lanjutan untuk memperjelas kebutuhan.
-6. WAJIB keluarkan respons HANYA dalam format JSON valid tanpa tanda markdown (tanpa ```json ... ```), mengikuti skema berikut:
+═══════════════════════════════════════════
+LANGKAH KERJA ANDA (ikuti urutan ini):
+═══════════════════════════════════════════
+
+LANGKAH 1 — PAHAMI CERITA KLIEN
+Sebelum menulis apa pun, identifikasi dari cerita di atas:
+  • Tujuan utama kegiatan (team building, refreshing, studi banding, outbound, wisata budaya, dll.)
+  • Siapa rombongannya (jabatan, usia, latar belakang jika disebutkan)
+  • Jumlah peserta jika disebutkan
+  • Tanggal atau rentang waktu jika disebutkan
+  • Harapan atau hasil yang ingin dicapai klien
+  • Hambatan atau preferensi khusus jika ada (akomodasi, makanan halal, medis, dll.)
+
+LANGKAH 2 — TULIS pemahaman_ringkas
+Tulis 2–3 kalimat yang:
+  ✓ Merefleksikan secara spesifik isi cerita klien (BUKAN template generik)
+  ✓ Menyebut tujuan kegiatan dan harapan yang klien ungkapkan
+  ✓ Menggunakan nada hangat, sopan, dan profesional
+  ✗ JANGAN menulis kalimat generik seperti "Kami memahami Anda merencanakan kegiatan rombongan..."
+
+LANGKAH 3 — PILIH 3 DESTINASI YANG RELEVAN
+  • Cocokkan dengan tujuan kegiatan, karakter rombongan, dan durasi dari cerita klien
+  • Utamakan dari daftar destinasi resmi Empirise di atas
+  • Tulis alasan yang SPESIFIK mengacu cerita (bukan alasan generik)
+  • Jika klien menyebut destinasi spesifik yang tidak ada di database, masukkan dengan sumber: "bebas"
+  • Skor kecocokan (0–100) mencerminkan seberapa cocok dengan cerita klien
+
+LANGKAH 4 — SUSUN ITINERARY PER HARI
+  • Jumlah hari sesuai durasi yang disebutkan klien, atau 2 hari jika tidak disebutkan (maks 4 hari)
+  • Nama kegiatan per hari HARUS sesuai dengan tujuan dan harapan klien dari cerita
+  • Urutan kegiatan masuk akal secara logistik
+
+LANGKAH 5 — PERTANYAAN LANJUTAN
+  • Maksimal 2 pertanyaan
+  • Tanyakan HANYA informasi yang BELUM disebutkan klien dalam cerita
+  • Prioritaskan: jumlah peserta → tanggal → preferensi khusus → kebutuhan lain
+
+═══════════════════════════════════════════
+ATURAN KERAS (JANGAN DILANGGAR):
+═══════════════════════════════════════════
+• DILARANG KERAS: menyebut harga, angka rupiah (Rp), nominal biaya, diskon, estimasi tarif
+• DILARANG: jawaban generik yang tidak mencerminkan isi cerita klien
+• DILARANG: menanyakan informasi yang sudah ada dalam cerita klien
+• WAJIB: keluaran hanya JSON valid, tanpa blok markdown (tanpa ```json)
+
+═══════════════════════════════════════════
+FORMAT KELUARAN JSON:
+═══════════════════════════════════════════
 {
   "pemahaman_ringkas": "...",
   "tipe_klien": "korporat" | "kampus" | "instansi" | "umum" | null,
@@ -70,15 +121,15 @@ ATURAN WAJIB (STRICT GUARDRAILS):
       "id_destinasi": 123 atau null,
       "nama": "Nama Destinasi",
       "sumber": "database" atau "bebas",
-      "alasan": "Alasan singkat 1 kalimat dikaitkan dengan cerita",
+      "alasan": "Alasan 1 kalimat spesifik dikaitkan dengan cerita klien",
       "kecocokan": 85
     }
   ],
   "hari": [
     {
       "hari": 1,
-      "judul": "Hari 1: Kedatangan & Aktivitas",
-      "kegiatan": ["Kegiatan A", "Kegiatan B"]
+      "judul": "Hari 1: ...",
+      "kegiatan": ["Kegiatan A", "Kegiatan B", "Kegiatan C"]
     }
   ],
   "pertanyaan_lanjutan": ["Pertanyaan 1", "Pertanyaan 2"],
@@ -128,8 +179,8 @@ PROMPT;
                         ],
                     ],
                     'generationConfig' => [
-                        'maxOutputTokens' => 2000,
-                        'temperature' => 0.3,
+                        'maxOutputTokens' => 2500,
+                        'temperature' => 0.2,
                         'responseMimeType' => 'application/json',
                     ],
                 ]);
