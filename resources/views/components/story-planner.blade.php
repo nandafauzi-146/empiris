@@ -110,12 +110,7 @@
     <div class="page-shell max-w-5xl mx-auto px-4 sm:px-6">
         <!-- Section Header -->
         <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-red-50 text-[#d32f2f] border border-red-200/80 shadow-xs mb-3.5 transition-all">
-                <span class="inline-block w-2 h-2 rounded-full bg-[#d32f2f] animate-pulse"></span>
-                <span>Eksplorasi Ide & Rencana Kegiatan</span>
-                <span class="text-neutral-300">|</span>
-                <span class="text-neutral-600 font-normal">Gratis Tanpa Login</span>
-            </div>
+
 
             <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight leading-tight">
                 Ceritakan Rencana Anda, <br class="hidden sm:inline">
