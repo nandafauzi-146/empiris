@@ -491,14 +491,7 @@
                                 <div>
                                     <div class="flex items-start justify-between gap-2 mb-3">
                                         <span class="w-6 h-6 rounded-full bg-red-100 text-[#d32f2f] text-xs font-bold flex items-center justify-center" x-text="idx + 1"></span>
-                                        <span :class="dest.sumber === 'bebas' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'" class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border flex items-center space-x-1">
-                                            <template x-if="dest.sumber === 'bebas'">
-                                                <span>✨ Tujuan Bebas</span>
-                                            </template>
-                                            <template x-if="dest.sumber !== 'bebas'">
-                                                <span>✓ Database Resmi</span>
-                                            </template>
-                                        </span>
+
                                     </div>
                                     <h5 class="font-extrabold text-gray-900 text-base group-hover:text-[#d32f2f] transition mb-2" x-text="dest.nama"></h5>
                                     <p class="text-xs text-gray-600 leading-relaxed mb-4" x-text="dest.alasan"></p>
