@@ -2193,10 +2193,12 @@ button {
 
 .content-section {
     padding-block: var(--spacing-public-section-y);
+    color: var(--color-ink);
 }
 
 .content-section-tint {
     background: var(--color-surface-tint);
+    color: var(--color-ink);
 }
 
 .section-heading {
@@ -2220,6 +2222,7 @@ button {
 
 .section-heading h2 {
     margin: 0;
+    color: var(--color-ink);
     font-size: var(--text-section-title);
     font-weight: 600;
     line-height: var(--leading-section);
