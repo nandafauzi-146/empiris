@@ -2193,6 +2193,7 @@ button {
 
 .content-section {
     padding-block: var(--spacing-public-section-y);
+    background: var(--color-surface);
     color: var(--color-ink);
 }
 

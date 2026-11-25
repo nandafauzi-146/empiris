@@ -432,15 +432,17 @@
                 </div>
             </section>
 
-            <section class="content-section page-shell" id="klien">
-                <x-section-heading
-                    eyebrow="KLIEN KAMI"
-                    title="Dipercaya berbagai instansi dan perusahaan"
-                />
-                <div class="client-grid">
-                    @foreach ($clients as $client)
-                        <x-client-logo :name="$client" />
-                    @endforeach
+            <section class="content-section" id="klien">
+                <div class="page-shell">
+                    <x-section-heading
+                        eyebrow="KLIEN KAMI"
+                        title="Dipercaya berbagai instansi dan perusahaan"
+                    />
+                    <div class="client-grid">
+                        @foreach ($clients as $client)
+                            <x-client-logo :name="$client" />
+                        @endforeach
+                    </div>
                 </div>
             </section>
 
