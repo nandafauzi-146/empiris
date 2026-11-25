@@ -360,82 +360,116 @@
 
         <!-- HASIL REKOMENDASI AI (Dihasilkan Dinamis) -->
         <div id="hasil-rekomendasi-ai" x-show="result" x-cloak class="mt-12 bg-white rounded-3xl shadow-xl shadow-gray-200/60 border border-gray-200 overflow-hidden transition-all duration-300">
-            <!-- Header Hasil dengan Gradient Empirise & Badge Gambaran Awal -->
+            <!-- Header Hasil dengan Gradient Empirise & Ringkasan Cepat -->
             <div class="bg-gradient-to-r from-[#d32f2f] via-[#c62828] to-[#991b1b] p-6 sm:p-8 text-white relative">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                    <div class="flex items-center space-x-2">
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white tracking-wide uppercase shadow-xs">
-                            <svg class="w-3.5 h-3.5 text-white mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
-                            <span>Gambaran Awal &bull; Rekomendasi AI</span>
-                        </span>
-                    </div>
-                    <span class="text-xs text-white/90 bg-black/20 px-3 py-1 rounded-full font-medium">
-                        Tanpa Komitmen Biaya
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white tracking-wide uppercase shadow-xs">
+                        <svg class="w-3.5 h-3.5 text-white mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                        <span>Gambaran Awal &bull; Rekomendasi AI</span>
                     </span>
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+                        <span class="bg-black/20 px-3 py-1 rounded-full text-white/95 inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <span x-text="(result?.destinasi?.length || 0) + ' Opsi Destinasi'"></span>
+                        </span>
+                        <span x-show="result?.hari?.length" class="bg-black/20 px-3 py-1 rounded-full text-white/95 inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <span x-text="(result?.hari?.length || 0) + ' Hari Rencana'"></span>
+                        </span>
+                        <span class="bg-black/20 px-3 py-1 rounded-full text-white/95">Tanpa Komitmen Biaya</span>
+                    </div>
                 </div>
                 <h3 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight">
-                    Konsep & Gambaran Rencana Perjalanan Anda
+                    Konsep &amp; Gambaran Rencana Perjalanan Anda
                 </h3>
-                <p class="text-xs sm:text-sm text-white/80 mt-1 max-w-2xl">
-                    Dirancang secara instan oleh AI Empirise berdasarkan kebutuhan spesifik dan preferensi cerita yang Anda sampaikan.
+                <p class="text-xs sm:text-sm text-white/85 mt-1.5 max-w-2xl leading-relaxed">
+                    Disusun khusus dari cerita dan preferensi rombongan Anda sebagai panduan awal sebelum konsultasi resmi bersama tim Empirise.
                 </p>
             </div>
 
-            <div class="p-6 sm:p-8 lg:p-10 space-y-8">
+            <div class="p-6 sm:p-8 lg:p-10 space-y-9">
                 <!-- 1. YANG KAMI PAHAMI DARI CERITA ANDA (CHG-01 Wajib) -->
-                <div class="bg-gradient-to-br from-rose-50/70 via-white to-amber-50/30 border-2 border-rose-200/70 rounded-2xl p-5 sm:p-6 shadow-xs">
-                    <div class="flex items-center space-x-2 text-[#d32f2f] font-bold text-sm mb-3">
-                        <div class="w-7 h-7 rounded-lg bg-red-100 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 text-[#d32f2f]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="bg-gradient-to-br from-rose-50/70 via-white to-amber-50/30 border border-rose-200/80 rounded-2xl p-5 sm:p-6 shadow-xs">
+                    <div class="flex items-center gap-3 mb-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-red-100 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5 text-[#d32f2f]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
                             </svg>
                         </div>
-                        <span class="tracking-tight">Yang Kami Pahami dari Cerita Anda</span>
+                        <div>
+                            <h4 class="text-sm sm:text-base font-bold text-gray-900 tracking-tight">Yang Kami Pahami dari Cerita Anda</h4>
+                            <p class="text-xs text-gray-500">Ringkasan kebutuhan utama yang ditangkap AI dari deskripsi Anda</p>
+                        </div>
                     </div>
 
-                    <p class="text-sm sm:text-base text-gray-800 leading-relaxed italic bg-white/80 p-4 rounded-xl border border-rose-100 shadow-2xs" x-text="result?.pemahaman_ringkas"></p>
-                    
+                    <p class="text-sm sm:text-base text-gray-800 leading-relaxed bg-white p-4 sm:p-5 rounded-xl border border-rose-100 shadow-2xs" x-text="result?.pemahaman_ringkas"></p>
+
                     <div class="mt-4 flex flex-wrap gap-2 items-center text-xs text-gray-600">
-                        <span class="font-bold text-gray-800">Layanan yang Disarankan:</span>
+                        <span class="font-bold text-gray-800 mr-1">Layanan yang Disarankan:</span>
                         <template x-for="(layanan, idx) in result?.layanan_disarankan || []" :key="idx">
-                            <span class="bg-white px-3 py-1 rounded-full border border-rose-200 text-rose-800 font-semibold shadow-2xs inline-flex items-center space-x-1">
-                                <svg class="w-3 h-3 text-[#d32f2f]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                            <span class="bg-white px-3 py-1.5 rounded-full border border-rose-200 text-rose-800 font-semibold shadow-2xs inline-flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5 text-[#d32f2f]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
                                 <span x-text="layanan"></span>
                             </span>
                         </template>
                     </div>
                 </div>
 
-                <!-- 2. TIGA DESTINASI PILIHAN (CHG-07 Destinasi Bebas / Database) -->
+                <!-- 2. TIGA DESTINASI PILIHAN DENGAN GAMBAR -->
                 <div>
-                    <div class="flex items-center justify-between mb-4">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
                         <div>
                             <h4 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight">
-                                Tiga Destinasi yang Paling Sesuai
+                                Tiga Rekomendasi Destinasi Paling Sesuai
                             </h4>
-                            <p class="text-xs text-gray-500">Dipilih berdasarkan kesesuaian cerita rombongan dan ketersediaan layanan</p>
+                            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Dipilih berdasarkan karakter rombongan, tujuan kegiatan, dan kenyamanan perjalanan</p>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                         <template x-for="(dest, idx) in result?.destinasi || []" :key="idx">
-                            <div class="border-2 border-gray-200 rounded-2xl p-5 bg-white hover:border-red-300 hover:shadow-md transition flex flex-col justify-between group">
+                            <div class="border border-gray-200 rounded-2xl bg-white hover:border-red-300 hover:shadow-lg transition-all duration-200 flex flex-col justify-between overflow-hidden group">
                                 <div>
-                                    <div class="flex items-start justify-between gap-2 mb-3">
-                                        <span class="w-6 h-6 rounded-full bg-red-100 text-[#d32f2f] text-xs font-bold flex items-center justify-center" x-text="idx + 1"></span>
+                                    <!-- Gambar Hero Destinasi -->
+                                    <div class="relative h-44 w-full bg-gray-100 overflow-hidden">
+                                        <img
+                                            :src="dest.gambar_url || '{{ asset('images/figma/hero-solo.png') }}'"
+                                            :alt="dest.nama"
+                                            loading="lazy"
+                                            onerror="this.onerror=null;this.src='{{ asset('images/figma/hero-solo.png') }}';"
+                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                        >
+                                        <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"></div>
 
+                                        <!-- Badge Peringkat -->
+                                        <span class="absolute top-3 left-3 h-7 px-2.5 rounded-full bg-white/95 text-[#d32f2f] text-xs font-extrabold inline-flex items-center gap-1 shadow-sm">
+                                            <span x-text="'Pilihan #' + (idx + 1)"></span>
+                                        </span>
+
+                                        <!-- Badge Kecocokan -->
+                                        <span class="absolute top-3 right-3 h-7 px-2.5 rounded-full bg-[#d32f2f]/95 text-white text-xs font-bold inline-flex items-center shadow-sm" x-text="dest.kecocokan + '% Cocok'"></span>
+
+                                        <!-- Nama Destinasi di atas gradasi bawah gambar untuk keterbacaan instan -->
+                                        <div class="absolute bottom-3 left-4 right-4">
+                                            <h5 class="font-extrabold text-white text-base sm:text-lg leading-snug drop-shadow-sm" x-text="dest.nama"></h5>
+                                        </div>
                                     </div>
-                                    <h5 class="font-extrabold text-gray-900 text-base group-hover:text-[#d32f2f] transition mb-2" x-text="dest.nama"></h5>
-                                    <p class="text-xs text-gray-600 leading-relaxed mb-4" x-text="dest.alasan"></p>
+
+                                    <!-- Alasan Pemilihan -->
+                                    <div class="p-5 pb-4">
+                                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Alasan Direkomendasikan</p>
+                                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed" x-text="dest.alasan"></p>
+                                    </div>
                                 </div>
 
-                                <div class="pt-3 border-t border-gray-100">
+                                <!-- Indikator Kesesuaian -->
+                                <div class="px-5 pb-5 pt-3 border-t border-gray-100 bg-gray-50/50">
                                     <div class="flex items-center justify-between text-xs mb-1.5">
-                                        <span class="text-gray-500 font-medium">Tingkat Kesesuaian</span>
+                                        <span class="text-gray-500 font-medium">Tingkat Kesesuaian Cerita</span>
                                         <span class="font-extrabold text-[#d32f2f]" x-text="dest.kecocokan + '%'"></span>
                                     </div>
-                                    <div class="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
-                                        <div class="bg-[#d32f2f] h-1.5 rounded-full" :style="'width: ' + dest.kecocokan + '%'"></div>
+                                    <div class="w-full bg-gray-200/80 rounded-full h-2 overflow-hidden">
+                                        <div class="bg-[#d32f2f] h-2 rounded-full transition-all duration-500" :style="'width: ' + dest.kecocokan + '%'"></div>
                                     </div>
                                 </div>
                             </div>
@@ -445,12 +479,12 @@
 
                 <!-- 3. SUSUNAN HARI KEGIATAN (ITINERARY TIMELINE) -->
                 <div x-show="result?.hari && result.hari.length > 0" class="pt-2">
-                    <div class="flex items-center justify-between mb-4">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
                         <div>
                             <h4 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight">
                                 Gambaran Rencana Hari Kegiatan
                             </h4>
-                            <p class="text-xs text-gray-500">Estimasi pembagian kegiatan per hari yang fleksibel disesuaikan</p>
+                            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Pembagian alur kegiatan harian yang fleksibel untuk disesuaikan kembali bersama tim kami</p>
                         </div>
                     </div>
 
@@ -458,8 +492,8 @@
                     <div class="flex border-b border-gray-200 space-x-2 mb-5 overflow-x-auto pb-1 scrollbar-none">
                         <template x-for="day in result?.hari || []" :key="day.hari">
                             <button type="button" @click="activeDay = day.hari"
-                                :class="activeDay === day.hari ? 'border-[#d32f2f] text-[#d32f2f] bg-red-50/70 font-bold' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'"
-                                class="py-2.5 px-4 rounded-t-xl border-b-2 text-xs sm:text-sm whitespace-nowrap transition cursor-pointer flex items-center space-x-1.5">
+                                :class="activeDay === day.hari ? 'border-[#d32f2f] text-[#d32f2f] bg-red-50/80 font-bold' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'"
+                                class="py-2.5 px-4 rounded-t-xl border-b-2 text-xs sm:text-sm whitespace-nowrap transition cursor-pointer inline-flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full" :class="activeDay === day.hari ? 'bg-[#d32f2f]' : 'bg-gray-300'"></span>
                                 <span x-text="'Hari ' + day.hari"></span>
                             </button>
@@ -468,17 +502,20 @@
 
                     <!-- Isi Kegiatan Hari Terpilih dengan Timeline UI -->
                     <template x-for="day in result?.hari || []" :key="day.hari">
-                        <div x-show="activeDay === day.hari" class="bg-gray-50 rounded-2xl p-5 sm:p-6 border border-gray-200">
-                            <div class="flex items-center space-x-2.5 mb-4">
-                                <span class="px-2.5 py-1 rounded-lg bg-red-600 text-white font-bold text-xs" x-text="'Hari ' + day.hari"></span>
+                        <div x-show="activeDay === day.hari" class="bg-gray-50/90 rounded-2xl p-5 sm:p-6 border border-gray-200">
+                            <div class="flex flex-wrap items-center gap-2.5 mb-5">
+                                <span class="px-3 py-1 rounded-lg bg-[#d32f2f] text-white font-bold text-xs" x-text="'Hari ' + day.hari"></span>
                                 <h5 class="font-extrabold text-gray-900 text-sm sm:text-base" x-text="day.judul"></h5>
                             </div>
 
-                            <div class="relative pl-6 sm:pl-8 space-y-3.5 before:content-[''] before:absolute before:left-2 sm:before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-red-200">
+                            <div class="relative pl-7 sm:pl-9 space-y-3.5 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-red-200">
                                 <template x-for="(keg, kidx) in day.kegiatan" :key="kidx">
-                                    <div class="relative flex items-start space-x-3">
-                                        <div class="absolute -left-6 sm:-left-8 top-1.5 w-3 h-3 rounded-full bg-white border-2 border-[#d32f2f]"></div>
-                                        <div class="bg-white p-3.5 rounded-xl border border-gray-200 shadow-2xs w-full text-xs sm:text-sm text-gray-700 leading-relaxed font-medium" x-text="keg"></div>
+                                    <div class="relative flex items-start gap-3">
+                                        <div class="absolute -left-7 sm:-left-9 top-2 w-5 h-5 rounded-full bg-white border-2 border-[#d32f2f] text-[#d32f2f] text-[10px] font-bold flex items-center justify-center shadow-2xs" x-text="kidx + 1"></div>
+                                        <div class="bg-white p-4 rounded-xl border border-gray-200/90 shadow-2xs w-full">
+                                            <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1" x-text="'Agenda ' + (kidx + 1)"></div>
+                                            <div class="text-xs sm:text-sm text-gray-800 leading-relaxed font-medium" x-text="keg"></div>
+                                        </div>
                                     </div>
                                 </template>
                             </div>
@@ -487,19 +524,24 @@
                 </div>
 
                 <!-- 4. PERTANYAAN LANJUTAN DARI AI -->
-                <div x-show="result?.pertanyaan_lanjutan && result.pertanyaan_lanjutan.length > 0" class="bg-gray-50 p-5 rounded-2xl border border-gray-200">
-                    <div class="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-gray-800 mb-2">
-                        <svg class="w-4 h-4 text-[#d32f2f]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Pertanyaan Pendukung untuk Konsultasi Resmi:</span>
+                <div x-show="result?.pertanyaan_lanjutan && result.pertanyaan_lanjutan.length > 0" class="bg-gray-50 p-5 sm:p-6 rounded-2xl border border-gray-200">
+                    <div class="flex items-center gap-2.5 mb-3.5">
+                        <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4 text-[#d32f2f]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-800">Pertanyaan Pendukung untuk Konsultasi Resmi</h4>
+                            <p class="text-xs text-gray-500">Detail tambahan yang membantu tim kami menyiapkan penawaran lebih akurat</p>
+                        </div>
                     </div>
-                    <ul class="space-y-1.5 text-xs text-gray-700 list-none">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <template x-for="(tanya, tidx) in result.pertanyaan_lanjutan" :key="tidx">
-                            <li class="flex items-start space-x-2">
-                                <span class="text-[#d32f2f] font-bold">&bull;</span>
+                            <div class="bg-white p-3.5 rounded-xl border border-gray-200/80 flex items-start gap-2.5 text-xs sm:text-sm text-gray-700 leading-relaxed shadow-2xs">
+                                <span class="w-5 h-5 rounded-full bg-red-50 text-[#d32f2f] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5" x-text="tidx + 1"></span>
                                 <span x-text="tanya"></span>
-                            </li>
+                            </div>
                         </template>
-                    </ul>
+                    </div>
                 </div>
 
                 <!-- 5. DISCLAIMER RESMI (REQ-ITN-09 & R2) -->

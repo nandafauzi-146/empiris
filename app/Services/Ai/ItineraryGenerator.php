@@ -7,6 +7,7 @@ namespace App\Services\Ai;
 use App\Models\AdminContent;
 use App\Models\RecommendationLog;
 use App\Services\PiiMasker;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -145,6 +146,18 @@ PROMPT;
             $result = $this->generateFallback($cleanStory, $tipeKlien, $durasiHari, $databaseDestinations);
         }
 
+        // Tambahkan gambar_url ke setiap destinasi (R2: tanpa harga)
+        if (! empty($result['destinasi'])) {
+            foreach ($result['destinasi'] as &$dest) {
+                $dest['gambar_url'] = $this->resolveDestinationImage(
+                    $dest['id_destinasi'] ?? null,
+                    $dest['nama'] ?? '',
+                    $databaseDestinations
+                );
+            }
+            unset($dest);
+        }
+
         $latencyMs = (int) round((microtime(true) - $startTime) * 1000);
 
         // Catat ke rekomendasi_log (R3: jangan catat PII mentah)
@@ -271,5 +284,51 @@ PROMPT;
             'disclaimer' => 'Gambaran awal ini disusun otomatis oleh AI untuk membantu perencanaan. Rincian final dan anggaran resmi akan disusun dan dikonfirmasi langsung oleh tim konsultan Empirise.',
             'gambaran_awal' => true,
         ];
+    }
+
+    /**
+     * Resolusi URL gambar destinasi dari metadata database atau aset statis kota.
+     *
+     * @param  Collection<int, AdminContent>  $dbDestinations
+     */
+    private function resolveDestinationImage(?int $idDestinasi, string $nama, $dbDestinations): string
+    {
+        if ($idDestinasi) {
+            $db = $dbDestinations->firstWhere('id_konten', $idDestinasi);
+            $foto = $db?->metadata['foto'] ?? $db?->metadata['gambar'] ?? null;
+            if (is_string($foto) && $foto !== '') {
+                return str_starts_with($foto, 'http') ? $foto : asset($foto);
+            }
+        }
+
+        $cityMap = [
+            'yogyakarta' => 'yogyakarta.png',
+            'jogja' => 'yogyakarta.png',
+            'yogya' => 'yogyakarta.png',
+            'bali' => 'bali.png',
+            'bandung' => 'bandung.png',
+            'malang' => 'malang.png',
+            'batu' => 'malang.png',
+            'solo' => 'solo.png',
+            'surakarta' => 'solo.png',
+            'dieng' => 'dieng.png',
+            'wonosobo' => 'dieng.png',
+            'banyuwangi' => 'banyuwangi.png',
+            'karimunjawa' => 'karimunjawa.png',
+            'labuan bajo' => 'labuan-bajo.png',
+            'bajo' => 'labuan-bajo.png',
+            'lombok' => 'lombok.png',
+            'jakarta' => 'jakarta.png',
+            'semarang' => 'semarang.png',
+        ];
+
+        $namaLower = mb_strtolower($nama);
+        foreach ($cityMap as $key => $file) {
+            if (str_contains($namaLower, $key)) {
+                return asset("images/figma/{$file}");
+            }
+        }
+
+        return asset('images/figma/hero-solo.png');
     }
 }
