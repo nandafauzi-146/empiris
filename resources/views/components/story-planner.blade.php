@@ -108,17 +108,12 @@
     }
 }">
     <div class="page-shell max-w-4xl mx-auto px-4 sm:px-6">
-        <!-- Section Header -->
-        <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
-            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight leading-tight">
-                Ceritakan Rencana Anda, <br class="hidden sm:inline">
-                <span class="text-[#d32f2f]">AI Kami Memahami Dulu Kebutuhannya</span>
-            </h2>
-
-            <p class="mt-2.5 text-sm sm:text-base text-neutral-600 leading-relaxed">
-                Tuliskan kebutuhan rombongan, suasana perjalanan, atau harapan Anda. AI Empirise akan merangkum esensi kebutuhan dan merancang draf rencana awal secara instan.
-            </p>
-        </div>
+        <!-- Section Header (selaras dengan komponen section-heading halaman utama) -->
+        <x-section-heading
+            eyebrow="RENCANA KEGIATAN AI"
+            title="Ceritakan Rencana Anda, AI Kami Memahami Dulu Kebutuhannya"
+            subtitle="Tuliskan kebutuhan rombongan, suasana perjalanan, atau harapan Anda. AI Empirise akan merangkum esensi kebutuhan dan merancang draf rencana awal secara instan."
+        />
 
         <!-- Form Card Input Cerita (Clean, Intuitive & User Friendly) -->
         <div id="form-cerita-klien" class="bg-white rounded-3xl shadow-xl shadow-gray-100/80 border border-gray-200/90 p-5 sm:p-8 lg:p-9 transition-all">
