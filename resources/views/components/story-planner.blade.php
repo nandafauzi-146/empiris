@@ -141,35 +141,37 @@
                 </div>
 
                 <!-- Contoh Cepat (Klik untuk Mencoba) -->
-                <div class="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
-                    <span class="text-gray-500 font-medium mr-1 flex items-center gap-1">
+                <div class="mt-3">
+                    <div class="flex items-center gap-1.5 text-xs text-gray-500 font-medium mb-2">
                         <svg class="w-3.5 h-3.5 text-[#d32f2f]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
-                        Contoh:
-                    </span>
-                    <template x-for="(sample, idx) in samples" :key="idx">
-                        <button type="button" @click="applySample(sample)"
-                            class="inline-flex items-center px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-red-50 text-gray-700 hover:text-[#d32f2f] border border-gray-200 hover:border-red-200 transition cursor-pointer">
-                            <span x-text="sample.label"></span>
-                        </button>
-                    </template>
+                        <span>Inspirasi cepat (klik untuk mencoba langsung):</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <template x-for="(sample, idx) in samples" :key="idx">
+                            <button type="button" @click="applySample(sample)"
+                                class="w-full h-10 px-3 rounded-xl bg-gray-50 hover:bg-red-50/70 text-gray-700 hover:text-[#d32f2f] border border-gray-200 hover:border-red-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer text-center truncate">
+                                <span class="truncate" x-text="sample.label"></span>
+                            </button>
+                        </template>
+                    </div>
                 </div>
             </div>
 
-            <!-- 2. Pilihan Pendukung: Segmen Rombongan & Durasi -->
-            <div class="pt-5 border-t border-gray-100 space-y-4 mb-6">
+            <!-- 2. Pilihan Pendukung: Segmen, Durasi & Fokus (Sistematis & Simetris) -->
+            <div class="pt-5 border-t border-gray-100 space-y-5 mb-6">
                 
-                <!-- Segmen Rombongan (Pill Buttons) -->
+                <!-- Segmen Rombongan (4 Kolom Simetris) -->
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                         Anda Mewakili Siapa? <span class="text-gray-400 font-normal lowercase">(opsional)</span>
                     </label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                         <!-- Korporat -->
                         <button type="button" @click="tipeKlien = (tipeKlien === 'korporat' ? '' : 'korporat')"
                             :class="tipeKlien === 'korporat'
                                 ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                            class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer flex items-center justify-center gap-2">
+                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
+                            class="w-full h-11 sm:h-12 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-2">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                             <span>Korporat / Kantor</span>
                         </button>
@@ -178,8 +180,8 @@
                         <button type="button" @click="tipeKlien = (tipeKlien === 'kampus' ? '' : 'kampus')"
                             :class="tipeKlien === 'kampus'
                                 ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                            class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer flex items-center justify-center gap-2">
+                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
+                            class="w-full h-11 sm:h-12 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-2">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5"></path></svg>
                             <span>Kampus / Kuliah</span>
                         </button>
@@ -188,8 +190,8 @@
                         <button type="button" @click="tipeKlien = (tipeKlien === 'instansi' ? '' : 'instansi')"
                             :class="tipeKlien === 'instansi'
                                 ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                            class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer flex items-center justify-center gap-2">
+                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
+                            class="w-full h-11 sm:h-12 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-2">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"></path></svg>
                             <span>Instansi / Dinas</span>
                         </button>
@@ -198,72 +200,123 @@
                         <button type="button" @click="tipeKlien = (tipeKlien === 'umum' ? '' : 'umum')"
                             :class="tipeKlien === 'umum'
                                 ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                            class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer flex items-center justify-center gap-2">
+                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
+                            class="w-full h-11 sm:h-12 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-2">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                             <span>Komunitas / Umum</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Durasi & Fokus Suasana (2 Kolom Ringkas) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                    <!-- Durasi -->
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                            Perkiraan Durasi
-                        </label>
-                        <div class="flex items-center gap-1.5">
-                            <div class="inline-flex rounded-xl bg-gray-100 p-1 border border-gray-200">
-                                <button type="button" @click="durasiHari = 1" :class="durasiHari === 1 ? 'bg-[#d32f2f] text-white font-bold shadow-xs' : 'text-gray-700 hover:text-gray-900'" class="px-3 py-1.5 text-xs rounded-lg transition cursor-pointer">1 Hari</button>
-                                <button type="button" @click="durasiHari = 2" :class="durasiHari === 2 ? 'bg-[#d32f2f] text-white font-bold shadow-xs' : 'text-gray-700 hover:text-gray-900'" class="px-3 py-1.5 text-xs rounded-lg transition cursor-pointer">2 Hari</button>
-                                <button type="button" @click="durasiHari = 3" :class="durasiHari === 3 ? 'bg-[#d32f2f] text-white font-bold shadow-xs' : 'text-gray-700 hover:text-gray-900'" class="px-3 py-1.5 text-xs rounded-lg transition cursor-pointer">3 Hari</button>
-                                <button type="button" @click="durasiHari = 4" :class="durasiHari === 4 ? 'bg-[#d32f2f] text-white font-bold shadow-xs' : 'text-gray-700 hover:text-gray-900'" class="px-3 py-1.5 text-xs rounded-lg transition cursor-pointer">4 Hari</button>
-                            </div>
+                <!-- Durasi Perjalanan (5 Kolom Simetris) -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                        Perkiraan Durasi Kegiatan
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        <button type="button" @click="durasiHari = 1"
+                            :class="durasiHari === 1
+                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
+                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
+                            class="h-10 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>1 Hari</span>
+                        </button>
+
+                        <button type="button" @click="durasiHari = 2"
+                            :class="durasiHari === 2
+                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
+                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
+                            class="h-10 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>2 Hari</span>
+                        </button>
+
+                        <button type="button" @click="durasiHari = 3"
+                            :class="durasiHari === 3
+                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
+                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
+                            class="h-10 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>3 Hari</span>
+                        </button>
+
+                        <button type="button" @click="durasiHari = 4"
+                            :class="durasiHari === 4
+                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
+                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
+                            class="h-10 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span>4 Hari</span>
+                        </button>
+
+                        <!-- Input Durasi Bebas (Kolom ke-5) -->
+                        <div class="col-span-2 sm:col-span-1 h-10 px-3 rounded-xl border border-gray-200/90 bg-gray-50/80 flex items-center justify-between gap-1 text-xs focus-within:ring-2 focus-within:ring-[#d32f2f]/20 focus-within:border-[#d32f2f] focus-within:bg-white transition-all">
+                            <span class="text-gray-500 font-medium whitespace-nowrap">Lainnya:</span>
                             <div class="flex items-center gap-1">
-                                <input type="number" min="1" max="14" x-model.number="durasiHari" class="w-14 px-2 py-1.5 text-xs text-center font-bold text-gray-900 rounded-xl border border-gray-300 focus:ring-1 focus:ring-[#d32f2f] focus:border-[#d32f2f]">
-                                <span class="text-xs text-gray-500">hari</span>
+                                <input type="number" min="1" max="14" x-model.number="durasiHari"
+                                    class="w-8 text-center font-bold text-gray-900 bg-transparent focus:outline-hidden">
+                                <span class="text-gray-400 font-medium">hr</span>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Fokus Suasana (Opsional) -->
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                            Fokus Kegiatan <span class="text-gray-400 font-normal lowercase">(opsional)</span>
-                        </label>
-                        <div class="flex flex-wrap gap-1.5">
-                            <button type="button" @click="toggleHasil('Bonding & Keakraban')"
-                                :class="hasilDiinginkan === 'Bonding & Keakraban' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                                <span>Bonding</span>
-                            </button>
-                            <button type="button" @click="toggleHasil('Refreshing & Relaksasi')"
-                                :class="hasilDiinginkan === 'Refreshing & Relaksasi' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                                <span>Refreshing</span>
-                            </button>
-                            <button type="button" @click="toggleHasil('Edukasi & Wawasan')"
-                                :class="hasilDiinginkan === 'Edukasi & Wawasan' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                                <span>Edukasi</span>
-                            </button>
-                            <button type="button" @click="toggleHasil('Petualangan & Outbound')"
-                                :class="hasilDiinginkan === 'Petualangan & Outbound' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                                <span>Outbound</span>
-                            </button>
-                            <button type="button" @click="toggleHasil('Kuliner & Budaya')"
-                                :class="hasilDiinginkan === 'Kuliner & Budaya' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
-                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V4m0 4c-1.5 0-3-.5-3-2V4m6 4c-1.5 0-3-.5-3-2V4m7 7v10M17 4v4a3 3 0 003 3v0a3 3 0 003-3V4"></path></svg>
-                                <span>Kuliner</span>
-                            </button>
-                        </div>
+                <!-- Fokus Hasil Kegiatan (5 Kolom Simetris) -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                        Fokus Hasil yang Diinginkan <span class="text-gray-400 font-normal lowercase">(opsional)</span>
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        <!-- 1. Bonding -->
+                        <button type="button" @click="toggleHasil('Bonding & Keakraban')"
+                            :class="hasilDiinginkan === 'Bonding & Keakraban'
+                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
+                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
+                            class="h-10 px-2 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            <span>Bonding</span>
+                        </button>
+
+                        <!-- 2. Refreshing -->
+                        <button type="button" @click="toggleHasil('Refreshing & Relaksasi')"
+                            :class="hasilDiinginkan === 'Refreshing & Relaksasi'
+                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
+                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
+                            class="h-10 px-2 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            <span>Refreshing</span>
+                        </button>
+
+                        <!-- 3. Edukasi -->
+                        <button type="button" @click="toggleHasil('Edukasi & Wawasan')"
+                            :class="hasilDiinginkan === 'Edukasi & Wawasan'
+                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
+                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
+                            class="h-10 px-2 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                            <span>Edukasi</span>
+                        </button>
+
+                        <!-- 4. Outbound -->
+                        <button type="button" @click="toggleHasil('Petualangan & Outbound')"
+                            :class="hasilDiinginkan === 'Petualangan & Outbound'
+                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
+                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
+                            class="h-10 px-2 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            <span>Outbound</span>
+                        </button>
+
+                        <!-- 5. Kuliner -->
+                        <button type="button" @click="toggleHasil('Kuliner & Budaya')"
+                            :class="hasilDiinginkan === 'Kuliner & Budaya'
+                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
+                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
+                            class="col-span-2 sm:col-span-1 h-10 px-2 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V4m0 4c-1.5 0-3-.5-3-2V4m6 4c-1.5 0-3-.5-3-2V4m7 7v10M17 4v4a3 3 0 003 3v0a3 3 0 003-3V4"></path></svg>
+                            <span>Kuliner</span>
+                        </button>
                     </div>
                 </div>
 
@@ -275,26 +328,26 @@
                 <span x-text="errorMessage"></span>
             </div>
 
-            <!-- Tombol Submit Action -->
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-gray-100">
-                <div class="text-xs text-gray-500 flex items-center space-x-1.5">
+            <!-- Tombol Submit Action (Symmetrical & High Contrast) -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-5 border-t border-gray-100">
+                <div class="text-xs text-gray-500 flex items-center space-x-2">
                     <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
                     </svg>
-                    <span>Gratis &bull; Tanpa komitmen biaya &bull; Privasi terjaga</span>
+                    <span>Gratis &bull; Tanpa komitmen biaya &bull; Privasi aman</span>
                 </div>
 
                 <button type="button" @click="submitStory()" :disabled="loading"
-                    class="w-full sm:w-auto px-7 py-3 bg-[#d32f2f] hover:bg-[#b71c1c] text-white font-bold text-sm rounded-full shadow-md shadow-red-600/20 hover:shadow-lg transition-all inline-flex items-center justify-center space-x-2 disabled:opacity-60 cursor-pointer">
+                    class="w-full sm:w-auto h-12 px-8 bg-[#d32f2f] hover:bg-[#b71c1c] text-white font-bold text-sm rounded-xl shadow-md shadow-red-600/20 hover:shadow-lg transition-all inline-flex items-center justify-center gap-2.5 disabled:opacity-60 cursor-pointer">
                     <template x-if="!loading">
-                        <span class="inline-flex items-center space-x-2">
+                        <span class="inline-flex items-center gap-2">
                             <span>Dapatkan Rekomendasi AI</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                         </span>
                     </template>
                     <template x-if="loading">
-                        <span class="inline-flex items-center space-x-2">
-                            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                        <span class="inline-flex items-center gap-2">
+                            <svg class="animate-spin -ml-1 mr-1.5 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                             </svg>
@@ -458,36 +511,37 @@
                     </div>
                 </div>
 
-                <!-- 6. TOMBOL AKSI LENGKAP (CHG-01 3.5 & CHG-02) -->
-                <div class="pt-6 border-t border-gray-200 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                <!-- 6. TOMBOL AKSI LENGKAP (Symmetrical, Consistent & User Friendly) -->
+                <div class="pt-6 border-t border-gray-200 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full lg:w-auto">
                         <!-- Pesan & Deal Harga (CHG-02: Gerbang Login) -->
                         <a :href="'{{ route('order.gate') }}?cerita=' + encodeURIComponent(story) + '&tipe=' + encodeURIComponent(tipeKlien || '') + '&durasi=' + encodeURIComponent(durasiHari || '')"
-                            class="w-full sm:w-auto px-6 py-3.5 bg-[#d32f2f] hover:bg-[#b71c1c] text-white font-bold text-sm rounded-full shadow-md shadow-red-600/25 hover:shadow-lg text-center transition inline-flex items-center justify-center space-x-2">
+                            class="h-12 px-6 bg-[#d32f2f] hover:bg-[#b71c1c] text-white font-bold text-sm rounded-xl shadow-md shadow-red-600/20 hover:shadow-lg text-center transition-all inline-flex items-center justify-center gap-2">
                             <span>Pesan & Kunci Tanggal</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                         </a>
 
                         <!-- Konsultasi Gratis dengan Admin -->
                         <a :href="'{{ route('consultation.create') }}?cerita=' + encodeURIComponent(story) + '&tipe=' + encodeURIComponent(tipeKlien || '') + '&durasi=' + encodeURIComponent(durasiHari || '')"
-                            class="w-full sm:w-auto px-5 py-3.5 bg-white hover:bg-gray-50 text-gray-800 border-2 border-gray-300 font-bold text-sm rounded-full shadow-xs text-center transition inline-flex items-center justify-center space-x-2">
-                            <span>Konsultasi Gratis via Web</span>
+                            class="h-12 px-5 bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 font-bold text-sm rounded-xl shadow-xs text-center transition-all inline-flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4 text-[#d32f2f] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                            <span>Konsultasi Web</span>
                         </a>
                     </div>
 
-                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <div class="grid grid-cols-2 gap-2.5 w-full lg:w-auto">
                         <!-- Ubah Cerita -->
                         <button type="button" @click="scrollToForm()"
-                            class="w-full sm:w-auto px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs rounded-full text-center transition inline-flex items-center justify-center space-x-1.5 cursor-pointer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            class="h-12 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm rounded-xl text-center transition-all inline-flex items-center justify-center gap-2 cursor-pointer">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             <span>Ubah Cerita</span>
                         </button>
 
                         <!-- Diskusi Cepat via WhatsApp (CHG-10) -->
                         <a :href="'https://wa.me/{{ $whatsappNumber }}?text=' + encodeURIComponent('Halo Tim Empirise Jalan-Jalan, saya ingin berdiskusi mengenai rencana kegiatan kami: ' + story.substring(0, 200))"
                             target="_blank" rel="noopener noreferrer"
-                            class="w-full sm:w-auto px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-full shadow-xs text-center transition inline-flex items-center justify-center space-x-2">
-                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                            class="h-12 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-xs text-center transition-all inline-flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
                             <span>WhatsApp</span>
                         </a>
                     </div>
