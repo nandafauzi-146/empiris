@@ -170,7 +170,7 @@
                                 ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
                                 : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
                             class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer flex items-center justify-center gap-2">
-                            <span>🏢</span>
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                             <span>Korporat / Kantor</span>
                         </button>
 
@@ -180,7 +180,7 @@
                                 ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
                                 : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
                             class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer flex items-center justify-center gap-2">
-                            <span>🎓</span>
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5"></path></svg>
                             <span>Kampus / Kuliah</span>
                         </button>
 
@@ -190,7 +190,7 @@
                                 ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
                                 : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
                             class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer flex items-center justify-center gap-2">
-                            <span>🏛️</span>
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"></path></svg>
                             <span>Instansi / Dinas</span>
                         </button>
 
@@ -200,7 +200,7 @@
                                 ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
                                 : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
                             class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer flex items-center justify-center gap-2">
-                            <span>👥</span>
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                             <span>Komunitas / Umum</span>
                         </button>
                     </div>
@@ -235,28 +235,33 @@
                         <div class="flex flex-wrap gap-1.5">
                             <button type="button" @click="toggleHasil('Bonding & Keakraban')"
                                 :class="hasilDiinginkan === 'Bonding & Keakraban' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
-                                🤝 Bonding
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                                <span>Bonding</span>
                             </button>
                             <button type="button" @click="toggleHasil('Refreshing & Relaksasi')"
                                 :class="hasilDiinginkan === 'Refreshing & Relaksasi' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
-                                🌿 Refreshing
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                                <span>Refreshing</span>
                             </button>
                             <button type="button" @click="toggleHasil('Edukasi & Wawasan')"
                                 :class="hasilDiinginkan === 'Edukasi & Wawasan' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
-                                🎓 Edukasi
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                <span>Edukasi</span>
                             </button>
                             <button type="button" @click="toggleHasil('Petualangan & Outbound')"
                                 :class="hasilDiinginkan === 'Petualangan & Outbound' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
-                                ⚡ Outbound
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                <span>Outbound</span>
                             </button>
                             <button type="button" @click="toggleHasil('Kuliner & Budaya')"
                                 :class="hasilDiinginkan === 'Kuliner & Budaya' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
-                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
-                                🍲 Kuliner
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V4m0 4c-1.5 0-3-.5-3-2V4m6 4c-1.5 0-3-.5-3-2V4m7 7v10M17 4v4a3 3 0 003 3v0a3 3 0 003-3V4"></path></svg>
+                                <span>Kuliner</span>
                             </button>
                         </div>
                     </div>
@@ -307,7 +312,8 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                     <div class="flex items-center space-x-2">
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white tracking-wide uppercase shadow-xs">
-                            ✨ Gambaran Awal &bull; Rekomendasi AI
+                            <svg class="w-3.5 h-3.5 text-white mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                            <span>Gambaran Awal &bull; Rekomendasi AI</span>
                         </span>
                     </div>
                     <span class="text-xs text-white/90 bg-black/20 px-3 py-1 rounded-full font-medium">
