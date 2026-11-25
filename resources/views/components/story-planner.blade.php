@@ -107,305 +107,183 @@
         }
     }
 }">
-    <div class="page-shell max-w-5xl mx-auto px-4 sm:px-6">
+    <div class="page-shell max-w-4xl mx-auto px-4 sm:px-6">
         <!-- Section Header -->
-        <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-
-
+        <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
             <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight leading-tight">
                 Ceritakan Rencana Anda, <br class="hidden sm:inline">
                 <span class="text-[#d32f2f]">AI Kami Memahami Dulu Kebutuhannya</span>
             </h2>
 
-            <p class="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed max-w-2xl mx-auto">
-                Tuliskan gambaran perjalanan, suasana yang dicari, atau kebutuhan rombongan Anda. AI konsultan Empirise akan merangkum esensi kebutuhan, merekomendasikan destinasi terbaik, dan merancang draf jadwal secara instan tanpa biaya.
+            <p class="mt-2.5 text-sm sm:text-base text-neutral-600 leading-relaxed">
+                Tuliskan kebutuhan rombongan, suasana perjalanan, atau harapan Anda. AI Empirise akan merangkum esensi kebutuhan dan merancang draf rencana awal secara instan.
             </p>
-
-            <!-- 3 Langkah Alur (CHG-01 Bagian 3.5) -->
-            <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-                <div class="p-4 rounded-2xl bg-gray-50/80 border border-gray-200 shadow-xs flex items-center space-x-3.5">
-                    <div class="w-9 h-9 rounded-xl bg-red-100 text-[#d32f2f] flex items-center justify-center font-bold text-sm shrink-0">
-                        1
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-gray-900">1. Ceritakan Rencana</p>
-                        <p class="text-[11px] text-gray-500">Anggota, segmen, suasana yang dicari</p>
-                    </div>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-gray-50/80 border border-gray-200 shadow-xs flex items-center space-x-3.5">
-                    <div class="w-9 h-9 rounded-xl bg-red-100 text-[#d32f2f] flex items-center justify-center font-bold text-sm shrink-0">
-                        2
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-gray-900">2. Rekomendasi & Itinerary</p>
-                        <p class="text-[11px] text-gray-500">3 destinasi cocok & draf jadwal hari</p>
-                    </div>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-gray-50/80 border border-gray-200 shadow-xs flex items-center space-x-3.5">
-                    <div class="w-9 h-9 rounded-xl bg-gray-200 text-gray-700 flex items-center justify-center font-bold text-sm shrink-0">
-                        3
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-gray-900">3. Pesan & Proposal Resmi</p>
-                        <p class="text-[11px] text-gray-500">Kunci tanggal & negosiasi harga deal</p>
-                    </div>
-                </div>
-            </div>
         </div>
 
-        <!-- Form Card Input Cerita -->
-        <div id="form-cerita-klien" class="bg-white rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-200 p-6 sm:p-8 lg:p-10 transition-all">
-            <!-- 1. Pilihan "Anda Mewakili Siapa" (Segmen Klien - CHG-01 & CHG-08) -->
-            <div class="mb-7">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
-                    <label class="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-gray-900">
-                        Anda Mewakili Siapa? <span class="text-gray-500 font-normal lowercase">(pilih segmen rombongan)</span>
-                    </label>
-                    <span class="text-xs font-medium text-gray-500">Klik salah satu tombol di bawah</span>
-                </div>
-
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" role="radiogroup" aria-label="Segmen rombongan">
-                    <!-- Korporat -->
-                    <button type="button" @click="tipeKlien = (tipeKlien === 'korporat' ? '' : 'korporat')"
-                        :aria-checked="tipeKlien === 'korporat' ? 'true' : 'false'"
-                        role="radio"
-                        :class="tipeKlien === 'korporat'
-                            ? 'bg-[#d32f2f] border-[#d32f2f] text-white shadow-md shadow-red-600/30 ring-2 ring-red-600/20'
-                            : 'bg-white border-gray-300 text-gray-900 hover:border-red-400 hover:bg-red-50/30 shadow-xs'"
-                        class="cursor-pointer p-3.5 sm:p-4 rounded-2xl border-2 text-left transition-all duration-200 flex items-center justify-between group">
-                        <div class="flex items-center space-x-3 min-w-0">
-                            <div :class="tipeKlien === 'korporat' ? 'bg-white text-[#d32f2f]' : 'bg-red-50 text-[#d32f2f] border border-red-100 group-hover:bg-red-100'"
-                                class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors shadow-2xs">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                            </div>
-                            <div class="truncate">
-                                <p class="text-sm font-extrabold tracking-tight" :class="tipeKlien === 'korporat' ? 'text-white' : 'text-gray-900'">Korporat</p>
-                                <p class="text-xs truncate font-medium" :class="tipeKlien === 'korporat' ? 'text-red-100' : 'text-gray-500'">Outing & Gathering</p>
-                            </div>
-                        </div>
-                        <div class="shrink-0 ml-2">
-                            <div :class="tipeKlien === 'korporat' ? 'bg-white text-[#d32f2f] border-white' : 'border-gray-400 bg-white group-hover:border-red-500'"
-                                class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all">
-                                <template x-if="tipeKlien === 'korporat'">
-                                    <svg class="w-3.5 h-3.5 text-[#d32f2f]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                                </template>
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Kampus -->
-                    <button type="button" @click="tipeKlien = (tipeKlien === 'kampus' ? '' : 'kampus')"
-                        :aria-checked="tipeKlien === 'kampus' ? 'true' : 'false'"
-                        role="radio"
-                        :class="tipeKlien === 'kampus'
-                            ? 'bg-[#d32f2f] border-[#d32f2f] text-white shadow-md shadow-red-600/30 ring-2 ring-red-600/20'
-                            : 'bg-white border-gray-300 text-gray-900 hover:border-red-400 hover:bg-red-50/30 shadow-xs'"
-                        class="cursor-pointer p-3.5 sm:p-4 rounded-2xl border-2 text-left transition-all duration-200 flex items-center justify-between group">
-                        <div class="flex items-center space-x-3 min-w-0">
-                            <div :class="tipeKlien === 'kampus' ? 'bg-white text-[#d32f2f]' : 'bg-red-50 text-[#d32f2f] border border-red-100 group-hover:bg-red-100'"
-                                class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors shadow-2xs">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path></svg>
-                            </div>
-                            <div class="truncate">
-                                <p class="text-sm font-extrabold tracking-tight" :class="tipeKlien === 'kampus' ? 'text-white' : 'text-gray-900'">Kampus</p>
-                                <p class="text-xs truncate font-medium" :class="tipeKlien === 'kampus' ? 'text-red-100' : 'text-gray-500'">Studi & Mahasiswa</p>
-                            </div>
-                        </div>
-                        <div class="shrink-0 ml-2">
-                            <div :class="tipeKlien === 'kampus' ? 'bg-white text-[#d32f2f] border-white' : 'border-gray-400 bg-white group-hover:border-red-500'"
-                                class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all">
-                                <template x-if="tipeKlien === 'kampus'">
-                                    <svg class="w-3.5 h-3.5 text-[#d32f2f]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                                </template>
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Instansi -->
-                    <button type="button" @click="tipeKlien = (tipeKlien === 'instansi' ? '' : 'instansi')"
-                        :aria-checked="tipeKlien === 'instansi' ? 'true' : 'false'"
-                        role="radio"
-                        :class="tipeKlien === 'instansi'
-                            ? 'bg-[#d32f2f] border-[#d32f2f] text-white shadow-md shadow-red-600/30 ring-2 ring-red-600/20'
-                            : 'bg-white border-gray-300 text-gray-900 hover:border-red-400 hover:bg-red-50/30 shadow-xs'"
-                        class="cursor-pointer p-3.5 sm:p-4 rounded-2xl border-2 text-left transition-all duration-200 flex items-center justify-between group">
-                        <div class="flex items-center space-x-3 min-w-0">
-                            <div :class="tipeKlien === 'instansi' ? 'bg-white text-[#d32f2f]' : 'bg-red-50 text-[#d32f2f] border border-red-100 group-hover:bg-red-100'"
-                                class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors shadow-2xs">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"></path></svg>
-                            </div>
-                            <div class="truncate">
-                                <p class="text-sm font-extrabold tracking-tight" :class="tipeKlien === 'instansi' ? 'text-white' : 'text-gray-900'">Instansi</p>
-                                <p class="text-xs truncate font-medium" :class="tipeKlien === 'instansi' ? 'text-red-100' : 'text-gray-500'">Dinas & Pegawai</p>
-                            </div>
-                        </div>
-                        <div class="shrink-0 ml-2">
-                            <div :class="tipeKlien === 'instansi' ? 'bg-white text-[#d32f2f] border-white' : 'border-gray-400 bg-white group-hover:border-red-500'"
-                                class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all">
-                                <template x-if="tipeKlien === 'instansi'">
-                                    <svg class="w-3.5 h-3.5 text-[#d32f2f]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                                </template>
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Komunitas / Umum -->
-                    <button type="button" @click="tipeKlien = (tipeKlien === 'umum' ? '' : 'umum')"
-                        :aria-checked="tipeKlien === 'umum' ? 'true' : 'false'"
-                        role="radio"
-                        :class="tipeKlien === 'umum'
-                            ? 'bg-[#d32f2f] border-[#d32f2f] text-white shadow-md shadow-red-600/30 ring-2 ring-red-600/20'
-                            : 'bg-white border-gray-300 text-gray-900 hover:border-red-400 hover:bg-red-50/30 shadow-xs'"
-                        class="cursor-pointer p-3.5 sm:p-4 rounded-2xl border-2 text-left transition-all duration-200 flex items-center justify-between group">
-                        <div class="flex items-center space-x-3 min-w-0">
-                            <div :class="tipeKlien === 'umum' ? 'bg-white text-[#d32f2f]' : 'bg-red-50 text-[#d32f2f] border border-red-100 group-hover:bg-red-100'"
-                                class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors shadow-2xs">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                            </div>
-                            <div class="truncate">
-                                <p class="text-sm font-extrabold tracking-tight" :class="tipeKlien === 'umum' ? 'text-white' : 'text-gray-900'">Komunitas / Umum</p>
-                                <p class="text-xs truncate font-medium" :class="tipeKlien === 'umum' ? 'text-red-100' : 'text-gray-500'">Keluarga & Reuni</p>
-                            </div>
-                        </div>
-                        <div class="shrink-0 ml-2">
-                            <div :class="tipeKlien === 'umum' ? 'bg-white text-[#d32f2f] border-white' : 'border-gray-400 bg-white group-hover:border-red-500'"
-                                class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all">
-                                <template x-if="tipeKlien === 'umum'">
-                                    <svg class="w-3.5 h-3.5 text-[#d32f2f]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                                </template>
-                            </div>
-                        </div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- 2. Durasi & Hasil yang Diinginkan (CHG-08) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-7">
-                <!-- Durasi Kegiatan -->
-                <div>
-                    <label for="input-durasi-hari" class="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-gray-900 mb-2.5">
-                        Perkiraan Durasi Kegiatan
-                    </label>
-                    <div class="flex items-center space-x-2.5">
-                        <div class="flex rounded-2xl bg-gray-100 p-1 border-2 border-gray-200">
-                            <button type="button" @click="durasiHari = 1" :class="durasiHari === 1 ? 'bg-[#d32f2f] text-white font-bold shadow-xs' : 'text-gray-700 hover:text-gray-900'" class="px-3 py-1.5 text-xs rounded-xl transition cursor-pointer">1 Hari</button>
-                            <button type="button" @click="durasiHari = 2" :class="durasiHari === 2 ? 'bg-[#d32f2f] text-white font-bold shadow-xs' : 'text-gray-700 hover:text-gray-900'" class="px-3 py-1.5 text-xs rounded-xl transition cursor-pointer">2 Hari</button>
-                            <button type="button" @click="durasiHari = 3" :class="durasiHari === 3 ? 'bg-[#d32f2f] text-white font-bold shadow-xs' : 'text-gray-700 hover:text-gray-900'" class="px-3 py-1.5 text-xs rounded-xl transition cursor-pointer">3 Hari</button>
-                            <button type="button" @click="durasiHari = 4" :class="durasiHari === 4 ? 'bg-[#d32f2f] text-white font-bold shadow-xs' : 'text-gray-700 hover:text-gray-900'" class="px-3 py-1.5 text-xs rounded-xl transition cursor-pointer">4 Hari</button>
-                        </div>
-                        <div class="flex items-center space-x-1.5">
-                            <input id="input-durasi-hari" type="number" min="1" max="14" x-model.number="durasiHari" class="w-16 px-2.5 py-1.5 text-xs text-center font-bold text-gray-900 rounded-xl border-2 border-gray-300 focus:ring-2 focus:ring-[#d32f2f] focus:border-[#d32f2f]">
-                            <span class="text-xs text-gray-600 font-medium">hari</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Hasil yang Ingin Dicapai (CHG-08) -->
-                <div>
-                    <label class="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-gray-900 mb-2.5">
-                        Fokus Hasil yang Diinginkan <span class="text-gray-500 font-normal lowercase">(opsional)</span>
-                    </label>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" @click="toggleHasil('Bonding & Keakraban')"
-                            :class="hasilDiinginkan === 'Bonding & Keakraban' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-white text-gray-700 hover:bg-gray-50 border-gray-300'"
-                            class="px-3 py-1.5 rounded-xl text-xs font-medium border-2 transition cursor-pointer">
-                            🤝 Bonding
-                        </button>
-                        <button type="button" @click="toggleHasil('Refreshing & Relaksasi')"
-                            :class="hasilDiinginkan === 'Refreshing & Relaksasi' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-white text-gray-700 hover:bg-gray-50 border-gray-300'"
-                            class="px-3 py-1.5 rounded-xl text-xs font-medium border-2 transition cursor-pointer">
-                            🌿 Refreshing
-                        </button>
-                        <button type="button" @click="toggleHasil('Edukasi & Wawasan')"
-                            :class="hasilDiinginkan === 'Edukasi & Wawasan' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-white text-gray-700 hover:bg-gray-50 border-gray-300'"
-                            class="px-3 py-1.5 rounded-xl text-xs font-medium border-2 transition cursor-pointer">
-                            🎓 Edukasi
-                        </button>
-                        <button type="button" @click="toggleHasil('Petualangan & Outbound')"
-                            :class="hasilDiinginkan === 'Petualangan & Outbound' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-white text-gray-700 hover:bg-gray-50 border-gray-300'"
-                            class="px-3 py-1.5 rounded-xl text-xs font-medium border-2 transition cursor-pointer">
-                            ⚡ Outbound
-                        </button>
-                        <button type="button" @click="toggleHasil('Kuliner & Budaya')"
-                            :class="hasilDiinginkan === 'Kuliner & Budaya' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-white text-gray-700 hover:bg-gray-50 border-gray-300'"
-                            class="px-3 py-1.5 rounded-xl text-xs font-medium border-2 transition cursor-pointer">
-                            🍲 Kuliner
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. Contoh Cerita Cepat Sekali Klik -->
-            <div class="mb-6">
-                <div class="flex items-center space-x-1.5 mb-2.5">
-                    <svg class="w-4 h-4 text-[#d32f2f]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
-                    <span class="text-xs font-extrabold text-gray-800 uppercase tracking-wider">
-                        Inspirasi Cepat (Klik untuk mencoba):
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <template x-for="(sample, idx) in samples" :key="idx">
-                        <button type="button" @click="applySample(sample)"
-                            class="text-left p-3 rounded-2xl border-2 border-gray-200 bg-gray-50/60 hover:bg-red-50/50 hover:border-red-300 hover:shadow-xs transition cursor-pointer group">
-                            <p class="text-xs font-bold text-gray-900 group-hover:text-[#d32f2f] transition truncate" x-text="sample.label"></p>
-                            <p class="text-[11px] text-gray-500 font-medium mt-0.5" x-html="sample.tag"></p>
-                        </button>
-                    </template>
-                </div>
-            </div>
-
-            <!-- 4. Textarea Cerita Rencana -->
+        <!-- Form Card Input Cerita (Clean, Intuitive & User Friendly) -->
+        <div id="form-cerita-klien" class="bg-white rounded-3xl shadow-xl shadow-gray-100/80 border border-gray-200/90 p-5 sm:p-8 lg:p-9 transition-all">
+            
+            <!-- 1. Textarea Utama Cerita Klien -->
             <div class="mb-5">
                 <div class="flex items-center justify-between mb-2">
-                    <label for="textarea-cerita" class="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-gray-900">
-                        Ceritakan Kebutuhan, Rombongan, atau Harapan Anda
+                    <label for="textarea-cerita" class="block text-sm font-bold text-gray-900">
+                        Ceritakan Kebutuhan Kegiatan Anda <span class="text-[#d32f2f]">*</span>
                     </label>
                     <button type="button" x-show="story && story.length > 0" @click="resetForm()" class="text-xs font-semibold text-gray-400 hover:text-red-600 transition cursor-pointer">
-                        Bersihkan teks
+                        Hapus teks
                     </button>
                 </div>
 
                 <div class="relative">
                     <textarea id="textarea-cerita" x-model="story" rows="4" maxlength="1500"
-                        placeholder="Contoh: Kami dari divisi marketing 35 orang berencana mengadakan outbound & gathering ke daerah sejuk selama 3 hari. Kami mencari villa/hotel yang nyaman, ada fun games kebersamaan tanpa terlalu menguras fisik, plus wisata kuliner khas dan gala dinner..."
-                        class="w-full px-4 py-3.5 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-2xl focus:ring-2 focus:ring-[#d32f2f]/20 focus:border-[#d32f2f] transition resize-y leading-relaxed"></textarea>
+                        placeholder="Tuliskan di sini... Contoh: Kami dari kantor 40 orang ingin gathering di Yogya selama 3 hari. Cari hotel nyaman, ada team building santai di pantai, dan wisata kuliner malam..."
+                        class="w-full px-4 py-3.5 text-sm text-gray-900 bg-gray-50/50 hover:bg-white focus:bg-white border border-gray-300 rounded-2xl focus:ring-2 focus:ring-[#d32f2f]/20 focus:border-[#d32f2f] transition resize-y leading-relaxed"></textarea>
                 </div>
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mt-2.5 text-xs text-gray-500">
-                    <div class="flex items-center space-x-1.5 text-gray-500">
-                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-                        <span>Privasi Terjaga: Nama dan kontak disamarkan otomatis sebelum diproses.</span>
-                    </div>
-                    <div class="font-bold text-gray-700 text-right">
-                        <span x-text="(story ? story.length : 0)"></span> <span class="text-gray-400 font-normal">/ 1500 karakter</span>
-                    </div>
+                <!-- Contoh Cepat (Klik untuk Mencoba) -->
+                <div class="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+                    <span class="text-gray-500 font-medium mr-1 flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5 text-[#d32f2f]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
+                        Contoh:
+                    </span>
+                    <template x-for="(sample, idx) in samples" :key="idx">
+                        <button type="button" @click="applySample(sample)"
+                            class="inline-flex items-center px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-red-50 text-gray-700 hover:text-[#d32f2f] border border-gray-200 hover:border-red-200 transition cursor-pointer">
+                            <span x-text="sample.label"></span>
+                        </button>
+                    </template>
                 </div>
             </div>
 
+            <!-- 2. Pilihan Pendukung: Segmen Rombongan & Durasi -->
+            <div class="pt-5 border-t border-gray-100 space-y-4 mb-6">
+                
+                <!-- Segmen Rombongan (Pill Buttons) -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                        Anda Mewakili Siapa? <span class="text-gray-400 font-normal lowercase">(opsional)</span>
+                    </label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <!-- Korporat -->
+                        <button type="button" @click="tipeKlien = (tipeKlien === 'korporat' ? '' : 'korporat')"
+                            :class="tipeKlien === 'korporat'
+                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
+                                : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
+                            class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer flex items-center justify-center gap-2">
+                            <span>🏢</span>
+                            <span>Korporat / Kantor</span>
+                        </button>
+
+                        <!-- Kampus -->
+                        <button type="button" @click="tipeKlien = (tipeKlien === 'kampus' ? '' : 'kampus')"
+                            :class="tipeKlien === 'kampus'
+                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
+                                : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
+                            class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer flex items-center justify-center gap-2">
+                            <span>🎓</span>
+                            <span>Kampus / Kuliah</span>
+                        </button>
+
+                        <!-- Instansi -->
+                        <button type="button" @click="tipeKlien = (tipeKlien === 'instansi' ? '' : 'instansi')"
+                            :class="tipeKlien === 'instansi'
+                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
+                                : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
+                            class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer flex items-center justify-center gap-2">
+                            <span>🏛️</span>
+                            <span>Instansi / Dinas</span>
+                        </button>
+
+                        <!-- Komunitas / Umum -->
+                        <button type="button" @click="tipeKlien = (tipeKlien === 'umum' ? '' : 'umum')"
+                            :class="tipeKlien === 'umum'
+                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
+                                : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
+                            class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer flex items-center justify-center gap-2">
+                            <span>👥</span>
+                            <span>Komunitas / Umum</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Durasi & Fokus Suasana (2 Kolom Ringkas) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                    <!-- Durasi -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                            Perkiraan Durasi
+                        </label>
+                        <div class="flex items-center gap-1.5">
+                            <div class="inline-flex rounded-xl bg-gray-100 p-1 border border-gray-200">
+                                <button type="button" @click="durasiHari = 1" :class="durasiHari === 1 ? 'bg-[#d32f2f] text-white font-bold shadow-xs' : 'text-gray-700 hover:text-gray-900'" class="px-3 py-1.5 text-xs rounded-lg transition cursor-pointer">1 Hari</button>
+                                <button type="button" @click="durasiHari = 2" :class="durasiHari === 2 ? 'bg-[#d32f2f] text-white font-bold shadow-xs' : 'text-gray-700 hover:text-gray-900'" class="px-3 py-1.5 text-xs rounded-lg transition cursor-pointer">2 Hari</button>
+                                <button type="button" @click="durasiHari = 3" :class="durasiHari === 3 ? 'bg-[#d32f2f] text-white font-bold shadow-xs' : 'text-gray-700 hover:text-gray-900'" class="px-3 py-1.5 text-xs rounded-lg transition cursor-pointer">3 Hari</button>
+                                <button type="button" @click="durasiHari = 4" :class="durasiHari === 4 ? 'bg-[#d32f2f] text-white font-bold shadow-xs' : 'text-gray-700 hover:text-gray-900'" class="px-3 py-1.5 text-xs rounded-lg transition cursor-pointer">4 Hari</button>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <input type="number" min="1" max="14" x-model.number="durasiHari" class="w-14 px-2 py-1.5 text-xs text-center font-bold text-gray-900 rounded-xl border border-gray-300 focus:ring-1 focus:ring-[#d32f2f] focus:border-[#d32f2f]">
+                                <span class="text-xs text-gray-500">hari</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fokus Suasana (Opsional) -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                            Fokus Kegiatan <span class="text-gray-400 font-normal lowercase">(opsional)</span>
+                        </label>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" @click="toggleHasil('Bonding & Keakraban')"
+                                :class="hasilDiinginkan === 'Bonding & Keakraban' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
+                                🤝 Bonding
+                            </button>
+                            <button type="button" @click="toggleHasil('Refreshing & Relaksasi')"
+                                :class="hasilDiinginkan === 'Refreshing & Relaksasi' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
+                                🌿 Refreshing
+                            </button>
+                            <button type="button" @click="toggleHasil('Edukasi & Wawasan')"
+                                :class="hasilDiinginkan === 'Edukasi & Wawasan' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
+                                🎓 Edukasi
+                            </button>
+                            <button type="button" @click="toggleHasil('Petualangan & Outbound')"
+                                :class="hasilDiinginkan === 'Petualangan & Outbound' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
+                                ⚡ Outbound
+                            </button>
+                            <button type="button" @click="toggleHasil('Kuliner & Budaya')"
+                                :class="hasilDiinginkan === 'Kuliner & Budaya' ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs' : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
+                                🍲 Kuliner
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
             <!-- Pesan Error / Validasi -->
-            <div x-show="errorMessage" x-cloak class="p-3.5 mb-5 text-xs text-red-700 bg-red-50 rounded-2xl border-2 border-red-200 flex items-start space-x-2">
+            <div x-show="errorMessage" x-cloak class="p-3.5 mb-5 text-xs text-red-700 bg-red-50 rounded-2xl border border-red-200 flex items-start space-x-2">
                 <svg class="w-4 h-4 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 <span x-text="errorMessage"></span>
             </div>
 
             <!-- Tombol Submit Action -->
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-gray-100">
-                <div class="text-xs text-gray-500 flex items-center space-x-2">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-gray-100">
+                <div class="text-xs text-gray-500 flex items-center space-x-1.5">
                     <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
                     </svg>
-                    <span>Tanpa komitmen biaya &bull; Draf awal dapat disesuaikan tim konsultan</span>
+                    <span>Gratis &bull; Tanpa komitmen biaya &bull; Privasi terjaga</span>
                 </div>
 
                 <button type="button" @click="submitStory()" :disabled="loading"
-                    class="w-full sm:w-auto px-7 py-3.5 bg-[#d32f2f] hover:bg-[#b71c1c] text-white font-extrabold text-sm rounded-full shadow-md shadow-red-600/25 hover:shadow-lg transition-all inline-flex items-center justify-center space-x-2.5 disabled:opacity-60 cursor-pointer">
+                    class="w-full sm:w-auto px-7 py-3 bg-[#d32f2f] hover:bg-[#b71c1c] text-white font-bold text-sm rounded-full shadow-md shadow-red-600/20 hover:shadow-lg transition-all inline-flex items-center justify-center space-x-2 disabled:opacity-60 cursor-pointer">
                     <template x-if="!loading">
                         <span class="inline-flex items-center space-x-2">
-                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                            <span>Analisis Cerita & Buat Rekomendasi</span>
+                            <span>Dapatkan Rekomendasi AI</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                         </span>
                     </template>
@@ -415,7 +293,7 @@
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                             </svg>
-                            <span>AI Sedang Membaca & Memahami Cerita Anda...</span>
+                            <span>AI Sedang Membaca & Memahami Cerita...</span>
                         </span>
                     </template>
                 </button>
