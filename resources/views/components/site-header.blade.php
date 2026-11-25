@@ -27,7 +27,6 @@
             <a @class(['nav-link', 'nav-link-active' => request()->routeIs('about')]) href="{{ route('about') }}" @if (request()->routeIs('about')) aria-current="page" @endif>Tentang</a>
             <a @class(['nav-link', 'nav-link-active' => request()->routeIs('services.*')]) href="{{ route('services.index') }}" @if (request()->routeIs('services.*')) aria-current="page" @endif>Layanan</a>
             <a @class(['nav-link', 'nav-link-active' => request()->routeIs('destinations.*')]) href="{{ route('destinations.index') }}" @if (request()->routeIs('destinations.*')) aria-current="page" @endif>Destinasi</a>
-            <a @class(['nav-link', 'nav-link-active' => request()->routeIs('calendar.public')]) href="{{ route('calendar.public') }}" @if (request()->routeIs('calendar.public')) aria-current="page" @endif>Kalender</a>
             <a @class(['nav-link', 'nav-link-active' => request()->routeIs('consultation.*')]) href="{{ route('consultation.create') }}" @if (request()->routeIs('consultation.*')) aria-current="page" @endif>Konsultasi</a>
             <a @class(['nav-link', 'nav-link-active' => request()->routeIs('contact')]) href="{{ route('contact') }}" @if (request()->routeIs('contact')) aria-current="page" @endif>FAQ &amp; Kontak</a>
         </div>
@@ -56,7 +55,6 @@
             <a class="mobile-nav-link" href="{{ route('about') }}">Tentang</a>
             <a class="mobile-nav-link" href="{{ route('services.index') }}">Layanan</a>
             <a class="mobile-nav-link" href="{{ route('destinations.index') }}">Destinasi</a>
-            <a class="mobile-nav-link" href="{{ route('calendar.public') }}">Kalender agenda</a>
             <a class="mobile-nav-link" href="{{ route('portfolios.index') }}">Portofolio</a>
             <a class="mobile-nav-link" href="{{ route('vehicles.index') }}">Armada</a>
             <a class="mobile-nav-link" href="{{ route('consultation.create') }}">Konsultasi</a>

@@ -36,7 +36,6 @@
         </a>
         @foreach ([
             ['admin.projects.*', 'admin.projects.index', 'Proyek & Keuangan', 'wallet'],
-            ['admin.calendar.*', 'admin.calendar.index', 'Kalender', 'calendar'],
             ['admin.content.*', 'admin.content.index', 'Konten Web', 'file'],
             ['admin.reports.*', 'admin.reports.index', 'Laporan', 'chart'],
             ['admin.users.*', 'admin.users.index', 'Pengguna', 'users'],

@@ -4,7 +4,6 @@ use App\Http\Controllers\Account\ConsultationController as AccountConsultationCo
 use App\Http\Controllers\Account\ConsultationReplyController;
 use App\Http\Controllers\Account\OfferResponseController;
 use App\Http\Controllers\Account\ProfileController;
-use App\Http\Controllers\Admin\CalendarController as AdminCalendarController;
 use App\Http\Controllers\Admin\ConsultationController as AdminConsultationController;
 use App\Http\Controllers\Admin\ContentController as AdminContentController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -15,7 +14,6 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\Public\CalendarController as PublicCalendarController;
 use App\Http\Controllers\Public\CeritaDuluController;
 use App\Http\Controllers\Public\ChatbotPublicController;
 use App\Http\Controllers\Public\ConsultationController;
@@ -73,7 +71,6 @@ Route::post('/konsultasi', [ConsultationController::class, 'store'])
     ->middleware('throttle:konsultasi')
     ->name('consultation.store');
 Route::view('/faq-kontak', 'pages.contact')->name('contact');
-Route::get('/kalender', PublicCalendarController::class)->name('calendar.public');
 Route::get('/pesan', function (Request $request) {
     if (! auth()->check()) {
         session(['pending_action' => [
@@ -253,9 +250,6 @@ Route::prefix('admin')
         Route::post('/termin/{term}/pembayaran', [AdminProjectController::class, 'recordPayment'])
             ->whereNumber('term')
             ->name('projects.payments.store');
-        Route::get('/kalender', [AdminCalendarController::class, 'index'])->name('calendar.index');
-        Route::post('/kalender/penanda', [AdminCalendarController::class, 'toggleMarker'])
-            ->name('calendar.markers.toggle');
         Route::get('/konten', [AdminContentController::class, 'index'])->name('content.index');
         Route::post('/konten', [AdminContentController::class, 'store'])->name('content.store');
         Route::patch('/konten/{content}', [AdminContentController::class, 'update'])
