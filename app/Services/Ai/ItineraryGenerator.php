@@ -85,30 +85,37 @@ Tulis 2–3 kalimat yang:
   ✓ Menggunakan nada hangat, sopan, dan profesional
   ✗ JANGAN menulis kalimat generik seperti "Kami memahami Anda merencanakan kegiatan rombongan..."
 
-LANGKAH 3 — PILIH 3 DESTINASI YANG RELEVAN
-  • Cocokkan dengan tujuan kegiatan, karakter rombongan, dan durasi dari cerita klien
-  • Utamakan dari daftar destinasi resmi Empirise di atas
-  • Tulis alasan yang SPESIFIK mengacu cerita (bukan alasan generik)
-  • Jika klien menyebut destinasi spesifik yang tidak ada di database, masukkan dengan sumber: "bebas"
-  • Skor kecocokan (0–100) mencerminkan seberapa cocok dengan cerita klien
+LANGKAH 3 — REKOMENDASIKAN 3 DESTINASI YANG TEPAT SASARAN
+  ATURAN UTAMA KOTA/LOKASI (WAJIB DIPATUHI):
+  • CEK apakah cerita klien menyebut kota/daerah/lokasi tertentu (misal: "Bandung", "Surabaya", "Yogyakarta", "Bali", "Malang", "Bogor", dll.).
+  • JIKA KLIEN MENYEBUT KOTA/DAERAH TERTENTU:
+    - Rekomendasikan TEPAT 3 tempat/objek wisata spesifik yang BERADA DI DALAM kota/daerah tersebut dan cocok dengan minat cerita klien!
+    - Format "nama": "<Nama Tempat Wisata>, <Nama Kota>" (contoh: "Kawah Putih Ciwidey, Bandung", "Orchid Forest Cikole, Bandung").
+    - DILARANG KERAS memunculkan kota lain yang TIDAK ditanya klien (jangan selipkan kota lain seperti Dieng/Malang/Bali jika klien hanya bertanya tentang Bandung!).
+    - Jika kota tersebut ada di daftar database resmi di atas, isi "id_destinasi" dengan ID kota tersebut dan "sumber": "database"; jika tidak ada di database, isi "id_destinasi": null dan "sumber": "bebas".
+  • JIKA KLIEN TIDAK MENYEBUT KOTA/DAERAH SAMA SEKALI:
+    - Pilih 3 kota/destinasi yang paling cocok dari daftar destinasi resmi Empirise di atas sesuai karakter kegiatan dan durasi klien.
+  • Alasan harus SPESIFIK merujuk pada kebutuhan cerita klien (jangan generik).
+  • Skor kecocokan (0–100) mencerminkan kesesuaian tempat tersebut dengan cerita klien.
 
 LANGKAH 4 — SUSUN ITINERARY PER HARI
-  • Jumlah hari sesuai durasi yang disebutkan klien, atau 2 hari jika tidak disebutkan (maks 4 hari)
-  • Nama kegiatan per hari HARUS sesuai dengan tujuan dan harapan klien dari cerita
-  • Urutan kegiatan masuk akal secara logistik
+  • Jumlah hari sesuai durasi yang disebutkan klien, atau 2 hari jika tidak disebutkan (maks 4 hari).
+  • Kegiatan per hari HARUS berada di kota/destinasi yang sama dengan Langkah 3, menyebut aktivitas/lokasi nyata yang relevan dengan minat klien.
+  • Jangan memunculkan kota atau aktivitas yang tidak relevan dengan permintaan klien.
 
 LANGKAH 5 — PERTANYAAN LANJUTAN
-  • Maksimal 2 pertanyaan
-  • Tanyakan HANYA informasi yang BELUM disebutkan klien dalam cerita
-  • Prioritaskan: jumlah peserta → tanggal → preferensi khusus → kebutuhan lain
+  • Maksimal 2 pertanyaan singkat.
+  • Tanyakan HANYA informasi penting yang BELUM disebutkan klien dalam cerita.
+  • Jangan mengulang atau menanyakan ulang data yang sudah ditulis klien.
 
 ═══════════════════════════════════════════
 ATURAN KERAS (JANGAN DILANGGAR):
 ═══════════════════════════════════════════
-• DILARANG KERAS: menyebut harga, angka rupiah (Rp), nominal biaya, diskon, estimasi tarif
-• DILARANG: jawaban generik yang tidak mencerminkan isi cerita klien
-• DILARANG: menanyakan informasi yang sudah ada dalam cerita klien
-• WAJIB: keluaran hanya JSON valid, tanpa blok markdown (tanpa ```json)
+• JANGAN memunculkan kota, destinasi, atau topik yang TIDAK ditanya dan TIDAK relevan dengan cerita klien.
+• DILARANG KERAS: menyebut harga, angka rupiah (Rp), nominal biaya, diskon, estimasi tarif.
+• DILARANG: jawaban template/generik yang tidak mencerminkan isi cerita klien.
+• WAJIB: tepat 3 item pada array "destinasi".
+• WAJIB: keluaran hanya JSON valid, tanpa blok markdown (tanpa ```json).
 
 ═══════════════════════════════════════════
 FORMAT KELUARAN JSON:
@@ -152,7 +159,8 @@ PROMPT;
                 $dest['gambar_url'] = $this->resolveDestinationImage(
                     $dest['id_destinasi'] ?? null,
                     $dest['nama'] ?? '',
-                    $databaseDestinations
+                    $databaseDestinations,
+                    $cleanStory
                 );
             }
             unset($dest);
@@ -291,7 +299,7 @@ PROMPT;
      *
      * @param  Collection<int, AdminContent>  $dbDestinations
      */
-    private function resolveDestinationImage(?int $idDestinasi, string $nama, $dbDestinations): string
+    private function resolveDestinationImage(?int $idDestinasi, string $nama, $dbDestinations, string $story = ''): string
     {
         if ($idDestinasi) {
             $db = $dbDestinations->firstWhere('id_konten', $idDestinasi);
@@ -325,6 +333,23 @@ PROMPT;
         $namaLower = mb_strtolower($nama);
         foreach ($cityMap as $key => $file) {
             if (str_contains($namaLower, $key)) {
+                return asset("images/figma/{$file}");
+            }
+        }
+
+        if ($idDestinasi) {
+            $db = $dbDestinations->firstWhere('id_konten', $idDestinasi);
+            $judulLower = mb_strtolower((string) ($db?->judul ?? ''));
+            foreach ($cityMap as $key => $file) {
+                if (str_contains($judulLower, $key)) {
+                    return asset("images/figma/{$file}");
+                }
+            }
+        }
+
+        $storyLower = mb_strtolower($story);
+        foreach ($cityMap as $key => $file) {
+            if (str_contains($storyLower, $key)) {
                 return asset("images/figma/{$file}");
             }
         }

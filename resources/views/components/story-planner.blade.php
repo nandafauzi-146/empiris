@@ -420,7 +420,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
                         <div>
                             <h4 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight">
-                                Tiga Rekomendasi Destinasi Paling Sesuai
+                                Rekomendasi Destinasi untuk Perjalanan Anda
                             </h4>
                             <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Dipilih berdasarkan karakter rombongan, tujuan kegiatan, dan kenyamanan perjalanan</p>
                         </div>
