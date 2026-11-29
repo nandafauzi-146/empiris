@@ -300,26 +300,136 @@
         </tr>
     </table>
 
+    <!-- Foto Destinasi & Galeri (CHG-05) -->
+    @php
+        $destPhotos = $offer->photos->where('jenis', 'destinasi');
+        $galeriPhotos = $offer->photos->where('jenis', 'galeri');
+    @endphp
+    @if ($destPhotos->isNotEmpty())
+        <div class="section-heading">Dokumentasi Destinasi</div>
+        <table style="width: 100%; margin-bottom: 10px;" cellpadding="4" cellspacing="0">
+            <tr>
+                @foreach ($destPhotos->take(4) as $idx => $photo)
+                    <td style="width: 50%; text-align: center; vertical-align: top; page-break-inside: avoid;">
+                        @if (file_exists(public_path('storage/' . $photo->path)))
+                            <img src="{{ public_path('storage/' . $photo->path) }}" style="max-width: 100%; max-height: 160px; border-radius: 4px;" alt="{{ $photo->keterangan ?: $photo->nama_destinasi }}">
+                        @endif
+                        <div style="font-size: 8.5px; color: #6b7280; margin-top: 2px;">
+                            {{ $photo->nama_destinasi ?: $photo->keterangan ?: '(ilustrasi)' }}
+                        </div>
+                    </td>
+                    @if ($idx % 2 === 1 && !$loop->last)
+                        </tr><tr>
+                    @endif
+                @endforeach
+            </tr>
+        </table>
+    @endif
+
+    @if ($galeriPhotos->isNotEmpty())
+        <div class="section-heading">Galeri Dokumentasi</div>
+        <table style="width: 100%; margin-bottom: 10px;" cellpadding="4" cellspacing="0">
+            <tr>
+                @foreach ($galeriPhotos->take(6) as $idx => $photo)
+                    <td style="width: 33%; text-align: center; vertical-align: top; page-break-inside: avoid;">
+                        @if (file_exists(public_path('storage/' . $photo->path)))
+                            <img src="{{ public_path('storage/' . $photo->path) }}" style="max-width: 100%; max-height: 120px; border-radius: 4px;" alt="{{ $photo->keterangan ?: '' }}">
+                        @endif
+                        @if ($photo->keterangan)
+                            <div style="font-size: 8px; color: #6b7280; margin-top: 2px;">{{ $photo->keterangan }}</div>
+                        @endif
+                    </td>
+                    @if ($idx % 3 === 2 && !$loop->last)
+                        </tr><tr>
+                    @endif
+                @endforeach
+            </tr>
+        </table>
+    @endif
+
     <!-- Keselamatan & Operasional (CHG-09) -->
-    <div class="section-heading">Standar Keselamatan &amp; Operasional Kegiatan (CHG-09)</div>
-    <div style="font-size: 9.5px; color: #374151; line-height: 1.4; background-color: #f9fafb; border: 1px solid #e5e7eb; padding: 6px 10px; border-radius: 4px;">
-        {{ $offer->keselamatan ?: config('empirise.proposal.keselamatan') }}
+    <div class="section-heading" style="page-break-inside: avoid;">Standar Keselamatan &amp; Operasional</div>
+    <div style="font-size: 9.5px; color: #374151; line-height: 1.5; background-color: #f9fafb; border: 1px solid #e5e7eb; padding: 8px 12px; border-radius: 4px; page-break-inside: avoid;">
+        @php
+            $keselamatanItems = array_filter(array_map('trim', explode(';', $offer->keselamatan ?: config('empirise.proposal.keselamatan'))));
+        @endphp
+        <ul class="bullet-list" style="margin: 0;">
+            @foreach ($keselamatanItems as $item)
+                <li>{{ $item }}</li>
+            @endforeach
+        </ul>
     </div>
 
+    <!-- Jadwal Pembayaran (3 Termin 30/40/30) -->
+    @if ($offer->total > 0)
+        <div class="section-heading" style="page-break-inside: avoid;">Jadwal Pembayaran</div>
+        @php
+            $termin = [
+                ['Termin 1 — DP (30%)', 0.30, 'Setelah deal disetujui'],
+                ['Termin 2 — Pelunasan Sebagian (40%)', 0.40, 'H-7 sebelum kegiatan'],
+                ['Termin 3 — Pelunasan Akhir (30%)', 0.30, 'Setelah kegiatan selesai'],
+            ];
+        @endphp
+        <table class="cost-table" cellpadding="0" cellspacing="0" style="page-break-inside: avoid;">
+            <thead>
+                <tr>
+                    <th style="width: 45%;">Termin Pembayaran</th>
+                    <th style="width: 25%;" class="text-right">Nominal (Rp)</th>
+                    <th style="width: 30%;">Keterangan</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($termin as [$label, $pct, $ket])
+                    <tr>
+                        <td>{{ $label }}</td>
+                        <td class="text-right">{{ number_format((int) round($offer->total * $pct), 0, ',', '.') }}</td>
+                        <td>{{ $ket }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+
     <!-- Syarat & Ketentuan -->
-    <div class="section-heading">Syarat &amp; Ketentuan Penawaran</div>
-    <div style="font-size: 9px; color: #4b5563; line-height: 1.4;">
-        {{ $offer->syarat ?: config('empirise.proposal.syarat') }}
+    <div class="section-heading" style="page-break-inside: avoid;">Syarat &amp; Ketentuan</div>
+    <div style="font-size: 9px; color: #4b5563; line-height: 1.5; page-break-inside: avoid;">
+        @php
+            $syaratItems = array_filter(array_map('trim', explode(';', $offer->syarat ?: config('empirise.proposal.syarat'))));
+        @endphp
+        <ul class="bullet-list" style="margin: 0;">
+            @foreach ($syaratItems as $item)
+                <li>{{ $item }}</li>
+            @endforeach
+        </ul>
     </div>
 
     <!-- Catatan Khusus Admin -->
     @if ($offer->catatan_admin)
-        <div style="margin-top: 8px; font-size: 9px; color: #555;">
+        <div style="margin-top: 8px; font-size: 9px; color: #555; page-break-inside: avoid;">
             <strong>Catatan Tambahan:</strong> {{ $offer->catatan_admin }}
         </div>
     @endif
 
-    <!-- Pengesahan / Catatan Kaki Resmi (Lampiran A) -->
+    <!-- Pengesahan (kotak tanda tangan) -->
+    <table style="width: 100%; margin-top: 20px; page-break-inside: avoid;" cellpadding="0" cellspacing="0">
+        <tr>
+            <td style="width: 50%; text-align: center; padding: 10px; border: 1px solid #e5e7eb; border-radius: 4px;">
+                <div style="font-size: 9px; color: #6b7280; margin-bottom: 40px;">Menyetujui,</div>
+                <div style="border-top: 1px solid #d1d5db; padding-top: 4px; font-size: 9.5px; font-weight: bold;">
+                    {{ $offer->consultation->instansi ?: $offer->consultation->nama }}
+                </div>
+            </td>
+            <td style="width: 10%;"></td>
+            <td style="width: 50%; text-align: center; padding: 10px; border: 1px solid #e5e7eb; border-radius: 4px;">
+                <div style="font-size: 9px; color: #6b7280; margin-bottom: 40px;">Hormat kami,</div>
+                <div style="border-top: 1px solid #d1d5db; padding-top: 4px; font-size: 9.5px; font-weight: bold;">
+                    EMPIRISE JALAN-JALAN
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- Footer / Catatan Kaki Resmi -->
     <div class="footer-note">
         <strong>PENGESAHAN DOKUMEN:</strong>
         {{ config('empirise.proposal.pengesahan', 'Persetujuan resmi dilakukan klien melalui tombol Setuju di akun Empirise. Dokumen ini bukan faktur.') }}

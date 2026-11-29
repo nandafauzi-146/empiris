@@ -30,16 +30,7 @@ Route::view('/tentang', 'pages.about')->name('about');
 
 Route::view('/layanan', 'pages.services.index')->name('services.index');
 Route::view('/layanan/{slug}', 'pages.services.show')
-    ->whereIn('slug', [
-        'tour-wisata',
-        'event-gathering',
-        'outbound',
-        'rental-armada',
-        'team-building',
-        'kunjungan-industri-edukasi',
-        'pelatihan-pengembangan-sdm',
-        'hiburan-awarding',
-    ])
+    ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
     ->name('services.show');
 
 Route::get('/destinasi', [DestinationController::class, 'index'])->name('destinations.index');

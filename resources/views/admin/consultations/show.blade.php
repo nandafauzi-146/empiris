@@ -142,13 +142,46 @@
                     @endforeach
 
                     @if ($consultation->id_klien)
-                        <form class="reply-form" action="{{ route('admin.consultations.offers.store', $consultation) }}" method="POST">
+                        @php
+                            $peserta = (int) ($consultation->jumlah_peserta ?: 1);
+                            $durasi = max(1, min(7, (int) ($consultation->durasi_hari ?: 1)));
+                            $defaultItems = collect(config('empirise.proposal.biaya_default', []))->map(function (array $item) use ($peserta, $durasi): array {
+                                $jumlah = match ($item['tipe_jumlah'] ?? 'fixed') {
+                                    'peserta' => $peserta,
+                                    'peserta_x_hari' => $peserta * $durasi,
+                                    'peserta_x_hari_minus_1' => $durasi > 1 ? $peserta * ($durasi - 1) : 0,
+                                    default => $item['jumlah_bawaan'] ?? 1,
+                                };
+                                return [
+                                    'nama_item' => $item['nama_item'],
+                                    'jumlah' => max(1, $jumlah),
+                                    'satuan' => $item['satuan'],
+                                    'harga_satuan' => $item['harga_default'] > 0 ? $item['harga_default'] : null,
+                                ];
+                            })->filter(fn (array $item): bool => !str_contains($item['nama_item'], 'Akomodasi') || $durasi > 1)->values()->toJson();
+                        @endphp
+                        <form class="reply-form" action="{{ route('admin.consultations.offers.store', $consultation) }}" method="POST"
+                              x-data='{
+                                  items: {!! old("items") ? json_encode(old("items")) : $defaultItems !!},
+                                  get grandTotal() {
+                                      return this.items.reduce((sum, item) => sum + (parseFloat(item.jumlah || 0) * parseInt(item.harga_satuan || 0)), 0);
+                                  },
+                                  addItem() {
+                                      this.items.push({ nama_item: "", jumlah: 1, satuan: "paket", harga_satuan: null });
+                                  },
+                                  removeItem(index) {
+                                      if (this.items.length > 1) this.items.splice(index, 1);
+                                  },
+                                  formatRupiah(n) {
+                                      return new Intl.NumberFormat("id-ID").format(n);
+                                  }
+                              }'>
                             @csrf
                             <h3 class="font-bold text-base mb-3">Buat Draf Proposal / Penawaran Lengkap</h3>
 
                             <div class="form-field">
                                 <label for="offer-title">Judul Proposal</label>
-                                <input id="offer-title" name="judul" value="{{ old('judul', 'Proposal ' . $consultation->layanan . ($consultation->instansi ? ' - ' . $consultation->instansi : '')) }}" maxlength="190" required>
+                                <input id="offer-title" name="judul" value="{{ old('judul', 'Proposal ' . $consultation->layanan . ($consultation->instansi ? ' - ' . $consultation->instansi : '') . ' (' . $durasi . ' hari)') }}" maxlength="190" required>
                             </div>
 
                             <div class="form-field">
@@ -169,7 +202,7 @@
 
                             <div class="grid gap-4 md:grid-cols-2 mb-4">
                                 <div class="form-field">
-                                    <label for="offer-safety">Keselamatan & Operasional (CHG-09)</label>
+                                    <label for="offer-safety">Keselamatan & Operasional</label>
                                     <textarea id="offer-safety" name="keselamatan" rows="3" maxlength="5000">{{ old('keselamatan', config('empirise.proposal.keselamatan')) }}</textarea>
                                 </div>
                                 <div class="form-field">
@@ -193,7 +226,6 @@
                             <div class="mb-4 p-4 border border-line rounded-xl bg-gray-50/50">
                                 <h4 class="font-bold text-sm mb-2">Rencana Hari Kegiatan (Itinerary)</h4>
                                 <div class="space-y-3">
-                                    @php $durasi = max(1, min(7, (int) ($consultation->durasi_hari ?: 1))); @endphp
                                     @for ($d = 1; $d <= $durasi; $d++)
                                         <div class="grid gap-2 md:grid-cols-3">
                                             <div class="form-field">
@@ -209,26 +241,43 @@
                                 </div>
                             </div>
 
-                            <!-- Rincian Biaya -->
-                            <div class="mb-4">
-                                <h4 class="font-bold text-sm mb-2">Rincian Komponen Biaya</h4>
-                                <div class="grid gap-3 md:grid-cols-4">
-                                    <div class="form-field md:col-span-2">
-                                        <label for="offer-item-name">Nama komponen</label>
-                                        <input id="offer-item-name" name="items[0][nama_item]" value="{{ old('items.0.nama_item', 'Paket ' . $consultation->layanan) }}" maxlength="190" required>
-                                    </div>
-                                    <div class="form-field">
-                                        <label for="offer-item-quantity">Jumlah</label>
-                                        <input id="offer-item-quantity" name="items[0][jumlah]" type="number" min="0.01" step="0.01" value="{{ old('items.0.jumlah', $consultation->jumlah_peserta ?: 1) }}" required>
-                                    </div>
-                                    <div class="form-field">
-                                        <label for="offer-item-unit">Satuan</label>
-                                        <input id="offer-item-unit" name="items[0][satuan]" value="{{ old('items.0.satuan', $consultation->jumlah_peserta ? 'orang' : 'paket') }}" maxlength="30" required>
-                                    </div>
+                            <!-- Rincian Biaya Dinamis (Alpine) -->
+                            <div class="mb-4 p-4 border border-line rounded-xl">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h4 class="font-bold text-sm">Rincian Komponen Biaya</h4>
+                                    <button type="button" @click="addItem()" class="button-secondary text-xs">+ Tambah Komponen</button>
                                 </div>
-                                <div class="form-field mt-2">
-                                    <label for="offer-item-price">Harga satuan (Rp)</label>
-                                    <input id="offer-item-price" name="items[0][harga_satuan]" type="number" min="0" value="{{ old('items.0.harga_satuan') }}" placeholder="Contoh: 350000 (Kosongkan bila belum disepakati)">
+
+                                <template x-for="(item, index) in items" :key="index">
+                                    <div class="grid gap-2 md:grid-cols-12 items-end mb-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                                        <div class="form-field md:col-span-4">
+                                            <label :for="'item-name-' + index" class="text-xs">Nama komponen</label>
+                                            <input :id="'item-name-' + index" :name="'items[' + index + '][nama_item]'" x-model="item.nama_item" maxlength="190" required class="text-sm">
+                                        </div>
+                                        <div class="form-field md:col-span-2">
+                                            <label :for="'item-qty-' + index" class="text-xs">Jumlah</label>
+                                            <input :id="'item-qty-' + index" :name="'items[' + index + '][jumlah]'" x-model="item.jumlah" type="number" min="0.01" step="0.01" required class="text-sm">
+                                        </div>
+                                        <div class="form-field md:col-span-2">
+                                            <label :for="'item-unit-' + index" class="text-xs">Satuan</label>
+                                            <input :id="'item-unit-' + index" :name="'items[' + index + '][satuan]'" x-model="item.satuan" maxlength="30" required class="text-sm">
+                                        </div>
+                                        <div class="form-field md:col-span-3">
+                                            <label :for="'item-price-' + index" class="text-xs">Harga satuan (Rp)</label>
+                                            <input :id="'item-price-' + index" :name="'items[' + index + '][harga_satuan]'" x-model="item.harga_satuan" type="number" min="0" placeholder="Belum diisi" class="text-sm">
+                                        </div>
+                                        <div class="md:col-span-1 flex items-center justify-center pb-1">
+                                            <button type="button" @click="removeItem(index)" x-show="items.length > 1" class="text-red-500 hover:text-red-700 text-xs font-bold" title="Hapus komponen" aria-label="Hapus komponen biaya">&times;</button>
+                                        </div>
+                                        <div class="md:col-span-12 text-right text-xs text-gray-500" x-show="item.harga_satuan">
+                                            Subtotal: Rp <span x-text="formatRupiah(parseFloat(item.jumlah || 0) * parseInt(item.harga_satuan || 0))"></span>
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <div class="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center justify-between">
+                                    <strong class="text-sm text-red-900">TOTAL ESTIMASI INVESTASI</strong>
+                                    <strong class="text-base text-red-700">Rp <span x-text="formatRupiah(grandTotal)">0</span></strong>
                                 </div>
                             </div>
 

@@ -244,6 +244,34 @@ class PenawaranService
         });
     }
 
+    /**
+     * Bangun teks keselamatan otomatis berdasarkan kata kunci tujuan/cerita (CHG-09 §9.3).
+     * Teks dasar selalu disertakan; teks tambahan dipilih dari config berdasarkan kata kunci.
+     */
+    public static function bangunKeselamatan(?string $tujuan, ?string $cerita = null): string
+    {
+        $base = config('empirise.proposal.keselamatan', '');
+        $kondisi = config('empirise.proposal.keselamatan_kondisional', []);
+        $haystack = mb_strtolower(($tujuan ?? '') . ' ' . ($cerita ?? ''));
+        $tambahan = [];
+
+        foreach ($kondisi as $group) {
+            foreach ($group['kata_kunci'] ?? [] as $keyword) {
+                if (str_contains($haystack, mb_strtolower($keyword))) {
+                    $tambahan[] = $group['teks'];
+
+                    break;
+                }
+            }
+        }
+
+        if ($tambahan === []) {
+            return $base;
+        }
+
+        return $base . ' ' . implode(' ', $tambahan);
+    }
+
     private function hitungTotal(Penawaran $offer): void
     {
         $total = $offer->details()

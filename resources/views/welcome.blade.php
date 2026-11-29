@@ -249,11 +249,11 @@
                         <p class="hero-description" data-hero-description>{{ $initialDestination['description'] ?? 'Destinasi pilihan sedang diperbarui.' }}</p>
 
                         <div class="hero-actions">
-                            <a class="button-primary" href="#destinasi">
-                                Jelajahi
+                            <a class="button-primary" href="#rencana-ai">
+                                Ceritakan Rencana Anda
                                 <img src="{{ asset('images/figma/icon-arrow-right.svg') }}" alt="" aria-hidden="true">
                             </a>
-                            <a class="button-secondary" href="#destinasi">Lihat Semua</a>
+                            <a class="button-secondary" href="#destinasi">Lihat Semua Destinasi</a>
                         </div>
                     </div>
 

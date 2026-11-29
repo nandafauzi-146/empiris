@@ -39,7 +39,21 @@ return [
         'cakupan_termasuk' => 'Transportasi sesuai itinerary; Konsumsi sesuai program; Fasilitator dan pendamping tim Empirise; Tiket dan kunjungan sesuai itinerary; Dokumentasi foto kegiatan; Asuransi perjalanan.',
         'cakupan_tidak' => 'Pengeluaran pribadi peserta; Biaya di luar program; Perubahan jadwal dari pihak peserta.',
         'syarat' => 'Harga berlaku selama masa berlaku proposal; Perubahan jumlah peserta dapat memengaruhi harga; Ketentuan pembatalan disepakati saat deal; Ketersediaan final dikonfirmasi tim Empirise.',
-        'keselamatan' => 'Tim tersertifikasi P3K dan didukung SOP tanggap darurat resmi; Asuransi perjalanan aktif untuk seluruh rombongan; Pengecekan armada dan rute sebelum keberangkatan; Pusat bantuan darurat 24 jam selama kegiatan berlangsung.',
+        'keselamatan' => 'Briefing keselamatan sebelum kegiatan; Kotak P3K dan petugas pendamping; Asuransi perjalanan untuk seluruh peserta.',
+        'keselamatan_kondisional' => [
+            'pantai' => [
+                'kata_kunci' => ['pantai', 'laut', 'pulau', 'kapal', 'snorkeling', 'diving', 'bahari'],
+                'teks' => 'Petugas khusus memantau kondisi ombak dan air laut, termasuk saat makan malam di pantai; Kegiatan disesuaikan dengan cuaca dan dapat dialihkan ke lokasi aman.',
+            ],
+            'gunung' => [
+                'kata_kunci' => ['gunung', 'outbound', 'adventure', 'hiking', 'trekking', 'pegunungan', 'alam terbuka'],
+                'teks' => 'Pemandu berpengalaman dan peralatan pengaman untuk outbound dan medan terbuka.',
+            ],
+            'kunjungan' => [
+                'kata_kunci' => ['kunjungan', 'industri', 'kampus', 'instansi', 'studi lapangan', 'edukasi', 'pabrik'],
+                'teks' => 'Kesediaan instansi tujuan dikonfirmasi lebih dulu; Alternatif lokasi disiapkan bila kunjungan tidak dapat diterima.',
+            ],
+        ],
         'pengesahan' => 'Persetujuan resmi dilakukan klien melalui tombol Setuju di akun Empirise. Dokumen ini bukan faktur.',
         'biaya_default' => [
             ['nama_item' => 'Transportasi', 'satuan' => 'paket', 'tipe_jumlah' => 'fixed', 'jumlah_bawaan' => 1, 'harga_default' => 0],
