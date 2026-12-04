@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\KonsultasiStatus;
+use App\Enums\PenawaranStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreConsultationReplyRequest;
 use App\Jobs\SendConsultationReplyNotification;
 use App\Models\Consultation;
 use App\Models\Penawaran;
 use App\Models\PenawaranFoto;
+use App\Models\User;
 use App\Services\PenawaranService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -19,6 +22,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use RuntimeException;
 
 class ConsultationController extends Controller
 {
@@ -67,10 +71,22 @@ class ConsultationController extends Controller
 
     public function show(Consultation $consultation): View
     {
+        $replies = $consultation->replies()
+            ->with('sender')
+            ->reorder('created_at', 'desc')
+            ->orderByDesc('id_balasan')
+            ->paginate(20);
+        $replies->setCollection($replies->getCollection()->reverse()->values());
+        $offers = $consultation->offers()->with(['details', 'days', 'photos'])->get();
+
         return view('admin.consultations.show', [
             'consultation' => $consultation,
-            'replies' => $consultation->replies()->with('sender')->paginate(20),
-            'offers' => $consultation->offers()->with('details')->get(),
+            'replies' => $replies,
+            'offers' => $offers,
+            'activeDraft' => $offers
+                ->where('status', PenawaranStatus::Draft)
+                ->sortByDesc('versi')
+                ->first(),
         ]);
     }
 
@@ -146,12 +162,15 @@ class ConsultationController extends Controller
     }
 
     public function sendOffer(
+        Request $request,
         Consultation $consultation,
         Penawaran $offer,
         PenawaranService $service,
     ): RedirectResponse {
         abort_unless($offer->id_konsultasi === $consultation->getKey(), 404);
-        $service->kirim($offer);
+        $admin = $request->user();
+        abort_unless($admin instanceof User, 403);
+        $service->kirim($offer, $admin);
 
         return to_route('admin.consultations.show', $consultation)
             ->with('status', 'Penawaran berhasil dikirim kepada klien.');
@@ -161,7 +180,7 @@ class ConsultationController extends Controller
     {
         abort_unless($offer->id_konsultasi === $consultation->getKey(), 404);
         $offer->load(['consultation', 'details', 'days', 'photos']);
-        $pdf = Pdf::loadView('pdf.proposal', ['offer' => $offer]);
+        $pdf = Pdf::loadView('pdf.proposal', ['offer' => $offer, 'isPdf' => true]);
         $filename = 'Proposal-'.Str::slug($offer->judul ?: 'empirise').'-v'.$offer->versi.'.pdf';
 
         return $pdf->download($filename);
@@ -172,12 +191,13 @@ class ConsultationController extends Controller
         abort_unless($offer->id_konsultasi === $consultation->getKey(), 404);
         $offer->load(['consultation', 'details', 'days', 'photos']);
 
-        return view('pdf.proposal', ['offer' => $offer]);
+        return view('pdf.proposal', ['offer' => $offer, 'isPdf' => false]);
     }
 
     public function uploadLogo(Request $request, Consultation $consultation, Penawaran $offer): RedirectResponse
     {
         abort_unless($offer->id_konsultasi === $consultation->getKey(), 404);
+        abort_unless($offer->status === PenawaranStatus::Draft, 404);
         $request->validate([
             'logo' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ], [
@@ -196,50 +216,127 @@ class ConsultationController extends Controller
     public function uploadPhoto(Request $request, Consultation $consultation, Penawaran $offer): RedirectResponse
     {
         abort_unless($offer->id_konsultasi === $consultation->getKey(), 404);
+        abort_unless($offer->status === PenawaranStatus::Draft, 404);
         $validated = $request->validate([
-            'foto' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
+            'foto' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'jenis' => ['required', Rule::in(['sampul', 'destinasi', 'galeri'])],
             'nama_destinasi' => ['nullable', 'string', 'max:150'],
             'keterangan' => ['nullable', 'string', 'max:200'],
         ], [
             'foto.required' => 'Pilih berkas foto untuk diunggah.',
-            'foto.max' => 'Ukuran foto maksimal 4MB.',
+            'foto.max' => 'Ukuran foto maksimal 2MB.',
             'jenis.in' => 'Jenis foto tidak valid.',
         ]);
 
         $path = $request->file('foto')->store('proposals/photos', 'public');
-        $urutan = $offer->photos()->count() + 1;
+        if (! is_string($path)) {
+            throw new RuntimeException('Foto proposal gagal disimpan.');
+        }
 
-        $offer->photos()->create([
-            'jenis' => $validated['jenis'],
-            'nama_destinasi' => $validated['nama_destinasi'] ?? null,
-            'keterangan' => $validated['keterangan'] ?? null,
-            'path' => $path,
-            'urutan' => $urutan,
-        ]);
+        $existingPhoto = null;
+        if ($validated['jenis'] !== 'galeri') {
+            $existingPhoto = $offer->photos()
+                ->where('jenis', $validated['jenis'])
+                ->when(
+                    $validated['jenis'] === 'destinasi',
+                    fn ($query) => $query->where('nama_destinasi', $validated['nama_destinasi'] ?? null),
+                )
+                ->first();
+        }
+
+        if ($existingPhoto !== null) {
+            $previousPath = $existingPhoto->path;
+            $existingPhoto->update([
+                'nama_destinasi' => $validated['nama_destinasi'] ?? null,
+                'keterangan' => $validated['keterangan'] ?? null,
+                'path' => $path,
+            ]);
+            $this->deletePhotoFileIfUnreferenced($previousPath);
+        } else {
+            $offer->photos()->create([
+                'jenis' => $validated['jenis'],
+                'nama_destinasi' => $validated['nama_destinasi'] ?? null,
+                'keterangan' => $validated['keterangan'] ?? null,
+                'path' => $path,
+                'urutan' => (int) $offer->photos()->max('urutan') + 1,
+            ]);
+        }
 
         return to_route('admin.consultations.show', $consultation)
-            ->with('status', 'Foto kegiatan / destinasi berhasil ditambahkan ke proposal.');
+            ->with('status', 'Foto proposal berhasil ditambahkan atau diperbarui.');
+    }
+
+    public function updatePhoto(
+        Request $request,
+        Consultation $consultation,
+        Penawaran $offer,
+        PenawaranFoto $photo,
+    ): JsonResponse|RedirectResponse {
+        abort_unless($offer->id_konsultasi === $consultation->getKey(), 404);
+        abort_unless($offer->status === PenawaranStatus::Draft, 404);
+        abort_unless($photo->id_penawaran === $offer->getKey(), 404);
+
+        $validated = $request->validate([
+            'foto' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'nama_destinasi' => ['nullable', 'string', 'max:150'],
+            'keterangan' => ['nullable', 'string', 'max:200'],
+        ], [
+            'foto.image' => 'Berkas harus berupa gambar.',
+            'foto.max' => 'Ukuran foto maksimal 2MB.',
+        ]);
+
+        $previousPath = $photo->path;
+        if ($request->hasFile('foto')) {
+            $path = $request->file('foto')->store('proposals/photos', 'public');
+            if (! is_string($path)) {
+                throw new RuntimeException('Foto proposal gagal disimpan.');
+            }
+
+            $validated['path'] = $path;
+        }
+
+        $photo->update(collect($validated)->except('foto')->all());
+        if (isset($validated['path'])) {
+            $this->deletePhotoFileIfUnreferenced($previousPath);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => 'Gambar proposal berhasil diperbarui.']);
+        }
+
+        return to_route('admin.consultations.show', $consultation)
+            ->with('status', 'Gambar proposal berhasil diperbarui.');
     }
 
     public function deletePhoto(Consultation $consultation, Penawaran $offer, PenawaranFoto $photo): RedirectResponse
     {
         abort_unless($offer->id_konsultasi === $consultation->getKey(), 404);
+        abort_unless($offer->status === PenawaranStatus::Draft, 404);
         abort_unless($photo->id_penawaran === $offer->getKey(), 404);
 
-        if (Storage::disk('public')->exists($photo->path)) {
-            Storage::disk('public')->delete($photo->path);
-        }
+        $path = $photo->path;
         $photo->delete();
+        $this->deletePhotoFileIfUnreferenced($path);
 
         return to_route('admin.consultations.show', $consultation)
             ->with('status', 'Foto berhasil dihapus dari proposal.');
     }
 
+    private function deletePhotoFileIfUnreferenced(string $path): void
+    {
+        if (
+            ! PenawaranFoto::query()->where('path', $path)->exists()
+            && ! Penawaran::query()->where('logo_path', $path)->exists()
+            && Storage::disk('public')->exists($path)
+        ) {
+            Storage::disk('public')->delete($path);
+        }
+    }
+
     public function storeReply(
         StoreConsultationReplyRequest $request,
         Consultation $consultation,
-    ): RedirectResponse {
+    ): JsonResponse|RedirectResponse {
         [$reply, $emailLog] = DB::transaction(function () use ($request, $consultation): array {
             $reply = $consultation->replies()->create([
                 'id_pengirim' => $request->user()->getKey(),
@@ -258,6 +355,17 @@ class ConsultationController extends Controller
         });
 
         SendConsultationReplyNotification::dispatch($emailLog->getKey(), $reply->getKey());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'reply' => [
+                    'message' => $reply->pesan,
+                    'sent_at' => $reply->created_at->toISOString(),
+                    'time' => $reply->created_at->format('H:i'),
+                ],
+                'message_count' => $consultation->replies()->count(),
+            ], 201);
+        }
 
         return to_route('admin.consultations.show', $consultation)
             ->with('status', 'Balasan tersimpan dan email notifikasi dijadwalkan.');

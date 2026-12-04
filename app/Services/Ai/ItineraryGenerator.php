@@ -24,8 +24,13 @@ class ItineraryGenerator
      *
      * @return array<string, mixed>
      */
-    public function generate(string $story, ?string $tipeKlien = null, ?int $durasiHari = null): array
-    {
+    public function generate(
+        string $story,
+        ?string $tipeKlien = null,
+        ?int $durasiHari = null,
+        ?string $hasilDiinginkan = null,
+        ?string $tanggalRencana = null,
+    ): array {
         $startTime = microtime(true);
         $cleanStory = mb_substr(strip_tags($story), 0, 1500);
         $maskedStory = PiiMasker::mask($cleanStory);
@@ -48,6 +53,8 @@ class ItineraryGenerator
             default => 'rombongan (segmen belum disebutkan)',
         };
         $durasiLabel = $durasiHari ? "{$durasiHari} hari" : 'belum disebutkan';
+        $hasilLabel = $hasilDiinginkan ? mb_substr(strip_tags($hasilDiinginkan), 0, 200) : 'belum disebutkan';
+        $tanggalLabel = $tanggalRencana ?: 'belum disebutkan';
 
         $prompt = <<<PROMPT
 Anda adalah AI Konsultan Perjalanan profesional dari Empirise Jalan-Jalan, biro wisata kustom berbasis di Indonesia.
@@ -59,6 +66,8 @@ CERITA CALON KLIEN (baca dengan teliti):
 
 Segmen rombongan : {$segmenLabel}
 Durasi perjalanan: {$durasiLabel}
+Fokus hasil      : {$hasilLabel}
+Tanggal rencana  : {$tanggalLabel}
 
 ═══════════════════════════════════════════
 DAFTAR DESTINASI RESMI EMPIRISE:
@@ -103,7 +112,14 @@ LANGKAH 4 — SUSUN ITINERARY PER HARI
   • Kegiatan per hari HARUS berada di kota/destinasi yang sama dengan Langkah 3, menyebut aktivitas/lokasi nyata yang relevan dengan minat klien.
   • Jangan memunculkan kota atau aktivitas yang tidak relevan dengan permintaan klien.
 
-LANGKAH 5 — PERTANYAAN LANJUTAN
+LANGKAH 5 — REKOMENDASIKAN SOLUSI ARMADA BUS (SOLUSI AI)
+Analisis kebutuhan transportasi dan rombongan klien:
+  • Perkirakan jumlah peserta jika disebutkan (misal: 40 orang -> Big Bus 45-50 kursi; <=35 orang -> Medium Bus 29-35 kursi; kenyamanan ekstra/jarak jauh -> Bus SHD 40-45 kursi; jika tidak ada jumlah pasti, tentukan berdasarkan segmen kegiatan).
+  • Pilih tipe bus: "medium" | "big" | "shd".
+  • Berikan "alasan": 1-2 kalimat spesifik mengapa tipe bus ini menjadi solusi terbaik bagi rombongan klien.
+  • Pilih 2-4 fasilitas tambahan yang paling disarankan dari daftar berikut: "Karaoke", "Toilet", "USB charger di tiap kursi", "Wi-Fi", "Selimut & bantal", "Kulkas / dispenser", "Tirai & lampu baca", "Mic untuk pemandu".
+
+LANGKAH 6 — PERTANYAAN LANJUTAN
   • Maksimal 2 pertanyaan singkat.
   • Tanyakan HANYA informasi penting yang BELUM disebutkan klien dalam cerita.
   • Jangan mengulang atau menanyakan ulang data yang sudah ditulis klien.
@@ -140,6 +156,12 @@ FORMAT KELUARAN JSON:
       "kegiatan": ["Kegiatan A", "Kegiatan B", "Kegiatan C"]
     }
   ],
+  "solusi_armada": {
+    "rekomendasi_bus": "medium" | "big" | "shd",
+    "tipe_bus_label": "Big Bus (45-50 kursi)",
+    "alasan": "Penjelasan solusi armada berdasarkan jumlah rombongan dan rute",
+    "fasilitas_disarankan": ["Karaoke", "Mic untuk pemandu", "USB charger di tiap kursi"]
+  },
   "pertanyaan_lanjutan": ["Pertanyaan 1", "Pertanyaan 2"],
   "disclaimer": "Gambaran awal ini disusun otomatis oleh AI untuk membantu perencanaan. Rincian final dan anggaran resmi akan disusun dan dikonfirmasi langsung oleh tim konsultan Empirise.",
   "gambaran_awal": true
@@ -152,6 +174,12 @@ PROMPT;
             Log::info('ItineraryGenerator: Fallback triggered');
             $result = $this->generateFallback($cleanStory, $tipeKlien, $durasiHari, $databaseDestinations);
         }
+
+        // Pastikan solusi_armada selalu tersedia dan ternormalisasi ('medium' | 'big' | 'shd')
+        $result['solusi_armada'] = $this->normalizeSolusiArmada(
+            is_array($result['solusi_armada'] ?? null) ? $result['solusi_armada'] : null,
+            $cleanStory
+        );
 
         // Tambahkan gambar_url ke setiap destinasi (R2: tanpa harga)
         if (! empty($result['destinasi'])) {
@@ -285,12 +313,112 @@ PROMPT;
             'layanan_disarankan' => ['Tour & Wisata', 'Event & Gathering'],
             'destinasi' => $destinations,
             'hari' => $days,
+            'solusi_armada' => $this->buildFallbackSolusiArmada($story),
             'pertanyaan_lanjutan' => [
                 'Berapa perkiraan total jumlah peserta yang akan ikut serta?',
                 'Apakah ada preferensi titik kumpul keberangkatan khusus?',
             ],
             'disclaimer' => 'Gambaran awal ini disusun otomatis oleh AI untuk membantu perencanaan. Rincian final dan anggaran resmi akan disusun dan dikonfirmasi langsung oleh tim konsultan Empirise.',
             'gambaran_awal' => true,
+        ];
+    }
+
+    /**
+     * Normalisasi solusi_armada dari model AI agar tipe bus dan fasilitas selalu cocok dengan katalog UI.
+     *
+     * @param  array<string, mixed>|null  $raw
+     * @return array<string, mixed>
+     */
+    private function normalizeSolusiArmada(?array $raw, string $story): array
+    {
+        $fallback = $this->buildFallbackSolusiArmada($story);
+        if (! $raw) {
+            return $fallback;
+        }
+
+        $busRaw = mb_strtolower((string) ($raw['rekomendasi_bus'] ?? ''));
+        $busKey = match (true) {
+            str_contains($busRaw, 'medium') || str_contains($busRaw, 'kecil') => 'medium',
+            str_contains($busRaw, 'shd') || str_contains($busRaw, 'super') => 'shd',
+            str_contains($busRaw, 'big') => 'big',
+            default => $fallback['rekomendasi_bus'],
+        };
+
+        $labelMap = [
+            'medium' => 'Medium Bus (29-35 kursi)',
+            'big' => 'Big Bus (45-50 kursi)',
+            'shd' => 'Bus SHD (40-45 kursi)',
+        ];
+
+        $validFacilities = [
+            'Karaoke',
+            'Toilet',
+            'USB charger di tiap kursi',
+            'Wi-Fi',
+            'Selimut & bantal',
+            'Kulkas / dispenser',
+            'Tirai & lampu baca',
+            'Mic untuk pemandu',
+        ];
+        $fasilitas = array_values(array_intersect(
+            $validFacilities,
+            array_map('strval', is_array($raw['fasilitas_disarankan'] ?? null) ? $raw['fasilitas_disarankan'] : [])
+        ));
+
+        return [
+            'rekomendasi_bus' => $busKey,
+            'tipe_bus_label' => $labelMap[$busKey],
+            'alasan' => ! empty($raw['alasan']) ? (string) $raw['alasan'] : $fallback['alasan'],
+            'fasilitas_disarankan' => $fasilitas !== [] ? $fasilitas : $fallback['fasilitas_disarankan'],
+        ];
+    }
+
+    /**
+     * Hasilkan solusi rekomendasi armada dan fasilitas berbasis cerita klien.
+     */
+    private function buildFallbackSolusiArmada(string $story): array
+    {
+        $peserta = null;
+        if (preg_match('/(\d+)\s*(?:orang|peserta|staf|siswa|pegawai|mahasiswa|karyawan)/i', $story, $m)) {
+            $peserta = (int) $m[1];
+        }
+
+        if ($peserta) {
+            if ($peserta <= 35) {
+                $busKey = 'medium';
+                $busLabel = 'Medium Bus (29-35 kursi)';
+                $alasanBus = "Untuk rombongan {$peserta} orang, Medium Bus adalah solusi paling lincah dan efisien untuk jalur wisata dan perkotaan.";
+            } elseif ($peserta <= 45) {
+                $busKey = 'shd';
+                $busLabel = 'Bus SHD (40-45 kursi)';
+                $alasanBus = "Untuk rombongan {$peserta} orang, Bus SHD memberikan kenyamanan kabin tinggi, bagasi ekstra luas, dan kursi lega selama perjalanan.";
+            } else {
+                $busKey = 'big';
+                $busLabel = 'Big Bus (45-50 kursi)';
+                $alasanBus = "Untuk rombongan {$peserta} orang, Big Bus memberikan kapasitas ideal dan kenyamanan merata untuk seluruh peserta.";
+            }
+        } else {
+            $busKey = 'big';
+            $busLabel = 'Big Bus (45-50 kursi)';
+            $alasanBus = 'Kapasitas fleksibel dan ruang bagasi luas, sangat ideal untuk perjalanan kelompok yang nyaman dan terkoordinasi.';
+        }
+
+        $fasilitasDisarankan = ['USB charger di tiap kursi', 'Mic untuk pemandu'];
+        if (preg_match('/gathering|family|santai|fun|rekreasi/i', $story)) {
+            $fasilitasDisarankan[] = 'Karaoke';
+        }
+        if (preg_match('/malam|jauh|bromo|dieng|bali|lombok/i', $story)) {
+            $fasilitasDisarankan[] = 'Selimut & bantal';
+        }
+        if (preg_match('/kantor|studi|kampus|kerja|rapat/i', $story)) {
+            $fasilitasDisarankan[] = 'Wi-Fi';
+        }
+
+        return [
+            'rekomendasi_bus' => $busKey,
+            'tipe_bus_label' => $busLabel,
+            'alasan' => $alasanBus,
+            'fasilitas_disarankan' => array_values(array_unique($fasilitasDisarankan)),
         ];
     }
 

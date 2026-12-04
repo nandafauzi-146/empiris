@@ -18,20 +18,31 @@ class OfferResponseController extends Controller
     {
         $ownedOffer = Penawaran::query()
             ->whereHas('consultation', fn ($query) => $query->where('id_klien', $request->user()->getKey()))
+            ->where('status', '!=', PenawaranStatus::Draft)
             ->findOrFail($offer->getKey());
         $offer = $ownedOffer;
 
         abort_unless($offer->status === PenawaranStatus::Dikirim, 409);
+        abort_if($offer->hasNewerVersion(), 409, 'Versi proposal ini sudah digantikan.');
 
         Gate::authorize('tanggapi', $offer);
 
         $validated = $request->validate([
             'aksi' => ['required', Rule::in(['setuju', 'revisi', 'tolak'])],
-            'catatan' => ['nullable', 'required_if:aksi,revisi', 'string', 'max:2000'],
+            'catatan' => ['nullable', 'required_if:aksi,revisi', 'string', 'max:1000'],
         ], [
             'aksi.in' => 'Tindakan penawaran tidak valid.',
             'catatan.required_if' => 'Catatan wajib diisi saat meminta revisi.',
+            'catatan.max' => 'Catatan maksimal 1000 karakter.',
         ]);
+
+        if (
+            $validated['aksi'] === 'setuju'
+            && $offer->berlaku_sampai !== null
+            && $offer->berlaku_sampai->lt(today())
+        ) {
+            abort(409, 'Masa berlaku proposal telah berakhir. Hubungi Empirise untuk pembaruan.');
+        }
 
         $project = match ($validated['aksi']) {
             'setuju' => $service->setujui($offer, $request->user()),
@@ -52,11 +63,7 @@ class OfferResponseController extends Controller
             : ($validated['aksi'] === 'revisi' ? 'revisi' : 'ditolak');
 
         if (! $request->expectsJson()) {
-            $redirect = $project
-                ? to_route('account.projects.index')
-                : to_route('account.consultations.show', $offer->consultation);
-
-            return $redirect->with(
+            return to_route('account.offers.show', $offer)->with(
                 'status',
                 $status === 'disetujui'
                     ? 'Penawaran disetujui. Proyek Anda berhasil dibuat.'
@@ -67,7 +74,7 @@ class OfferResponseController extends Controller
         return response()->json([
             'status' => $validated['aksi'] === 'setuju' ? 'disetujui' : ($validated['aksi'] === 'revisi' ? 'revisi' : 'ditolak'),
             'id_proyek' => $project?->getKey(),
-            'url' => $project ? route('account.projects.index') : route('account.consultations.show', $offer->consultation),
+            'url' => route('account.offers.show', $offer),
         ]);
     }
 }

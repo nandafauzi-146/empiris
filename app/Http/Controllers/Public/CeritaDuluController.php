@@ -19,6 +19,7 @@ class CeritaDuluController extends Controller
             'tipe_klien' => ['nullable', 'string', Rule::in(['korporat', 'kampus', 'instansi', 'umum'])],
             'durasi_hari' => ['nullable', 'integer', 'min:1', 'max:14'],
             'hasil_diinginkan' => ['nullable', 'string', 'max:500'],
+            'tanggal_rencana' => ['nullable', 'date'],
         ], [
             'cerita.required' => 'Ceritakan rencana atau kebutuhan kegiatan Anda terlebih dahulu.',
             'cerita.min' => 'Cerita minimal 10 karakter agar AI dapat memahami kebutuhan Anda.',
@@ -26,17 +27,15 @@ class CeritaDuluController extends Controller
             'tipe_klien.in' => 'Tipe klien tidak valid.',
             'durasi_hari.min' => 'Durasi minimal 1 hari.',
             'durasi_hari.max' => 'Durasi maksimal 14 hari.',
+            'tanggal_rencana.date' => 'Format tanggal rencana tidak valid.',
         ]);
 
-        $ceritaInput = $validated['cerita'];
-        if (! empty($validated['hasil_diinginkan'])) {
-            $ceritaInput .= "\n[Hasil yang diinginkan: ".$validated['hasil_diinginkan'].']';
-        }
-
         $result = $generator->generate(
-            $ceritaInput,
+            $validated['cerita'],
             $validated['tipe_klien'] ?? null,
-            isset($validated['durasi_hari']) ? (int) $validated['durasi_hari'] : null
+            isset($validated['durasi_hari']) ? (int) $validated['durasi_hari'] : null,
+            $validated['hasil_diinginkan'] ?? null,
+            $validated['tanggal_rencana'] ?? null,
         );
 
         return response()->json([

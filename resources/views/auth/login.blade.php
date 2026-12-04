@@ -50,6 +50,7 @@
                             </label>
                             <a href="{{ route('password.request') }}">Lupa kata sandi?</a>
                         </div>
+                        <x-turnstile />
                         <button class="button-primary auth-submit" type="submit">Masuk</button>
                         <p class="auth-switch">Belum punya akun? <a href="{{ route('register') }}" data-auth-transition="register">Daftar</a></p>
                     </form>

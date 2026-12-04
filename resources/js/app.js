@@ -1,7 +1,112 @@
 import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
+if (document.getElementById('story-planner-border-fallback')) {
+    document.addEventListener(
+        'alpine:initialized',
+        () => document.getElementById('story-planner-border-fallback')?.remove(),
+        { once: true },
+    );
+}
 Alpine.start();
+
+document.addEventListener('submit', async (event) => {
+    const form = event.target;
+
+    if (!(form instanceof HTMLFormElement) || !form.matches('[data-admin-reply-form]')) {
+        return;
+    }
+
+    if (form.dataset.pending === 'true') {
+        event.preventDefault();
+        return;
+    }
+
+    const textarea = form.querySelector('textarea[name="pesan"]');
+    const feedback = form.querySelector('[data-admin-reply-feedback]');
+    const submitButton = form.querySelector('button[type="submit"]');
+    const log = document.querySelector('[data-admin-reply-log]');
+    const messageCount = document.querySelector('[data-admin-reply-count]');
+
+    if (
+        !(textarea instanceof HTMLTextAreaElement) ||
+        !(feedback instanceof HTMLParagraphElement) ||
+        !(submitButton instanceof HTMLButtonElement) ||
+        !(log instanceof HTMLElement) ||
+        !(messageCount instanceof HTMLElement)
+    ) {
+        return;
+    }
+
+    event.preventDefault();
+    form.dataset.pending = 'true';
+    submitButton.disabled = true;
+    submitButton.setAttribute('aria-busy', 'true');
+    feedback.hidden = true;
+    textarea.setAttribute('aria-invalid', 'false');
+
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { Accept: 'application/json' },
+            credentials: 'same-origin',
+        });
+        let result;
+
+        try {
+            result = await response.json();
+        } catch {
+            throw new Error('Respons server tidak dapat dibaca. Periksa percakapan sebelum mengirim ulang.');
+        }
+
+        if (!response.ok) {
+            throw new Error(result.errors?.pesan?.[0] ?? result.message ?? 'Balasan gagal dikirim. Silakan coba lagi.');
+        }
+
+        const emptyMessage = log.querySelector('.account-chat-empty');
+        emptyMessage?.remove();
+
+        const article = document.createElement('article');
+        article.className = 'account-chat-message is-client';
+        const bubble = document.createElement('div');
+        bubble.className = 'account-chat-bubble';
+        const message = document.createElement('p');
+        message.textContent = result.reply.message;
+        const footer = document.createElement('footer');
+        const sender = document.createElement('span');
+        sender.textContent = 'Tim Empirise';
+        const separator = document.createElement('span');
+        separator.setAttribute('aria-hidden', 'true');
+        separator.textContent = '·';
+        const time = document.createElement('time');
+        time.dateTime = result.reply.sent_at;
+        time.textContent = result.reply.time;
+
+        footer.append(sender, separator, time);
+        bubble.append(message, footer);
+        article.append(bubble);
+        log.append(article);
+        log.scrollTop = log.scrollHeight;
+        messageCount.textContent = `${result.message_count} pesan`;
+        textarea.value = '';
+        feedback.className = 'admin-consultation-input-hint';
+        feedback.setAttribute('role', 'status');
+        feedback.textContent = 'Balasan berhasil dikirim.';
+        feedback.hidden = false;
+        textarea.focus();
+    } catch (error) {
+        textarea.setAttribute('aria-invalid', 'true');
+        feedback.className = 'form-error';
+        feedback.setAttribute('role', 'alert');
+        feedback.textContent = error instanceof Error ? error.message : 'Balasan gagal dikirim. Silakan coba lagi.';
+        feedback.hidden = false;
+    } finally {
+        delete form.dataset.pending;
+        submitButton.disabled = false;
+        submitButton.removeAttribute('aria-busy');
+    }
+});
 
 const menuButton = document.querySelector('[data-mobile-menu-button]');
 const mobileMenu = document.querySelector('#mobile-menu');
@@ -80,6 +185,13 @@ const transitionAuthPage = async (url, expectedPage = null, shouldPushHistory = 
         currentMain.replaceWith(nextMain);
         document.body.dataset.authPage = nextPage;
         document.title = responseDocument.title;
+
+        // Re-render Cloudflare Turnstile widgets yang muncul setelah DOM swap.
+        if (typeof window.turnstile !== 'undefined') {
+            nextMain.querySelectorAll('.cf-turnstile').forEach((el) => {
+                window.turnstile.render(el);
+            });
+        }
 
         const nextDescription = responseDocument.querySelector('meta[name="description"]');
         const currentDescription = document.querySelector('meta[name="description"]');

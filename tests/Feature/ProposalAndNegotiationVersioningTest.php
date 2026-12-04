@@ -81,7 +81,7 @@ it('supports client negotiation via minta revisi and admin creates duplicated ne
         ]
     );
 
-    $service->kirim($offer);
+    $service->kirim($offer, $admin);
 
     // Klien meminta revisi / negosiasi
     $response = $this->actingAs($client)
@@ -90,7 +90,7 @@ it('supports client negotiation via minta revisi and admin creates duplicated ne
             'catatan' => 'Mohon pertimbangkan potongan harga menjadi Rp 450.000 per orang untuk 30 peserta.',
         ]);
 
-    $response->assertRedirect(route('account.consultations.show', $consultation));
+    $response->assertRedirect(route('account.offers.show', $offer));
 
     $offer->refresh();
     expect($offer->status)->toBe(PenawaranStatus::Revisi)
@@ -118,4 +118,10 @@ it('supports client negotiation via minta revisi and admin creates duplicated ne
         ->and($v2->days)->toHaveCount(1)
         ->and($v2->details)->toHaveCount(1)
         ->and($v2->total)->toBe(30 * 500000);
+
+    $this->actingAs($client)
+        ->get(route('account.offers.show', $v1))
+        ->assertOk()
+        ->assertSeeText('Versi baru sedang disiapkan oleh Empirise.')
+        ->assertDontSee(route('account.offers.show', $v2), false);
 });

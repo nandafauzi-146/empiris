@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateProfileRequest;
+use App\Services\EmailVerificationOtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,8 +20,10 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function update(UpdateProfileRequest $request): RedirectResponse
-    {
+    public function update(
+        UpdateProfileRequest $request,
+        EmailVerificationOtpService $verification,
+    ): RedirectResponse {
         $user = $request->user();
         $profile = $request->validated();
         $emailChanged = $user->email !== $profile['email'];
@@ -34,7 +37,7 @@ class ProfileController extends Controller
         $user->save();
 
         if ($emailChanged) {
-            $user->sendEmailVerificationNotification();
+            $verification->send($user);
 
             return to_route('verification.notice')
                 ->with('status', 'Email profil diperbarui. Verifikasi alamat email baru Anda.');

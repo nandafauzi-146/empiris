@@ -4,16 +4,13 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
 uses(LazilyRefreshDatabase::class);
 
-it('renders mengapa empirise section and whatsapp link on homepage', function () {
+it('renders whatsapp banner on homepage without why empirise section', function () {
     config(['empirise.whatsapp_number' => '628999888777']);
 
     $response = $this->get(route('home'));
 
     $response->assertOk()
-        ->assertSeeText('Mengapa Memilih Empirise Jalan-Jalan')
-        ->assertSeeText('Fleksibilitas Penuh')
-        ->assertSeeText('Transparansi Tanpa Biaya Tersembunyi')
-        ->assertSeeText('Standar Keselamatan Resmi')
-        ->assertSeeText('Kru & Fasilitator Berpengalaman')
+        ->assertDontSeeText('Mengapa Memilih Empirise Jalan-Jalan')
+        ->assertSeeText('Ingin berdiskusi langsung dengan tim kami?')
         ->assertSee('https://wa.me/628999888777', false);
 });

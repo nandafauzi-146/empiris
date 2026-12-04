@@ -1,12 +1,12 @@
 <?php
 
+use App\Mail\EmailVerificationOtp;
 use App\Models\Consultation;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Mail;
 
 uses(LazilyRefreshDatabase::class);
 
@@ -33,13 +33,13 @@ it('renders the registration page in the matching split card layout', function (
         ->assertSee('name="name"', false)
         ->assertSee('name="email"', false)
         ->assertSee('name="phone"', false)
-        ->assertSeeText('Tautan verifikasi akan dikirim ke email Anda.')
+        ->assertSeeText('Kode OTP verifikasi akan dikirim ke email Anda.')
         ->assertSee('data-password-toggle="password_confirmation"', false)
         ->assertSee('data-auth-transition="login"', false);
 });
 
-it('registers a client and sends an email verification notification without claiming consultations', function () {
-    Notification::fake();
+it('registers a client and queues a hashed email verification OTP without claiming consultations', function () {
+    Mail::fake();
     $consultation = Consultation::factory()->create([
         'email' => 'sari@example.test',
         'id_klien' => null,
@@ -54,6 +54,10 @@ it('registers a client and sends an email verification notification without clai
     ]);
 
     $user = User::query()->where('email', 'sari@example.test')->firstOrFail();
+    $otpMail = Mail::queued(EmailVerificationOtp::class)->first();
+    $otpHash = DB::table('email_verification_otps')
+        ->where('user_id', $user->id)
+        ->value('code_hash');
 
     $response->assertRedirect(route('verification.notice'));
     $this->assertAuthenticatedAs($user);
@@ -66,12 +70,22 @@ it('registers a client and sends an email verification notification without clai
         'id_konsultasi' => $consultation->id_konsultasi,
         'id_klien' => null,
     ]);
+    $this->assertDatabaseHas('email_verification_otps', ['user_id' => $user->id]);
     expect(Hash::check('secure-pass-123', $user->password))->toBeTrue();
-    Notification::assertSentTo($user, VerifyEmail::class);
+    expect($otpMail)->toBeInstanceOf(EmailVerificationOtp::class)
+        ->and($otpMail->code)->toMatch('/^\d{6}$/')
+        ->and($otpMail->render())->toContain($otpMail->code);
+    $otpMail->assertSeeInHtml('Empirise Jalan-Jalan')
+        ->assertSeeInHtml('Kode verifikasi Anda')
+        ->assertSeeInHtml('data:image/png;base64,')
+        ->assertSeeInText('VERIFIKASI AKUN')
+        ->assertSeeInText($otpMail->code);
+    expect(Hash::check($otpMail->code, $otpHash))->toBeTrue()
+        ->and($otpHash)->not->toBe($otpMail->code);
 });
 
-it('links matching guest consultations only after the client verifies their email', function () {
-    Notification::fake();
+it('links matching guest consultations only after the client verifies the email OTP', function () {
+    Mail::fake();
     $consultation = Consultation::factory()->create([
         'email' => 'sari@example.test',
         'id_klien' => null,
@@ -86,23 +100,18 @@ it('links matching guest consultations only after the client verifies their emai
     ]);
 
     $user = User::query()->where('email', 'sari@example.test')->firstOrFail();
-    $verificationUrl = URL::temporarySignedRoute(
-        'verification.verify',
-        now()->addMinutes(60),
-        [
-            'id' => $user->getKey(),
-            'hash' => sha1($user->getEmailForVerification()),
-        ],
-    );
+    $otpMail = Mail::queued(EmailVerificationOtp::class)->first();
 
-    $this->get($verificationUrl)
+    $this->post(route('verification.verify'), ['otp' => $otpMail->code])
         ->assertRedirect(route('account.consultations.index'))
         ->assertSessionHas('status', 'Email berhasil diverifikasi. Konsultasi Anda sudah ditautkan ke akun.');
 
+    expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
     $this->assertDatabaseHas('konsultasi', [
         'id_konsultasi' => $consultation->id_konsultasi,
         'id_klien' => $user->id,
     ]);
+    $this->assertDatabaseMissing('email_verification_otps', ['user_id' => $user->id]);
 });
 
 it('does not let an unverified client claim matching guest consultations', function () {
@@ -122,7 +131,7 @@ it('does not let an unverified client claim matching guest consultations', funct
     ]);
 });
 
-it('rejects a signed verification link with a mismatched email hash', function () {
+it('rejects an incorrect email verification OTP and tracks failed attempts', function () {
     $user = User::factory()->unverified()->create([
         'email' => 'sari@example.test',
     ]);
@@ -130,24 +139,131 @@ it('rejects a signed verification link with a mismatched email hash', function (
         'email' => 'sari@example.test',
         'id_klien' => null,
     ]);
-    $verificationUrl = URL::temporarySignedRoute(
-        'verification.verify',
-        now()->addMinutes(60),
-        [
-            'id' => $user->getKey(),
-            'hash' => 'invalid-hash',
-        ],
-    );
+    DB::table('email_verification_otps')->insert([
+        'user_id' => $user->id,
+        'code_hash' => Hash::make('123456'),
+        'expires_at' => now()->addMinutes(10),
+        'resend_available_at' => now()->addSeconds(60),
+        'attempts' => 0,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
 
     $this->actingAs($user)
-        ->get($verificationUrl)
-        ->assertForbidden();
+        ->post(route('verification.verify'), ['otp' => '654321'])
+        ->assertSessionHasErrors([
+            'otp' => 'Kode OTP tidak valid atau kedaluwarsa. Periksa kode atau minta kode baru.',
+        ]);
 
     expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+    $this->assertDatabaseHas('email_verification_otps', [
+        'user_id' => $user->id,
+        'attempts' => 1,
+    ]);
     $this->assertDatabaseHas('konsultasi', [
         'id_konsultasi' => $consultation->id_konsultasi,
         'id_klien' => null,
     ]);
+});
+
+it('expires OTPs and rejects further attempts after five incorrect codes', function () {
+    config(['empirise.rate_limits.email_verification.attempts' => 10]);
+    $user = User::factory()->unverified()->create();
+    DB::table('email_verification_otps')->insert([
+        'user_id' => $user->id,
+        'code_hash' => Hash::make('123456'),
+        'expires_at' => now()->subSecond(),
+        'resend_available_at' => now()->subSecond(),
+        'attempts' => 0,
+        'created_at' => now()->subMinutes(11),
+        'updated_at' => now(),
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('verification.verify'), ['otp' => '123456'])
+        ->assertSessionHasErrors('otp');
+
+    DB::table('email_verification_otps')
+        ->where('user_id', $user->id)
+        ->update([
+            'expires_at' => now()->addMinutes(10),
+            'attempts' => 0,
+        ]);
+
+    foreach (range(1, 5) as $attempt) {
+        $this->post(route('verification.verify'), ['otp' => '654321'])
+            ->assertSessionHasErrors('otp');
+    }
+
+    $this->post(route('verification.verify'), ['otp' => '123456'])
+        ->assertSessionHasErrors('otp');
+
+    expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+    $this->assertDatabaseHas('email_verification_otps', [
+        'user_id' => $user->id,
+        'attempts' => 5,
+    ]);
+});
+
+it('prevents OTP resend before cooldown and sends a new code afterwards', function () {
+    Mail::fake();
+    $user = User::factory()->unverified()->create();
+    DB::table('email_verification_otps')->insert([
+        'user_id' => $user->id,
+        'code_hash' => Hash::make('123456'),
+        'expires_at' => now()->addMinutes(10),
+        'resend_available_at' => now()->addSeconds(60),
+        'attempts' => 5,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->actingAs($user)
+        ->post(route('verification.send'))
+        ->assertSessionHasErrors([
+            'otp' => 'Tunggu 60 detik sebelum meminta kode OTP baru.',
+        ]);
+    Mail::assertNothingQueued();
+
+    $this->travel(61)->seconds();
+    $this->post(route('verification.send'))
+        ->assertSessionHas('status', 'Kode OTP baru telah dikirim ke email Anda.');
+
+    Mail::assertQueued(EmailVerificationOtp::class);
+    $this->assertDatabaseHas('email_verification_otps', [
+        'user_id' => $user->id,
+        'attempts' => 0,
+    ]);
+});
+
+it('does not expose a verification link on the OTP page', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)
+        ->get(route('verification.notice'))
+        ->assertOk()
+        ->assertSee('name="otp"', false)
+        ->assertSeeText('Kirim ulang kode OTP')
+        ->assertDontSeeText('tautan verifikasi');
+
+    $this->get('/email/verifikasi/'.$user->id.'/hash')->assertNotFound();
+});
+
+it('requires authentication and a six-digit OTP for verification', function () {
+    $this->post(route('verification.verify'), ['otp' => '123456'])
+        ->assertRedirect(route('login'));
+    $this->post(route('verification.send'))
+        ->assertRedirect(route('login'));
+
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)
+        ->post(route('verification.verify'), ['otp' => '12345'])
+        ->assertSessionHasErrors([
+            'otp' => 'Kode OTP harus terdiri dari 6 angka.',
+        ]);
+
+    $this->assertDatabaseMissing('email_verification_otps', ['user_id' => $user->id]);
 });
 
 it('rejects short passwords during registration with an Indonesian message', function () {

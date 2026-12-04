@@ -49,7 +49,7 @@ it('returns not found when a client replies to another clients consultation', fu
     $this->assertDatabaseCount('balasan_konsultasi', 0);
 });
 
-it('rejects client replies longer than 2000 characters', function () {
+it('rejects client replies longer than 500 characters', function () {
     $client = User::factory()->create(['role' => 'klien']);
     $consultation = Consultation::factory()->create([
         'id_klien' => $client->id,
@@ -58,10 +58,10 @@ it('rejects client replies longer than 2000 characters', function () {
     $this->actingAs($client)
         ->from(route('account.consultations.show', $consultation))
         ->post(route('account.consultations.replies.store', $consultation), [
-            'pesan' => str_repeat('a', 2001),
+            'pesan' => str_repeat('a', 501),
         ])
         ->assertSessionHasErrors([
-            'pesan' => 'Pesan balasan tidak boleh lebih dari 2000 karakter.',
+            'pesan' => 'Pesan balasan tidak boleh lebih dari 500 karakter.',
         ]);
 
     $this->assertDatabaseCount('balasan_konsultasi', 0);
@@ -69,6 +69,7 @@ it('rejects client replies longer than 2000 characters', function () {
 
 it('renders consultation replies as escaped text for their owner', function () {
     $client = User::factory()->create(['role' => 'klien']);
+    $admin = User::factory()->create(['role' => 'admin']);
     $consultation = Consultation::factory()->create([
         'id_klien' => $client->id,
     ]);
@@ -77,10 +78,21 @@ it('renders consultation replies as escaped text for their owner', function () {
         'id_pengirim' => $client->id,
         'pesan' => '<script>alert("xss")</script>',
     ]);
+    ConsultationReply::query()->create([
+        'id_konsultasi' => $consultation->id_konsultasi,
+        'id_pengirim' => $admin->id,
+        'pesan' => 'Tim Empirise siap membantu.',
+    ]);
 
     $this->actingAs($client)
         ->get(route('account.consultations.show', $consultation))
         ->assertOk()
+        ->assertSeeText('Percakapan dengan Empirise')
+        ->assertSee('role="log"', false)
+        ->assertSee('account-chat-message is-client', false)
+        ->assertSee('account-chat-message is-admin', false)
+        ->assertSee('maxlength="500"', false)
+        ->assertSeeText('Konsultasi sudah dikirim.')
         ->assertSee('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;', false)
         ->assertDontSee('<script>alert("xss")</script>', false);
 });

@@ -29,6 +29,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'dikirim_at',
     'ditanggapi_at',
     'disetujui_at',
+    'dikirim_oleh',
+    'versi_induk_id',
+    'berlaku_sampai',
 ])]
 class Penawaran extends Model
 {
@@ -45,6 +48,7 @@ class Penawaran extends Model
             'dikirim_at' => 'datetime',
             'ditanggapi_at' => 'datetime',
             'disetujui_at' => 'datetime',
+            'berlaku_sampai' => 'date',
         ];
     }
 
@@ -76,8 +80,40 @@ class Penawaran extends Model
         return $this->hasOne(Project::class, 'id_penawaran', 'id_penawaran');
     }
 
+    public function parentVersion(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'versi_induk_id', 'id_penawaran');
+    }
+
+    public function versions(): HasMany
+    {
+        return $this->hasMany(self::class, 'versi_induk_id', 'id_penawaran');
+    }
+
+    public function accesses(): HasMany
+    {
+        return $this->hasMany(PenawaranAkses::class, 'id_penawaran', 'id_penawaran');
+    }
+
+    public function shareLinks(): HasMany
+    {
+        return $this->hasMany(PenawaranTautan::class, 'id_penawaran', 'id_penawaran');
+    }
+
     public function hasEmptyPrice(): bool
     {
-        return $this->details()->whereNull('harga_satuan')->exists();
+        return $this->details()
+            ->where(function ($query): void {
+                $query->whereNull('harga_satuan')->orWhere('harga_satuan', '<=', 0);
+            })
+            ->exists();
+    }
+
+    public function hasNewerVersion(): bool
+    {
+        return self::query()
+            ->where('id_konsultasi', $this->id_konsultasi)
+            ->where('versi', '>', $this->versi)
+            ->exists();
     }
 }

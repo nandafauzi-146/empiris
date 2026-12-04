@@ -20,7 +20,7 @@ it('renders each public page', function (string $url, string $heading) {
     'portfolios' => ['/portofolio', 'Kegiatan yang telah kami wujudkan.'],
     'portfolio details' => ['/portofolio/rapat-kerja-nasional-instansi', 'Rapat Kerja Nasional Instansi'],
     'clients' => ['/klien', 'Dipercaya berbagai instansi dan perusahaan.'],
-    'consultation' => ['/konsultasi', 'Mari rencanakan kegiatan berikutnya.'],
+    'consultation' => ['/konsultasi', 'AI Kami Memahami Dulu Kebutuhannya'],
     'contact' => ['/faq-kontak', 'Ada yang ingin Anda tanyakan?'],
 ]);
 
@@ -79,14 +79,13 @@ it('links the home consultation call to the consultation page', function () {
         ->assertSee('href="'.route('consultation.create').'"', false);
 });
 
-it('provides a server-submitted consultation form', function () {
+it('renders the AI story planner on the consultation page', function () {
     $this->get('/konsultasi')
         ->assertOk()
-        ->assertSee('data-consultation-form', false)
-        ->assertSee('action="'.route('consultation.store').'"', false)
-        ->assertSee('name="email"', false)
-        ->assertSee('name="telepon"', false)
-        ->assertSeeText('Informasi Anda disimpan untuk menindaklanjuti konsultasi.');
+        ->assertSeeText('Ceritakan Rencana Anda')
+        ->assertSeeText('AI Kami Memahami Dulu Kebutuhannya')
+        ->assertSee('id="rencana-ai"', false)
+        ->assertSee('id="textarea-cerita"', false);
 });
 
 it('uses the PRD consultation URL and keeps the existing URL available', function () {
@@ -94,11 +93,11 @@ it('uses the PRD consultation URL and keeps the existing URL available', functio
 
     $this->get('/konsultasi/baru')
         ->assertOk()
-        ->assertSeeText('Mari rencanakan kegiatan berikutnya.');
+        ->assertSeeText('AI Kami Memahami Dulu Kebutuhannya');
 
     $this->get('/konsultasi')
         ->assertOk()
-        ->assertSeeText('Mari rencanakan kegiatan berikutnya.');
+        ->assertSeeText('AI Kami Memahami Dulu Kebutuhannya');
 });
 
 it('provides local filters for destination and portfolio listings', function () {

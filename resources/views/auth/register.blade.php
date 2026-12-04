@@ -66,7 +66,8 @@
                             <p class="form-error">{{ $message }}</p>
                         @enderror
                     </div>
-                        <p class="auth-verification-note">Tautan verifikasi akan dikirim ke email Anda.</p>
+                        <p class="auth-verification-note">Kode OTP verifikasi akan dikirim ke email Anda.</p>
+                        <x-turnstile />
                         <button class="button-primary auth-submit" type="submit">Daftar</button>
                         <p class="auth-switch">Sudah punya akun? <a href="{{ route('login') }}" data-auth-transition="login">Masuk</a></p>
                     </form>

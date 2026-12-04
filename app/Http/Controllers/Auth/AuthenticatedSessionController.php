@@ -40,6 +40,13 @@ class AuthenticatedSessionController extends Controller
 
         $request->user()->claimGuestConsultations();
 
+        $pendingAction = $request->session()->get('pending_action');
+
+        if (is_array($pendingAction) && ($pendingAction['type'] ?? null) === 'pesan') {
+            return to_route('account.orders.resume')
+                ->with('status', 'Selamat datang! Rencana konsultasi Anda dilanjutkan.');
+        }
+
         if ($pending = $request->session()->pull('pending_action')) {
             $targetUrl = $pending['redirect_url'] ?? route('account.consultations.index');
 

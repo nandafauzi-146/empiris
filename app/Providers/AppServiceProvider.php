@@ -106,5 +106,17 @@ class AppServiceProvider extends ServiceProvider
             (int) config('empirise.rate_limits.chatbot.period_minutes'),
             (int) config('empirise.rate_limits.chatbot.attempts'),
         )->by($request->ip()));
+
+        foreach (['proposal-pdf' => 'pdf', 'proposal-resend' => 'resend', 'proposal-share' => 'share', 'proposal-response' => 'response'] as $name => $limit) {
+            RateLimiter::for($name, fn (Request $request): Limit => Limit::perMinutes(
+                (int) config("empirise.proposal.limits.{$limit}.period_minutes"),
+                (int) config("empirise.proposal.limits.{$limit}.attempts"),
+            )->by((string) $request->user()?->getAuthIdentifier()));
+        }
+
+        RateLimiter::for('payment-proof', fn (Request $request): Limit => Limit::perMinutes(
+            (int) config('empirise.rate_limits.payment_proof.period_minutes'),
+            (int) config('empirise.rate_limits.payment_proof.attempts'),
+        )->by((string) $request->user()?->getAuthIdentifier()));
     }
 }

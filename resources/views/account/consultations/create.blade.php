@@ -146,7 +146,7 @@
                 <div class="form-field form-field-half">
                     <label for="ac-date">Tanggal rencana / keberangkatan</label>
                     <input id="ac-date" name="tanggal_rencana" type="date"
-                           value="{{ old('tanggal_rencana') }}">
+                           value="{{ old('tanggal_rencana', request()->query('tanggal')) }}">
                     @error('tanggal_rencana')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
@@ -167,7 +167,7 @@
                     <label for="ac-duration">Durasi (hari, opsional)</label>
                     <input id="ac-duration" name="durasi_hari" type="number"
                            min="1" max="365" inputmode="numeric"
-                           value="{{ old('durasi_hari') }}">
+                           value="{{ old('durasi_hari', request()->query('durasi')) }}">
                     @error('durasi_hari')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
@@ -177,13 +177,13 @@
             <div class="form-field">
                 <label for="ac-interests">Minat atau aktivitas yang disukai</label>
                 <textarea id="ac-interests" name="minat" rows="3"
-                          maxlength="1000">{{ old('minat') }}</textarea>
+                          maxlength="1000">{{ old('minat', request()->filled('bus') ? 'Preferensi armada: '.request()->query('bus').(request()->filled('fasilitas') ? ' ('.request()->query('fasilitas').')' : '') : '') }}</textarea>
             </div>
 
             <div class="form-field">
                 <label for="ac-notes">Cerita kebutuhan</label>
                 <textarea id="ac-notes" name="cerita_kebutuhan" rows="4" maxlength="1500"
-                          placeholder="Ceritakan gambaran kegiatan yang Anda rencanakan.">{{ old('cerita_kebutuhan') }}</textarea>
+                          placeholder="Ceritakan gambaran kegiatan yang Anda rencanakan.">{{ old('cerita_kebutuhan', request()->query('cerita')) }}</textarea>
                 @error('cerita_kebutuhan')
                     <p class="form-error">{{ $message }}</p>
                 @enderror

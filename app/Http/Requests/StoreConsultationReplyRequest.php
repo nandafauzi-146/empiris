@@ -14,7 +14,7 @@ class StoreConsultationReplyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'pesan' => ['required', 'string', 'max:2000'],
+            'pesan' => ['required', 'string', 'max:500'],
         ];
     }
 
@@ -22,7 +22,7 @@ class StoreConsultationReplyRequest extends FormRequest
     {
         return [
             'pesan.required' => 'Pesan balasan wajib diisi.',
-            'pesan.max' => 'Pesan balasan tidak boleh lebih dari 2000 karakter.',
+            'pesan.max' => 'Pesan balasan tidak boleh lebih dari 500 karakter.',
         ];
     }
 }

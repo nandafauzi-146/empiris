@@ -86,12 +86,12 @@ it('limits new consultation submissions per IP and returns retry headers', funct
     Queue::assertPushed(SendConsultationNotification::class, 10);
 });
 
-it('opens the consultation form with rental selected from the armada page', function () {
+it('opens the consultation page when rental is selected from the armada page', function () {
     $this->get(route('consultation.create', ['layanan' => 'Rental Armada']))
         ->assertOk()
-        ->assertSee('value="Rental Armada" selected', false)
-        ->assertSee('data-rental-details', false)
-        ->assertSeeText('Permintaan ini belum mengunci kendaraan atau tanggal.');
+        ->assertSeeText('Ceritakan Rencana Anda')
+        ->assertSeeText('AI Kami Memahami Dulu Kebutuhannya')
+        ->assertSee('id="rencana-ai"', false);
 });
 
 it('stores structured rental details and queues the consultation notifications', function () {
@@ -338,12 +338,14 @@ it('includes the rental availability disclaimer and trip details in consultation
     ]);
 
     (new ConsultationReceived($consultation, true))
+        ->assertSeeInHtml('data:image/png;base64,')
         ->assertSeeInHtml('Stasiun Bandung')
         ->assertSeeInHtml('09:30')
         ->assertSeeInHtml('11/12/2026')
         ->assertSeeInHtml('belum menjadi reservasi');
 
     (new ConsultationReceived($consultation))
+        ->assertSeeInHtml('data:image/png;base64,')
         ->assertSeeInHtml('Stasiun Bandung')
         ->assertSeeInHtml('belum menjadi reservasi terkonfirmasi');
 });

@@ -80,8 +80,13 @@
                                     <p class="mt-1 text-sm">Rp {{ number_format($term->nominal, 0, ',', '.') }}</p>
                                     <p class="mt-1 text-xs text-copy">Jatuh tempo {{ $term->jatuh_tempo->translatedFormat('d M Y') }}</p>
                                 </div>
-                                <span class="rounded-full {{ $term->status === 'lunas' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }} px-3 py-1 text-xs font-semibold">{{ $term->status === 'lunas' ? 'Lunas' : 'Belum bayar' }}</span>
+                                <span class="rounded-full {{ $term->status === 'lunas' ? 'bg-green-100 text-green-800' : ($term->status === 'menunggu_verifikasi' ? 'bg-amber-100 text-amber-900' : 'bg-red-100 text-red-800') }} px-3 py-1 text-xs font-semibold">
+                                    {{ $term->status === 'lunas' ? 'Lunas' : ($term->status === 'menunggu_verifikasi' ? 'Menunggu verifikasi' : 'Belum bayar') }}
+                                </span>
                             </div>
+                            @if ($term->bukti_path)
+                                <a class="mt-3 inline-block text-xs font-semibold text-brand hover:underline" href="{{ route('admin.projects.payments.proof', $term) }}">Lihat bukti pembayaran</a>
+                            @endif
                             @if ($term->status !== 'lunas')
                                 <form class="mt-4 flex flex-wrap items-end gap-2" action="{{ route('admin.projects.payments.store', $term) }}" method="POST" enctype="multipart/form-data">
                                     @csrf
@@ -91,7 +96,7 @@
                                     <label class="min-w-36 flex-1 text-xs font-semibold">Bukti (opsional)
                                         <input class="mt-1 block w-full text-xs" type="file" name="bukti" accept=".jpg,.jpeg,.png,.pdf">
                                     </label>
-                                    <button class="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-brand" type="submit">Catat lunas</button>
+                                    <button class="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-brand" type="submit">{{ $term->status === 'menunggu_verifikasi' ? 'Verifikasi pembayaran' : 'Catat lunas' }}</button>
                                 </form>
                             @else
                                 <p class="mt-3 text-xs text-copy">Dibayar {{ $term->tgl_bayar?->translatedFormat('d M Y') }} @if($term->bukti_path) · Bukti tersimpan @endif</p>

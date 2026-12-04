@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class ProjectController extends Controller
@@ -160,10 +161,12 @@ class ProjectController extends Controller
         abort_unless($admin instanceof User, 403);
 
         $path = null;
+        $previousPath = null;
         try {
-            DB::transaction(function () use ($request, $term, $validated, $admin, $auditLogger, &$path): void {
+            DB::transaction(function () use ($request, $term, $validated, $admin, $auditLogger, &$path, &$previousPath): void {
                 $lockedTerm = PaymentTerm::query()->lockForUpdate()->findOrFail($term->id_termin);
                 abort_if($lockedTerm->status === 'lunas', 409, 'Termin ini sudah lunas.');
+                $previousPath = $lockedTerm->bukti_path;
                 $uploadedFile = $request->file('bukti');
                 if ($uploadedFile !== null) {
                     $storedPath = $uploadedFile->store('bukti-pembayaran');
@@ -181,7 +184,7 @@ class ProjectController extends Controller
                     'status' => 'lunas',
                     'jumlah_dibayar' => $lockedTerm->nominal,
                     'tgl_bayar' => $validated['tgl_bayar'],
-                    'bukti_path' => $path,
+                    'bukti_path' => $path ?? $previousPath,
                 ]);
                 $auditLogger->record(
                     $admin,
@@ -200,6 +203,17 @@ class ProjectController extends Controller
             throw $exception;
         }
 
+        if ($path !== null && $previousPath !== null && ! Storage::delete($previousPath)) {
+            report(new RuntimeException('Bukti pembayaran sebelumnya gagal dihapus setelah penggantian.'));
+        }
+
         return to_route('admin.projects.index')->with('status', 'Pembayaran termin berhasil dicatat.');
+    }
+
+    public function downloadPaymentProof(PaymentTerm $term): StreamedResponse
+    {
+        abort_unless($term->bukti_path !== null && Storage::exists($term->bukti_path), 404);
+
+        return Storage::download($term->bukti_path);
     }
 }

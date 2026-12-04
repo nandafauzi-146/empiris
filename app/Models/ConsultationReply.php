@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['id_konsultasi', 'id_pengirim', 'pesan', 'terkirim_email'])]
+#[Fillable(['id_konsultasi', 'id_pengirim', 'pesan', 'is_system', 'terkirim_email'])]
 class ConsultationReply extends Model
 {
     protected $table = 'balasan_konsultasi';
@@ -16,6 +16,7 @@ class ConsultationReply extends Model
     protected function casts(): array
     {
         return [
+            'is_system' => 'boolean',
             'terkirim_email' => 'boolean',
         ];
     }

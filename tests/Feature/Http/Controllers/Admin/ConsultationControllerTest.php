@@ -39,7 +39,45 @@ it('lists consultations for an admin with their reply counts', function () {
         ->get(route('admin.consultations.index'))
         ->assertOk()
         ->assertSeeText($consultation->nomor_konsultasi)
-        ->assertSeeText('1');
+        ->assertSeeText('1')
+        ->assertSee('class="admin-consultation-inbox"', false)
+        ->assertSeeText('Konsultasi masuk')
+        ->assertSeeText('1 konsultasi tercatat')
+        ->assertSeeText('Cari dan filter');
+});
+
+it('filters the admin consultation list and retains the selected filters', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $consultation = Consultation::factory()->create([
+        'nama' => 'Dina Pratama',
+        'status' => 'baru',
+    ]);
+    $repliedConsultation = Consultation::factory()->create([
+        'nama' => 'Dina Wijaya',
+        'status' => 'baru',
+    ]);
+    ConsultationReply::query()->create([
+        'id_konsultasi' => $repliedConsultation->id_konsultasi,
+        'id_pengirim' => $admin->id,
+        'pesan' => 'Kami akan menindaklanjuti kebutuhan Anda.',
+    ]);
+    Consultation::factory()->create([
+        'nama' => 'Dina Santoso',
+        'status' => 'penawaran',
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.consultations.index', [
+            'q' => 'Dina',
+            'status' => 'baru',
+            'perlu_ditanggapi' => '1',
+        ]))
+        ->assertOk()
+        ->assertSeeText('Dina Pratama')
+        ->assertDontSeeText('Dina Wijaya')
+        ->assertDontSeeText('Dina Santoso')
+        ->assertSee('name="q" type="search" value="Dina"', false)
+        ->assertSee('name="perlu_ditanggapi" value="1" checked', false);
 });
 
 it('shows consultation details and conversation to an admin', function () {
@@ -48,19 +86,71 @@ it('shows consultation details and conversation to an admin', function () {
     $consultation = Consultation::factory()->create([
         'nama' => 'Sari Puspita',
         'cerita_kebutuhan' => 'Kegiatan untuk 24 peserta.',
+        'id_klien' => $client->id,
     ]);
     ConsultationReply::query()->create([
         'id_konsultasi' => $consultation->id_konsultasi,
         'id_pengirim' => $client->id,
         'pesan' => 'Mohon rekomendasi untuk bulan Desember.',
+        'created_at' => now()->subMinute(),
+    ]);
+    ConsultationReply::query()->create([
+        'id_konsultasi' => $consultation->id_konsultasi,
+        'id_pengirim' => $admin->id,
+        'pesan' => 'Tentu, kami siapkan rekomendasinya.',
+        'created_at' => now(),
     ]);
 
     $this->actingAs($admin)
         ->get(route('admin.consultations.show', $consultation))
         ->assertOk()
         ->assertSeeText('Sari Puspita')
+        ->assertSee('class="admin-consultation-detail-topline"', false)
+        ->assertSeeText('DETAIL KONSULTASI')
+        ->assertSeeText('NO.')
+        ->assertSeeText($consultation->nomor_konsultasi)
+        ->assertSeeText($consultation->layanan)
         ->assertSeeText('Kegiatan untuk 24 peserta.')
-        ->assertSeeText('Mohon rekomendasi untuk bulan Desember.');
+        ->assertSeeText('Mohon rekomendasi untuk bulan Desember.')
+        ->assertSeeText('Tentu, kami siapkan rekomendasinya.')
+        ->assertSee('class="account-chat-message is-admin"', false)
+        ->assertSee('class="account-chat-message is-client"', false)
+        ->assertSee('class="account-chat-bubble"', false)
+        ->assertSee('class="account-chat-form"', false)
+        ->assertSee('admin-consultation-summary-list', false)
+        ->assertSee('class="admin-consultation-draft-disclosure"', false)
+        ->assertSee('admin-consultation-draft-form', false)
+        ->assertSeeText('Cakupan dan ketentuan')
+        ->assertSeeText('Rencana hari kegiatan')
+        ->assertSeeText('Rincian komponen biaya')
+        ->assertSeeText('Belum ada penawaran.')
+        ->assertSee('id="day-title-1" name="days[0][judul]" rows="2"', false)
+        ->assertSee('id="day-body-1" name="days[0][isi]" rows="3"', false)
+        ->assertSeeText('Hari 1: Kedatangan & Pembukaan')
+        ->assertSeeText('Aktivitas terkoordinasi dan kunjungan program sesuai itinerary.')
+        ->assertSee('maxlength="500"', false)
+        ->assertSeeText('Ringkasan kebutuhan');
+});
+
+it('shows the latest admin conversation messages on the first page', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $client = User::factory()->create(['role' => 'klien']);
+    $consultation = Consultation::factory()->create();
+
+    foreach (range(1, 21) as $messageNumber) {
+        ConsultationReply::query()->create([
+            'id_konsultasi' => $consultation->id_konsultasi,
+            'id_pengirim' => $client->id,
+            'pesan' => $messageNumber === 1 ? 'Pesan paling lama' : 'Pesan ke-'.$messageNumber,
+            'created_at' => now()->addMinutes($messageNumber),
+        ]);
+    }
+
+    $this->actingAs($admin)
+        ->get(route('admin.consultations.show', $consultation))
+        ->assertOk()
+        ->assertSeeText('Pesan ke-21')
+        ->assertDontSeeText('Pesan paling lama');
 });
 
 it('shows structured rental details in the admin inbox', function () {
@@ -147,6 +237,45 @@ it('stores an admin reply and queues an email notification to the client', funct
     );
 });
 
+it('returns a JSON reply without redirecting when an admin sends a message asynchronously', function () {
+    Queue::fake([SendConsultationReplyNotification::class]);
+    $admin = User::factory()->create(['role' => 'admin']);
+    $consultation = Consultation::factory()->create();
+
+    $response = $this->actingAs($admin)
+        ->withHeader('Accept', 'application/json')
+        ->post(route('admin.consultations.replies.store', $consultation), [
+            'pesan' => 'Kami akan menyiapkan rekomendasi perjalanan.',
+        ]);
+
+    $response
+        ->assertCreated()
+        ->assertJsonPath('reply.message', 'Kami akan menyiapkan rekomendasi perjalanan.')
+        ->assertJsonPath('message_count', 1);
+    $this->assertDatabaseHas('balasan_konsultasi', [
+        'id_konsultasi' => $consultation->id_konsultasi,
+        'id_pengirim' => $admin->id,
+        'pesan' => 'Kami akan menyiapkan rekomendasi perjalanan.',
+    ]);
+    Queue::assertPushed(SendConsultationReplyNotification::class);
+});
+
+it('returns JSON validation errors without storing an invalid asynchronous admin reply', function () {
+    Queue::fake([SendConsultationReplyNotification::class]);
+    $admin = User::factory()->create(['role' => 'admin']);
+    $consultation = Consultation::factory()->create();
+
+    $this->actingAs($admin)
+        ->withHeader('Accept', 'application/json')
+        ->post(route('admin.consultations.replies.store', $consultation), ['pesan' => ''])
+        ->assertUnprocessable()
+        ->assertJsonPath('errors.pesan.0', 'Pesan balasan wajib diisi.');
+
+    $this->assertDatabaseCount('balasan_konsultasi', 0);
+    $this->assertDatabaseCount('email_log', 0);
+    Queue::assertNothingPushed();
+});
+
 it('rejects empty admin replies without creating a message or email log', function () {
     Queue::fake([SendConsultationReplyNotification::class]);
     $admin = User::factory()->create(['role' => 'admin']);
@@ -158,6 +287,23 @@ it('rejects empty admin replies without creating a message or email log', functi
         ->assertSessionHasErrors([
             'pesan' => 'Pesan balasan wajib diisi.',
         ]);
+
+    $this->assertDatabaseCount('balasan_konsultasi', 0);
+    $this->assertDatabaseCount('email_log', 0);
+    Queue::assertNothingPushed();
+});
+
+it('rejects admin replies longer than 500 characters', function () {
+    Queue::fake([SendConsultationReplyNotification::class]);
+    $admin = User::factory()->create(['role' => 'admin']);
+    $consultation = Consultation::factory()->create();
+
+    $this->actingAs($admin)
+        ->from(route('admin.consultations.show', $consultation))
+        ->post(route('admin.consultations.replies.store', $consultation), [
+            'pesan' => str_repeat('a', 501),
+        ])
+        ->assertSessionHasErrors('pesan');
 
     $this->assertDatabaseCount('balasan_konsultasi', 0);
     $this->assertDatabaseCount('email_log', 0);
@@ -204,6 +350,7 @@ it('includes the consultation excerpt, link, and signature in both email formats
     $mail = new ConsultationReplyReceived($reply);
 
     $mail
+        ->assertSeeInHtml('data:image/png;base64,')
         ->assertSeeInHtml('Ada balasan untuk Anda')
         ->assertSeeInHtml('Kami akan mengirimkan rekomendasi besok.')
         ->assertSeeInHtml($consultationUrl)

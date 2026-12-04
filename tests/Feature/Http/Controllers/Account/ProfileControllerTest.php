@@ -1,10 +1,10 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Mail\EmailVerificationOtp;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Mail;
 
 uses(LazilyRefreshDatabase::class);
 
@@ -59,7 +59,7 @@ it('updates the authenticated clients profile without changing protected account
 });
 
 it('requires email reverification when the client changes their email', function () {
-    Notification::fake();
+    Mail::fake();
 
     $client = User::factory()->create([
         'role' => UserRole::Klien,
@@ -79,7 +79,8 @@ it('requires email reverification when the client changes their email', function
     expect($client->email)->toBe($newEmail)
         ->and($client->email_verified_at)->toBeNull();
 
-    Notification::assertSentTo($client, VerifyEmail::class);
+    Mail::assertQueued(EmailVerificationOtp::class);
+    $this->assertDatabaseHas('email_verification_otps', ['user_id' => $client->id]);
 });
 
 it('rejects a profile email already used by another account', function () {

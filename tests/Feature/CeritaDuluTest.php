@@ -53,6 +53,7 @@ it('generates story recommendation with pemahaman ringkas and 3 destinations wit
         'cerita' => 'Kami dari tim kantor 30 orang ingin mengadakan gathering santai di daerah sejuk dengan kuliner enak selama 3 hari.',
         'tipe_klien' => 'korporat',
         'durasi_hari' => 3,
+        'tanggal_rencana' => '2026-11-25',
     ]);
 
     $response->assertOk()
@@ -64,6 +65,12 @@ it('generates story recommendation with pemahaman ringkas and 3 destinations wit
                 'layanan_disarankan',
                 'destinasi',
                 'hari',
+                'solusi_armada' => [
+                    'rekomendasi_bus',
+                    'tipe_bus_label',
+                    'alasan',
+                    'fasilitas_disarankan',
+                ],
                 'pertanyaan_lanjutan',
                 'disclaimer',
                 'gambaran_awal',
@@ -73,6 +80,7 @@ it('generates story recommendation with pemahaman ringkas and 3 destinations wit
     $data = $response->json('data');
     expect($data['pemahaman_ringkas'])->not->toBeEmpty()
         ->and($data['destinasi'])->toHaveCount(3)
+        ->and($data['solusi_armada']['rekomendasi_bus'])->toBe('medium')
         ->and($data['gambaran_awal'])->toBeTrue();
 
     // R2 check: pastikan tidak ada format rupiah
@@ -82,4 +90,12 @@ it('generates story recommendation with pemahaman ringkas and 3 destinations wit
 
     // Pastikan tercatat di rekomendasi_log
     expect(RecommendationLog::count())->toBe(1);
+});
+
+it('rejects invalid tanggal_rencana on story recommendation endpoint', function () {
+    $this->postJson(route('recommendation.story'), [
+        'cerita' => 'Kami ingin liburan kantor selama tiga hari bersama rombongan.',
+        'tanggal_rencana' => 'bukan-tanggal',
+    ])->assertStatus(422)
+        ->assertJsonValidationErrors(['tanggal_rencana']);
 });

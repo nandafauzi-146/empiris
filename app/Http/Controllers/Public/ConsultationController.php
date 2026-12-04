@@ -19,9 +19,9 @@ class ConsultationController extends Controller
 {
     public function create(Request $request): View|RedirectResponse
     {
-        // Klien yang sudah login dan terverifikasi → form konsultasi akun
+        // Klien yang sudah login dan terverifikasi → form konsultasi akun (bawa preferensi dari halaman publik)
         if ($request->user()?->role === UserRole::Klien && $request->user()->hasVerifiedEmail()) {
-            return redirect()->route('account.consultations.create');
+            return redirect()->route('account.consultations.create', $request->query());
         }
 
         return view('pages.consultation.create', [
