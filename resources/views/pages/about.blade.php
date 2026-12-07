@@ -6,7 +6,7 @@
 @section('content')
     @php
         $teamMembers = [
-            ['Management Team', 'Juru pikir dan juru lambak.'],
+            ['Management Team', 'Juru pikir dan juru tembak.'],
             ['Operations Team', 'Penganut Faham “Oke, siap!”.'],
             ['Support Team', 'Penganut Faham “Oke, bisa!”.'],
         ];

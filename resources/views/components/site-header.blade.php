@@ -6,7 +6,7 @@
 >
     <nav class="page-shell site-nav" aria-label="Navigasi utama">
         <a class="brand-mark" href="{{ route('home') }}" aria-label="Empirise, beranda">
-            <img src="{{ asset('images/figma/empirise-logo.png') }}" alt="Empirise Jalan-Jalan" width="140" height="44">
+            <img src="{{ asset('images/destinasi/empirise-logo.png') }}" alt="Empirise Jalan-Jalan" width="140" height="44">
         </a>
 
         <button

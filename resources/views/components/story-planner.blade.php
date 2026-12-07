@@ -859,10 +859,10 @@
                                     <!-- Gambar Hero Destinasi -->
                                     <div class="relative h-44 w-full bg-gray-100 overflow-hidden">
                                         <img
-                                            :src="dest.gambar_url || '{{ asset('images/figma/hero-solo.png') }}'"
+                                            :src="dest.gambar_url || '{{ asset('images/destinasi/hero-solo.png') }}'"
                                             :alt="dest.nama"
                                             loading="lazy"
-                                            onerror="this.onerror=null;this.src='{{ asset('images/figma/hero-solo.png') }}';"
+                                            onerror="this.onerror=null;this.src='{{ asset('images/destinasi/hero-solo.png') }}';"
                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                         >
                                         <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"></div>

@@ -3118,6 +3118,15 @@ button {
     text-align: center;
 }
 
+.client-logo img {
+    display: block;
+    max-width: 100%;
+    max-height: 3rem;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
 .testimonial-grid {
     grid-template-columns: minmax(0, 1fr);
 }

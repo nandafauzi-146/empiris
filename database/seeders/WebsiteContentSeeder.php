@@ -16,18 +16,18 @@ class WebsiteContentSeeder extends Seeder
     public function run(): void
     {
         $this->seedContent('destinasi', [
-            ['Yogyakarta', 'yogyakarta', 'Kota budaya dengan candi, keraton, kuliner, dan pusat kerajinan yang ramah untuk rombongan besar.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Budaya', 'image' => 'images/figma/yogyakarta.png']],
-            ['Solo', 'solo', 'Kota batik dan keraton dengan kuliner khas, pasar tradisional, dan suasana yang tenang.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Budaya', 'image' => 'images/figma/solo.png']],
-            ['Semarang', 'semarang', 'Jelajahi kota tua, kekayaan kuliner, dan bangunan bersejarah di Semarang.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Budaya', 'image' => 'images/figma/semarang.png']],
-            ['Dieng', 'dieng', 'Nikmati udara pegunungan, telaga, dan lanskap alam dataran tinggi Dieng.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Alam', 'image' => 'images/figma/dieng.png']],
-            ['Malang', 'malang', 'Temukan suasana sejuk, wisata alam, dan ragam kuliner khas Malang.', ['wilayah' => 'Jawa Timur', 'kategori' => 'Alam', 'image' => 'images/figma/malang.png']],
-            ['Bali', 'bali', 'Rancang perjalanan untuk menikmati alam, budaya, dan pesisir Bali.', ['wilayah' => 'Bali', 'kategori' => 'Alam', 'image' => 'images/figma/bali.png']],
-            ['Lombok', 'lombok', 'Jelajahi pantai, pulau-pulau kecil, dan pemandangan Lombok.', ['wilayah' => 'Nusa Tenggara', 'kategori' => 'Alam', 'image' => 'images/figma/lombok.png']],
-            ['Labuan Bajo', 'labuan-bajo', 'Mulai perjalanan laut dan jelajahi pesona kepulauan Labuan Bajo.', ['wilayah' => 'Nusa Tenggara', 'kategori' => 'Alam', 'image' => 'images/figma/labuan-bajo.png']],
-            ['Bandung', 'bandung', 'Nikmati udara sejuk, suasana kota, dan destinasi sekitar Bandung.', ['wilayah' => 'Jawa Barat', 'kategori' => 'Alam', 'image' => 'images/figma/bandung.png']],
-            ['Jakarta', 'jakarta', 'Jelajahi ragam pengalaman kota dan destinasi bersejarah di Jakarta.', ['wilayah' => 'DKI Jakarta', 'kategori' => 'Kota', 'image' => 'images/figma/jakarta.png']],
-            ['Banyuwangi', 'banyuwangi', 'Temukan wisata alam dan budaya di ujung timur Pulau Jawa.', ['wilayah' => 'Jawa Timur', 'kategori' => 'Alam', 'image' => 'images/figma/banyuwangi.png']],
-            ['Karimunjawa', 'karimunjawa', 'Rencanakan perjalanan ke gugusan pulau dan perairan Karimunjawa.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Alam', 'image' => 'images/figma/karimunjawa.png']],
+            ['Yogyakarta', 'yogyakarta', 'Kota budaya dengan candi, keraton, kuliner, dan pusat kerajinan yang ramah untuk rombongan besar.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Budaya', 'image' => 'images/destinasi/yogyakarta.png']],
+            ['Solo', 'solo', 'Kota batik dan keraton dengan kuliner khas, pasar tradisional, dan suasana yang tenang.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Budaya', 'image' => 'images/destinasi/solo.png']],
+            ['Semarang', 'semarang', 'Jelajahi kota tua, kekayaan kuliner, dan bangunan bersejarah di Semarang.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Budaya', 'image' => 'images/destinasi/semarang.png']],
+            ['Dieng', 'dieng', 'Nikmati udara pegunungan, telaga, dan lanskap alam dataran tinggi Dieng.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Alam', 'image' => 'images/destinasi/dieng.png']],
+            ['Malang', 'malang', 'Temukan suasana sejuk, wisata alam, dan ragam kuliner khas Malang.', ['wilayah' => 'Jawa Timur', 'kategori' => 'Alam', 'image' => 'images/destinasi/malang.png']],
+            ['Bali', 'bali', 'Rancang perjalanan untuk menikmati alam, budaya, dan pesisir Bali.', ['wilayah' => 'Bali', 'kategori' => 'Alam', 'image' => 'images/destinasi/bali.png']],
+            ['Lombok', 'lombok', 'Jelajahi pantai, pulau-pulau kecil, dan pemandangan Lombok.', ['wilayah' => 'Nusa Tenggara', 'kategori' => 'Alam', 'image' => 'images/destinasi/lombok.png']],
+            ['Labuan Bajo', 'labuan-bajo', 'Mulai perjalanan laut dan jelajahi pesona kepulauan Labuan Bajo.', ['wilayah' => 'Nusa Tenggara', 'kategori' => 'Alam', 'image' => 'images/destinasi/labuan-bajo.png']],
+            ['Bandung', 'bandung', 'Nikmati udara sejuk, suasana kota, dan destinasi sekitar Bandung.', ['wilayah' => 'Jawa Barat', 'kategori' => 'Alam', 'image' => 'images/destinasi/bandung.png']],
+            ['Jakarta', 'jakarta', 'Jelajahi ragam pengalaman kota dan destinasi bersejarah di Jakarta.', ['wilayah' => 'DKI Jakarta', 'kategori' => 'Kota', 'image' => 'images/destinasi/jakarta.png']],
+            ['Banyuwangi', 'banyuwangi', 'Temukan wisata alam dan budaya di ujung timur Pulau Jawa.', ['wilayah' => 'Jawa Timur', 'kategori' => 'Alam', 'image' => 'images/destinasi/banyuwangi.png']],
+            ['Karimunjawa', 'karimunjawa', 'Rencanakan perjalanan ke gugusan pulau dan perairan Karimunjawa.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Alam', 'image' => 'images/destinasi/karimunjawa.png']],
         ]);
 
         $this->seedContent('layanan', [
@@ -42,12 +42,12 @@ class WebsiteContentSeeder extends Seeder
         ]);
 
         $this->seedContent('portofolio', [
-            ['Rapat Kerja Nasional Instansi', 'rapat-kerja-nasional-instansi', null, ['lokasi' => 'Bandung', 'kategori' => 'Instansi', 'tahun' => '2025', 'image' => 'images/figma/bandung.png']],
-            ['Gathering Tahunan 400 Karyawan', 'gathering-tahunan-400-karyawan', null, ['lokasi' => 'Yogyakarta', 'kategori' => 'Korporat', 'tahun' => '2024', 'image' => 'images/figma/yogyakarta.png']],
-            ['Studi Lapangan Mahasiswa Arsitektur', 'studi-lapangan-mahasiswa-arsitektur', null, ['lokasi' => 'Bali', 'kategori' => 'Kampus', 'tahun' => '2024', 'image' => 'images/figma/bali.png']],
-            ['Outbound Pegawai Dinas', 'outbound-pegawai-dinas', null, ['lokasi' => 'Bogor', 'kategori' => 'Instansi', 'tahun' => '2023', 'image' => 'images/figma/malang.png']],
-            ['Team Building Startup Teknologi', 'team-building-startup-teknologi', null, ['lokasi' => 'Labuan Bajo', 'kategori' => 'Korporat', 'tahun' => '2025', 'image' => 'images/figma/labuan-bajo.png']],
-            ['Wisuda & Wisata Angkatan', 'wisuda-wisata-angkatan', null, ['lokasi' => 'Malang', 'kategori' => 'Kampus', 'tahun' => '2025', 'image' => 'images/figma/malang.png']],
+            ['Rapat Kerja Nasional Instansi', 'rapat-kerja-nasional-instansi', null, ['lokasi' => 'Bandung', 'kategori' => 'Instansi', 'tahun' => '2025', 'image' => 'images/destinasi/bandung.png']],
+            ['Gathering Tahunan 400 Karyawan', 'gathering-tahunan-400-karyawan', null, ['lokasi' => 'Yogyakarta', 'kategori' => 'Korporat', 'tahun' => '2024', 'image' => 'images/destinasi/yogyakarta.png']],
+            ['Studi Lapangan Mahasiswa Arsitektur', 'studi-lapangan-mahasiswa-arsitektur', null, ['lokasi' => 'Bali', 'kategori' => 'Kampus', 'tahun' => '2024', 'image' => 'images/destinasi/bali.png']],
+            ['Outbound Pegawai Dinas', 'outbound-pegawai-dinas', null, ['lokasi' => 'Bogor', 'kategori' => 'Instansi', 'tahun' => '2023', 'image' => 'images/destinasi/malang.png']],
+            ['Team Building Startup Teknologi', 'team-building-startup-teknologi', null, ['lokasi' => 'Labuan Bajo', 'kategori' => 'Korporat', 'tahun' => '2025', 'image' => 'images/destinasi/labuan-bajo.png']],
+            ['Wisuda & Wisata Angkatan', 'wisuda-wisata-angkatan', null, ['lokasi' => 'Malang', 'kategori' => 'Kampus', 'tahun' => '2025', 'image' => 'images/destinasi/malang.png']],
         ]);
 
         $this->seedContent('klien', [
@@ -62,7 +62,6 @@ class WebsiteContentSeeder extends Seeder
             ['PN Wates', 'pn-wates', null, ['bagian' => 'beranda']],
             ['Ngatmombilung', 'ngatmombilung', null, ['bagian' => 'beranda']],
             ['Pendheza', 'pendheza', null, ['bagian' => 'beranda']],
-            ['Lembaga Yogya', 'lembaga-yogya', null, ['bagian' => 'beranda']],
             ['Kemendikdasmen', 'kemendikdasmen', null, ['bagian' => 'beranda']],
             ['KAI', 'kai', null, ['bagian' => 'beranda']],
             ['Pertamina', 'pertamina', null, ['bagian' => 'beranda']],

@@ -41,7 +41,7 @@ class DestinationController extends Controller
                     'category' => $destination[2],
                     'slug' => $slug,
                     'description' => $destination[3],
-                    'image' => 'images/figma/'.$slug.'.png',
+                    'image' => 'images/destinasi/'.$slug.'.png',
                 ])
             : $managed
                 ->where('aktif', true)
@@ -57,7 +57,7 @@ class DestinationController extends Controller
                         'category' => $this->metadataValue($metadata, ['category', 'kategori'], 'Wisata'),
                         'slug' => $slug,
                         'description' => $content->deskripsi ?? '',
-                        'image' => $this->metadataValue($metadata, ['image', 'gambar'], 'images/figma/solo.png'),
+                        'image' => $this->metadataValue($metadata, ['image', 'gambar'], 'images/destinasi/solo.png'),
                     ];
                 });
 
@@ -84,7 +84,7 @@ class DestinationController extends Controller
                 'category' => $this->metadataValue($metadata, ['category', 'kategori'], 'Wisata'),
                 'slug' => $slug,
                 'description' => $managed->deskripsi ?? '',
-                'image' => $this->metadataValue($metadata, ['image', 'gambar'], 'images/figma/solo.png'),
+                'image' => $this->metadataValue($metadata, ['image', 'gambar'], 'images/destinasi/solo.png'),
             ];
         } elseif ($managedContents->isNotEmpty()) {
             abort(404);
@@ -96,7 +96,7 @@ class DestinationController extends Controller
                 'category' => $category,
                 'slug' => $slug,
                 'description' => $description,
-                'image' => 'images/figma/'.$slug.'.png',
+                'image' => 'images/destinasi/'.$slug.'.png',
             ];
         } else {
             abort(404);

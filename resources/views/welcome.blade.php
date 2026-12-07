@@ -7,8 +7,8 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>Empirise — Jelajahi Liburan Alam Premium</title>
-        <link rel="icon" type="image/png" href="{{ asset('images/figma/empirise-logo.png') }}">
-        <link rel="apple-touch-icon" href="{{ asset('images/figma/empirise-logo.png') }}">
+        <link rel="icon" type="image/png" href="{{ asset('images/destinasi/empirise-logo.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('images/destinasi/empirise-logo.png') }}">
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -20,84 +20,84 @@
                     'name' => 'Yogyakarta',
                     'region' => 'Jawa Tengah & DIY',
                     'category' => 'Budaya',
-                    'image' => asset('images/figma/yogyakarta.png'),
+                    'image' => asset('images/destinasi/yogyakarta.png'),
                     'description' => 'Kota budaya dengan candi, keraton, kuliner, dan pusat kerajinan yang ramah untuk rombongan besar.',
                 ],
                 [
                     'name' => 'Solo',
                     'region' => 'Jawa Tengah & DIY',
                     'category' => 'Budaya',
-                    'image' => asset('images/figma/solo.png'),
+                    'image' => asset('images/destinasi/solo.png'),
                     'description' => 'Kota batik dan keraton dengan kuliner khas, pasar tradisional, dan suasana yang tenang.',
                 ],
                 [
                     'name' => 'Semarang',
                     'region' => 'Jawa Tengah & DIY',
                     'category' => 'Budaya',
-                    'image' => asset('images/figma/semarang.png'),
+                    'image' => asset('images/destinasi/semarang.png'),
                     'description' => 'Jelajahi kota tua, kekayaan kuliner, dan bangunan bersejarah di Semarang.',
                 ],
                 [
                     'name' => 'Dieng',
                     'region' => 'Jawa Tengah & DIY',
                     'category' => 'Alam',
-                    'image' => asset('images/figma/dieng.png'),
+                    'image' => asset('images/destinasi/dieng.png'),
                     'description' => 'Nikmati udara pegunungan, telaga, dan lanskap alam dataran tinggi Dieng.',
                 ],
                 [
                     'name' => 'Malang',
                     'region' => 'Jawa Timur',
                     'category' => 'Alam',
-                    'image' => asset('images/figma/malang.png'),
+                    'image' => asset('images/destinasi/malang.png'),
                     'description' => 'Temukan suasana sejuk, wisata alam, dan ragam kuliner khas Malang.',
                 ],
                 [
                     'name' => 'Bali',
                     'region' => 'Bali',
                     'category' => 'Alam',
-                    'image' => asset('images/figma/bali.png'),
+                    'image' => asset('images/destinasi/bali.png'),
                     'description' => 'Rancang perjalanan untuk menikmati alam, budaya, dan pesisir Bali.',
                 ],
                 [
                     'name' => 'Lombok',
                     'region' => 'Nusa Tenggara',
                     'category' => 'Alam',
-                    'image' => asset('images/figma/lombok.png'),
+                    'image' => asset('images/destinasi/lombok.png'),
                     'description' => 'Jelajahi pantai, pulau-pulau kecil, dan pemandangan Lombok.',
                 ],
                 [
                     'name' => 'Labuan Bajo',
                     'region' => 'Nusa Tenggara',
                     'category' => 'Alam',
-                    'image' => asset('images/figma/labuan-bajo.png'),
+                    'image' => asset('images/destinasi/labuan-bajo.png'),
                     'description' => 'Mulai perjalanan laut dan jelajahi pesona kepulauan Labuan Bajo.',
                 ],
                 [
                     'name' => 'Bandung',
                     'region' => 'Jawa Barat',
                     'category' => 'Alam',
-                    'image' => asset('images/figma/bandung.png'),
+                    'image' => asset('images/destinasi/bandung.png'),
                     'description' => 'Nikmati udara sejuk, suasana kota, dan destinasi sekitar Bandung.',
                 ],
                 [
                     'name' => 'Jakarta',
                     'region' => 'DKI Jakarta',
                     'category' => 'Kota',
-                    'image' => asset('images/figma/jakarta.png'),
+                    'image' => asset('images/destinasi/jakarta.png'),
                     'description' => 'Jelajahi ragam pengalaman kota dan destinasi bersejarah di Jakarta.',
                 ],
                 [
                     'name' => 'Banyuwangi',
                     'region' => 'Jawa Timur',
                     'category' => 'Alam',
-                    'image' => asset('images/figma/banyuwangi.png'),
+                    'image' => asset('images/destinasi/banyuwangi.png'),
                     'description' => 'Temukan wisata alam dan budaya di ujung timur Pulau Jawa.',
                 ],
                 [
                     'name' => 'Karimunjawa',
                     'region' => 'Jawa Tengah & DIY',
                     'category' => 'Alam',
-                    'image' => asset('images/figma/karimunjawa.png'),
+                    'image' => asset('images/destinasi/karimunjawa.png'),
                     'description' => 'Rencanakan perjalanan ke gugusan pulau dan perairan Karimunjawa.',
                 ],
             ];
@@ -111,12 +111,12 @@
             ];
 
             $portfolioImages = [
-                'rapat-kerja-nasional-instansi' => 'images/figma/bandung.png',
-                'gathering-tahunan-400-karyawan' => 'images/figma/yogyakarta.png',
-                'studi-lapangan-mahasiswa-arsitektur' => 'images/figma/bali.png',
-                'outbound-pegawai-dinas' => 'images/figma/malang.png',
-                'team-building-startup-teknologi' => 'images/figma/labuan-bajo.png',
-                'wisuda-wisata-angkatan' => 'images/figma/malang.png',
+                'rapat-kerja-nasional-instansi' => 'images/destinasi/bandung.png',
+                'gathering-tahunan-400-karyawan' => 'images/destinasi/yogyakarta.png',
+                'studi-lapangan-mahasiswa-arsitektur' => 'images/destinasi/bali.png',
+                'outbound-pegawai-dinas' => 'images/destinasi/malang.png',
+                'team-building-startup-teknologi' => 'images/destinasi/labuan-bajo.png',
+                'wisuda-wisata-angkatan' => 'images/destinasi/malang.png',
             ];
 
             $portfolios = [
@@ -130,9 +130,9 @@
 
             $clients = [
                 'SMP Insan Rabbani', 'UTY', 'UAD', 'UNY', 'KPU', "Mu'allimin", 'BAZNAS', 'The Rain',
-                'PN Wates', 'Ngatmombilung', 'Pendheza', 'Lembaga Yogya', 'Kemendikdasmen', 'KAI',
+                'PN Wates', 'Ngatmombilung', 'Pendhoza', 'Kemendikdasmen', 'KAI',
                 'Pertamina', 'ADHI', 'IALF', 'Samsung', 'KONE', 'Rocket Chicken',
-                'Muhammadiyah Wirobrajan', 'Poltek YKPN', 'Kemenag Lembaga',
+                'Muhammadiyah Wirobrajan', 'Politeknik YKPN', 'Universitas Widya Mataram Yogyakarta', 'Kemenag Lembaga',
             ];
 
             $testimonials = [
@@ -168,7 +168,7 @@
                     'category' => $metadataString($content, ['category', 'kategori'], 'Wisata'),
                     'slug' => $slug,
                     'description' => $content->deskripsi ?? '',
-                    'image' => $metadataString($content, ['image', 'gambar'], 'images/figma/solo.png'),
+                    'image' => $metadataString($content, ['image', 'gambar'], 'images/destinasi/solo.png'),
                 ]);
             }
 
@@ -202,7 +202,7 @@
                         $metadataString(
                             $content,
                             ['image', 'gambar'],
-                            $portfolioImages[$content->slug ?? ''] ?? 'images/figma/solo.png',
+                            $portfolioImages[$content->slug ?? ''] ?? 'images/destinasi/solo.png',
                         ),
                     ])->all();
             }
@@ -240,7 +240,7 @@
                 <div class="page-shell hero-layout">
                     <div class="hero-copy">
                         <p class="hero-eyebrow">
-                            <img src="{{ asset('images/figma/icon-location.svg') }}" alt="" aria-hidden="true">
+                            <img src="{{ asset('images/destinasi/icon-location.svg') }}" alt="" aria-hidden="true">
                             <span data-hero-region>{{ $initialDestination['region'] ?? '' }}</span>
                             <span class="hero-divider" aria-hidden="true">/</span>
                             <span data-hero-category>{{ $initialDestination['category'] ?? '' }}</span>
@@ -253,7 +253,7 @@
                         <div class="hero-actions">
                             <a class="button-primary" href="#destinasi">
                                 Jelajahi
-                                <img src="{{ asset('images/figma/icon-arrow-right.svg') }}" alt="" aria-hidden="true">
+                                <img src="{{ asset('images/destinasi/icon-arrow-right.svg') }}" alt="" aria-hidden="true">
                             </a>
                             <a class="button-secondary" href="#destinasi">Lihat Semua</a>
                         </div>
@@ -279,10 +279,10 @@
                         @if ($destinations !== [])
                             <div class="carousel-controls" aria-label="Kontrol destinasi">
                             <button class="carousel-button" type="button" aria-label="Destinasi sebelumnya" data-destination-prev>
-                                <img src="{{ asset('images/figma/icon-chevron-left.svg') }}" alt="" aria-hidden="true">
+                                <img src="{{ asset('images/destinasi/icon-chevron-left.svg') }}" alt="" aria-hidden="true">
                             </button>
                             <button class="carousel-button" type="button" aria-label="Destinasi berikutnya" data-destination-next>
-                                <img src="{{ asset('images/figma/icon-chevron-right.svg') }}" alt="" aria-hidden="true">
+                                <img src="{{ asset('images/destinasi/icon-chevron-right.svg') }}" alt="" aria-hidden="true">
                             </button>
                                 <div
                                 class="carousel-progress"
@@ -384,7 +384,7 @@
                                 aria-label="Portofolio sebelumnya"
                                 data-portfolio-prev
                             >
-                                <img src="{{ asset('images/figma/icon-chevron-left.svg') }}" alt="" aria-hidden="true">
+                                <img src="{{ asset('images/destinasi/icon-chevron-left.svg') }}" alt="" aria-hidden="true">
                             </button>
                             <button
                                 class="portfolio-carousel-arrow portfolio-carousel-next"
@@ -392,7 +392,7 @@
                                 aria-label="Portofolio berikutnya"
                                 data-portfolio-next
                             >
-                                <img src="{{ asset('images/figma/icon-chevron-right.svg') }}" alt="" aria-hidden="true">
+                                <img src="{{ asset('images/destinasi/icon-chevron-right.svg') }}" alt="" aria-hidden="true">
                             </button>
                         </div>
 

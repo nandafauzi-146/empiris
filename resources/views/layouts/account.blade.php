@@ -7,8 +7,8 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>@yield('title', 'Akun klien — Empirise Jalan-Jalan')</title>
-        <link rel="icon" type="image/png" href="{{ asset('images/figma/empirise-logo.png') }}">
-        <link rel="apple-touch-icon" href="{{ asset('images/figma/empirise-logo.png') }}">
+        <link rel="icon" type="image/png" href="{{ asset('images/destinasi/empirise-logo.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('images/destinasi/empirise-logo.png') }}">
 
         <script>
             (() => {

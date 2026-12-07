@@ -196,7 +196,7 @@
                                 </div>
                             @else
                                 <figure class="max-w-sm">
-                                    <img class="h-28 w-full rounded-lg object-cover sm:h-40" src="{{ asset('images/figma/hero-solo.png') }}" alt="Ilustrasi sampul Empirise Jalan-Jalan">
+                                    <img class="h-28 w-full rounded-lg object-cover sm:h-40" src="{{ asset('images/destinasi/hero-solo.png') }}" alt="Ilustrasi sampul Empirise Jalan-Jalan">
                                     <figcaption class="mt-1 text-[10px] text-gray-600 sm:text-xs">Sampul ilustrasi bawaan. Unggah foto untuk menggantinya.</figcaption>
                                 </figure>
                             @endif

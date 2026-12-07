@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>{{ $offer->judul ?: 'Proposal Penawaran Empirise' }}</title>
     @if (! ($isPdf ?? false))
-        <link rel="icon" type="image/png" href="{{ asset('images/figma/empirise-logo.png') }}">
+        <link rel="icon" type="image/png" href="{{ asset('images/destinasi/empirise-logo.png') }}">
     @endif
     <style>
         @page {
@@ -589,7 +589,7 @@
         $coverPhoto = $offer->photos->firstWhere('jenis', 'sampul');
         $coverImagePath = $coverPhoto
             ? 'storage/'.$coverPhoto->path
-            : 'images/figma/hero-solo.png';
+            : 'images/destinasi/hero-solo.png';
         $coverImageSource = $renderPdf ? public_path($coverImagePath) : asset($coverImagePath);
         $logoImagePath = $offer->logo_path ? public_path('storage/'.$offer->logo_path) : null;
         $logoImageSource = $renderPdf
@@ -667,7 +667,7 @@
             @else
                 <tr>
                     <td>
-                        <img src="{{ $renderPdf ? public_path('images/figma/hero-solo.png') : asset('images/figma/hero-solo.png') }}"
+                        <img src="{{ $renderPdf ? public_path('images/destinasi/hero-solo.png') : asset('images/destinasi/hero-solo.png') }}"
                              alt="Ilustrasi {{ $offer->consultation->tujuan ?: 'kegiatan' }}">
                         <p class="proposal-photo-caption">
                             {{ $offer->consultation->tujuan ?: 'Tujuan kegiatan' }} (ilustrasi)

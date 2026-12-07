@@ -47,7 +47,7 @@
             @case('destinasi')
                 <section class="destination-detail-hero">
                     <img
-                        src="{{ $previewImageUrl ?? asset('images/figma/solo.png') }}"
+                        src="{{ $previewImageUrl ?? asset('images/destinasi/solo.png') }}"
                         alt=""
                         data-preview-public-image
                     >
@@ -121,7 +121,7 @@
                             </p>
                             <p class="portfolio-card-meta" data-preview-public-image-meta @if (! $previewImageUrl) hidden @endif>
                                 <span class="portfolio-card-location">
-                                    <img src="{{ asset('images/figma/icon-pin.svg') }}" alt="" aria-hidden="true">
+                                    <img src="{{ asset('images/destinasi/icon-pin.svg') }}" alt="" aria-hidden="true">
                                     <span data-preview-public-image-location>{{ $previewLocation ?: 'Lokasi' }}</span>
                                 </span>
                             </p>

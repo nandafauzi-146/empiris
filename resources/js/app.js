@@ -1428,7 +1428,7 @@ document.querySelectorAll('[data-content-preview-form]').forEach((form) => {
         }
 
         const metadataImage = metadataValue(metadata, ['image', 'gambar']);
-        const fallbackImage = contentType === 'destinasi' ? `${imagePrefix}images/figma/solo.png` : '';
+        const fallbackImage = contentType === 'destinasi' ? `${imagePrefix}images/destinasi/solo.png` : '';
         const imageSource = selectedImageSource || metadataImage || fallbackImage;
         const resolvedImageSource = resolveImageSource(imageSource);
 

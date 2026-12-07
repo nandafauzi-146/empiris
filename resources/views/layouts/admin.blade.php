@@ -5,8 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="@yield('meta_description', 'Panel admin Empirise Jalan-Jalan.')">
         <title>@yield('title', 'Admin Empirise Jalan-Jalan')</title>
-        <link rel="icon" type="image/png" href="{{ asset('images/figma/empirise-logo.png') }}">
-        <link rel="apple-touch-icon" href="{{ asset('images/figma/empirise-logo.png') }}">
+        <link rel="icon" type="image/png" href="{{ asset('images/destinasi/empirise-logo.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('images/destinasi/empirise-logo.png') }}">
 
         <script>
             (() => {

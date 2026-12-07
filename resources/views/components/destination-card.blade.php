@@ -34,7 +34,7 @@
 
     <span class="destination-details">
         <span class="destination-region">
-            <img src="{{ asset('images/figma/icon-pin.svg') }}" alt="" aria-hidden="true">
+            <img src="{{ asset('images/destinasi/icon-pin.svg') }}" alt="" aria-hidden="true">
             {{ $region }}
         </span>
         <span class="destination-card-title">{{ $name }}</span>
