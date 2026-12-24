@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'Armada — Empirise Jalan-Jalan')
-@section('meta_description', 'Pilihan layanan sewa armada bus dan minibus untuk perjalanan kelompok.')
+@section('meta_description', 'Pilihan layanan sewa armada Medium Bus dan Big Bus pariwisata untuk perjalanan kelompok.')
 
 @section('content')
     <div class="public-page">
@@ -11,13 +11,14 @@
             <p>Ajukan kebutuhan kendaraan, rute, dan jumlah peserta. Tim kami akan mengonfirmasi ketersediaan sebelum mengirim penawaran.</p>
         </section>
 
-        <section class="content-section page-shell">
-            <div class="vehicle-grid">
-                <article class="vehicle-card"><span class="vehicle-number">01</span><h2>Bus pariwisata</h2><p>Untuk perjalanan rombongan dengan pilihan kapasitas dan fasilitas yang dapat dikonsultasikan.</p></article>
-                <article class="vehicle-card"><span class="vehicle-number">02</span><h2>Minibus</h2><p>Alternatif kendaraan untuk kelompok yang lebih kecil dan perjalanan dengan rute fleksibel.</p></article>
-                <article class="vehicle-card"><span class="vehicle-number">03</span><h2>Kendaraan pendukung</h2><p>Diskusikan kebutuhan kendaraan tambahan untuk mendukung susunan kegiatan Anda.</p></article>
-            </div>
-            <div class="section-actions">
+        <x-bus-fleet-section />
+
+        <section class="content-section page-shell pt-0">
+            <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200/80 bg-neutral-50/70 p-6 shadow-none dark:border-white/10 dark:bg-[#18181d]">
+                <div class="max-w-xl">
+                    <h2 class="text-lg font-semibold tracking-tight text-neutral-900 dark:text-zinc-100">Butuh minibus atau kendaraan pendukung?</h2>
+                    <p class="mt-1 text-sm text-neutral-600 dark:text-zinc-400">Diskusikan kebutuhan Hiace, Elf, atau armada pendukung lainnya untuk menyesuaikan skala rombongan Anda.</p>
+                </div>
                 <x-consultation-button :href="route('consultation.create', ['layanan' => 'Rental Armada'])" label="Konsultasikan armada" :show-arrow="false" />
             </div>
         </section>

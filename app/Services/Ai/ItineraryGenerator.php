@@ -461,7 +461,7 @@ PROMPT;
         $namaLower = mb_strtolower($nama);
         foreach ($cityMap as $key => $file) {
             if (str_contains($namaLower, $key)) {
-                return asset("images/destinasi/{$file}");
+                return asset("images/figma/{$file}");
             }
         }
 
@@ -470,7 +470,7 @@ PROMPT;
             $judulLower = mb_strtolower((string) ($db?->judul ?? ''));
             foreach ($cityMap as $key => $file) {
                 if (str_contains($judulLower, $key)) {
-                    return asset("images/destinasi/{$file}");
+                    return asset("images/figma/{$file}");
                 }
             }
         }
@@ -478,10 +478,10 @@ PROMPT;
         $storyLower = mb_strtolower($story);
         foreach ($cityMap as $key => $file) {
             if (str_contains($storyLower, $key)) {
-                return asset("images/destinasi/{$file}");
+                return asset("images/figma/{$file}");
             }
         }
 
-        return asset('images/destinasi/hero-solo.png');
+        return asset('images/figma/hero-solo.png');
     }
 }

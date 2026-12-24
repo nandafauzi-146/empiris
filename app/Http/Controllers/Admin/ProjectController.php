@@ -8,6 +8,7 @@ use App\Models\PaymentTerm;
 use App\Models\Project;
 use App\Models\User;
 use App\Services\AdminAuditLogger;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,19 +21,64 @@ use Throwable;
 
 class ProjectController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'status' => ['nullable', 'string', Rule::in(['terjadwal', 'berjalan', 'selesai', 'batal'])],
+            'bulan' => ['nullable', 'string', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+            'q' => ['nullable', 'string', 'max:120'],
+        ], [
+            'status.in' => 'Status proyek tidak valid.',
+            'bulan.regex' => 'Format bulan filter tidak valid.',
+            'q.max' => 'Pencarian maksimal 120 karakter.',
+        ]);
+
+        $bulan = $validated['bulan'] ?? null;
+        $term = trim((string) ($validated['q'] ?? ''));
+
+        $projects = Project::query()
+            ->with(['client:id,name', 'terms'])
+            ->when(
+                $validated['status'] ?? null,
+                fn ($query, string $status) => $query->where('status', $status),
+            )
+            ->when($bulan, function ($query, string $bulanValue): void {
+                $monthDate = Carbon::createFromFormat('Y-m', $bulanValue);
+                if ($monthDate === false) {
+                    return;
+                }
+                $startOfMonth = $monthDate->copy()->startOfMonth()->toDateString();
+                $endOfMonth = $monthDate->copy()->endOfMonth()->toDateString();
+
+                $query->where(function ($subQuery) use ($startOfMonth, $endOfMonth): void {
+                    $subQuery->whereDate('tgl_mulai', '<=', $endOfMonth)
+                        ->whereDate('tgl_selesai', '>=', $startOfMonth);
+                });
+            })
+            ->when($term !== '', function ($query) use ($term): void {
+                $query->where(function ($subQuery) use ($term): void {
+                    $subQuery->where('nomor_proyek', 'like', "%{$term}%")
+                        ->orWhere('nama', 'like', "%{$term}%")
+                        ->orWhereHas('client', fn ($clientQuery) => $clientQuery->where('name', 'like', "%{$term}%"));
+                });
+            })
+            ->latest('tgl_mulai')
+            ->latest('id_proyek')
+            ->paginate(12)
+            ->withQueryString();
+
         return view('admin.projects.index', [
-            'projects' => Project::query()
-                ->with(['client:id,name', 'terms'])
-                ->latest('tgl_mulai')
-                ->latest('id_proyek')
-                ->paginate(12),
+            'projects' => $projects,
             'consultations' => Consultation::query()
                 ->whereNotNull('id_klien')
                 ->whereDoesntHave('project')
                 ->orderBy('created_at')
                 ->get(['id_konsultasi', 'nomor_konsultasi', 'nama', 'layanan']),
+            'filters' => [
+                'status' => $validated['status'] ?? '',
+                'bulan' => $bulan ?? '',
+                'q' => $term,
+            ],
         ]);
     }
 

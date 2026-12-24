@@ -1,12 +1,12 @@
 @extends('layouts.public')
 
 @php
-    $packages = [
-        'jelajah-solo' => ['Jelajah Solo', '3 hari 2 malam', 'Kota batik, keraton, kuliner, dan suasana khas Solo.'],
-        'pesona-dieng' => ['Pesona Dieng', '3 hari 2 malam', 'Udara pegunungan, telaga, dan lanskap alam dataran tinggi Dieng.'],
-        'eksplorasi-bali' => ['Eksplorasi Bali', '4 hari 3 malam', 'Pengalaman budaya, pesisir, dan keindahan alam Bali.'],
-    ];
-    [$packageName, $packageDuration, $packageSummary] = $packages[$slug];
+    $packageName = $package['title'];
+    $packageDuration = $package['duration'];
+    $packageSummary = $package['summary'];
+    $packageImage = $package['image'] ?? null;
+    $citySlug = $package['city_slug'] ?? null;
+    $cityName = $package['city_name'] ?? null;
 @endphp
 
 @section('title', $packageName.' — Paket Empirise')
@@ -14,12 +14,32 @@
 
 @section('content')
     <div class="public-page">
-        <section class="page-intro page-shell">
-            <p class="section-eyebrow">PAKET PERJALANAN</p>
-            <h1>{{ $packageName }}</h1>
-            <p>{{ $packageSummary }}</p>
-            <p class="detail-meta">{{ $packageDuration }} <span aria-hidden="true">·</span> Rencana dapat disesuaikan</p>
-            <x-consultation-button :href="route('consultation.create')" />
+        <section class="page-shell package-cover-shell" aria-label="Detail paket {{ $packageName }}">
+            <div class="package-topbar">
+                <a
+                    class="package-back-link"
+                    href="{{ $citySlug ? route('destinations.show', $citySlug) : route('destinations.index') }}"
+                >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M10.5 3.5 6 8l4.5 4.5" />
+                    </svg>
+                    <span>{{ $cityName ? 'Kembali ke '.$cityName : 'Semua destinasi' }}</span>
+                </a>
+            </div>
+
+            @if ($packageImage)
+                <div class="package-cover-frame">
+                    <img src="{{ asset($packageImage) }}" alt="{{ $packageName }}" loading="eager">
+                    <span class="package-cover-scrim" aria-hidden="true"></span>
+                    <div class="package-cover-copy">
+                        <p class="package-cover-meta">{{ $packageDuration }} <span aria-hidden="true">·</span> Rencana dapat disesuaikan</p>
+                        <h1>{{ $packageName }}</h1>
+                        <p class="package-cover-summary">{{ $packageSummary }}</p>
+                    </div>
+                </div>
+            @else
+                <h1 class="sr-only">{{ $packageName }}</h1>
+            @endif
         </section>
 
         <section class="content-section content-section-tint">

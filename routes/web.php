@@ -6,6 +6,7 @@ use App\Http\Controllers\Account\OfferResponseController;
 use App\Http\Controllers\Account\PaymentProofController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Account\ProposalController as AccountProposalController;
+use App\Http\Controllers\Admin\ChatbotController as AdminChatbotController;
 use App\Http\Controllers\Admin\ConsultationController as AdminConsultationController;
 use App\Http\Controllers\Admin\ContentController as AdminContentController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Public\CeritaDuluController;
 use App\Http\Controllers\Public\ChatbotPublicController;
 use App\Http\Controllers\Public\ConsultationController;
 use App\Http\Controllers\Public\DestinationController;
+use App\Http\Controllers\Public\PackageController;
 use App\Http\Controllers\Public\SharedProposalController;
 use App\Models\Project;
 use Illuminate\Http\Request;
@@ -49,8 +51,8 @@ Route::get('/destinasi/{slug}', [DestinationController::class, 'show'])
     ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
     ->name('destinations.show');
 
-Route::view('/paket/{slug}', 'pages.packages.show')
-    ->whereIn('slug', ['jelajah-solo', 'pesona-dieng', 'eksplorasi-bali'])
+Route::get('/paket/{slug}', [PackageController::class, 'show'])
+    ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
     ->name('packages.show');
 Route::view('/armada', 'pages.vehicles.index')->name('vehicles.index');
 
@@ -62,7 +64,6 @@ Route::view('/portofolio/{slug}', 'pages.portfolios.show')
         'studi-lapangan-mahasiswa-arsitektur',
         'outbound-pegawai-dinas',
         'team-building-startup-teknologi',
-        'wisuda-wisata-angkatan',
     ])
     ->name('portfolios.show');
 
@@ -233,6 +234,18 @@ Route::prefix('admin')
         Route::get('/konsultasi/{consultation}', [AdminConsultationController::class, 'show'])
             ->whereNumber('consultation')
             ->name('consultations.show');
+        Route::patch('/konsultasi/{consultation}/status', [AdminConsultationController::class, 'updateStatus'])
+            ->whereNumber('consultation')
+            ->name('consultations.status');
+        Route::post('/konsultasi/{consultation}/buka-kembali', [AdminConsultationController::class, 'reopen'])
+            ->whereNumber('consultation')
+            ->name('consultations.reopen');
+        Route::post('/konsultasi/{consultation}/pertemuan', [AdminConsultationController::class, 'storeMeeting'])
+            ->whereNumber('consultation')
+            ->name('consultations.meetings.store');
+        Route::post('/konsultasi/{consultation}/penawaran-cepat', [AdminConsultationController::class, 'storeQuickOffer'])
+            ->whereNumber('consultation')
+            ->name('consultations.quick-offer');
         Route::post('/konsultasi/{consultation}/balasan', [AdminConsultationController::class, 'storeReply'])
             ->whereNumber('consultation')
             ->middleware('throttle:consultation-replies')
@@ -298,6 +311,11 @@ Route::prefix('admin')
             ->whereIn('report', ['konsultasi', 'proyek', 'pembayaran'])
             ->whereIn('format', ['csv', 'xlsx'])
             ->name('reports.export');
+        Route::get('/chatbot', [AdminChatbotController::class, 'index'])->name('chatbot.index');
+        Route::post('/chatbot/faq', [AdminChatbotController::class, 'storeFaq'])->name('chatbot.faq.store');
+        Route::delete('/chatbot/faq/{faq}', [AdminChatbotController::class, 'destroyFaq'])
+            ->whereNumber('faq')
+            ->name('chatbot.faq.destroy');
         Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users.index');
         Route::post('/pengguna/admin', [AdminUserController::class, 'store'])->name('users.store');
         Route::patch('/pengguna/{user}/peran', [AdminUserController::class, 'updateRole'])

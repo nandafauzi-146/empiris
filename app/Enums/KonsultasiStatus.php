@@ -27,4 +27,9 @@ enum KonsultasiStatus: string
     {
         return ! in_array($this, [self::Deal, self::Batal], true);
     }
+
+    public function isCancelled(): bool
+    {
+        return $this === self::Batal;
+    }
 }

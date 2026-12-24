@@ -7,17 +7,21 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>@yield('title', 'Empirise Jalan-Jalan')</title>
-        <link rel="icon" type="image/png" href="{{ asset('images/destinasi/empirise-logo.png') }}">
-        <link rel="apple-touch-icon" href="{{ asset('images/destinasi/empirise-logo.png') }}">
+        <link rel="icon" type="image/png" href="{{ asset('images/figma/empirise-logo.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('images/figma/empirise-logo.png') }}">
 
         @fonts
         <style>[x-cloak] { display: none !important; }</style>
         <style id="story-planner-border-fallback">
-            :where(#rencana-ai) :is(input, textarea, select, button):not([class~="border"]):not([class*="border-"]) { border: 0 solid; }
-            :where(#rencana-ai) [class~="border"],
-            :where(#rencana-ai) [class*="border-gray-"] { border-color: #e5e7eb; }
-            :where(#rencana-ai) [class*="border-gray-300"] { border-color: #d1d5db; }
-            :where(#rencana-ai) [class*="border-transparent"] { border-color: transparent; }
+            @layer base {
+                :where(#rencana-ai) :is(input, textarea, select, button):not([class~="border"]):not([class*="border-"]) { border: 0 solid; }
+                :where(html:not(.dark) #rencana-ai) [class~="border"],
+                :where(html:not(.dark) #rencana-ai) [class*="border-gray-"] { border-color: #e5e7eb; }
+                :where(html:not(.dark) #rencana-ai) [class*="border-gray-300"] { border-color: #d1d5db; }
+                :where(html.dark #rencana-ai) [class~="border"],
+                :where(html.dark #rencana-ai) [class*="border-gray-"] { border-color: rgb(255 255 255 / 12%); }
+                :where(#rencana-ai) [class*="border-transparent"] { border-color: transparent; }
+            }
         </style>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @php $turnstileSiteKey = config('services.turnstile.site_key') ?: (app()->isLocal() ? '1x00000000000000000000AA' : null); @endphp
@@ -37,5 +41,6 @@
 
         <x-site-footer />
         <x-assistant-widget />
+        <x-toast-stack />
     </body>
 </html>

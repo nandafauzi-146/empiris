@@ -2,14 +2,14 @@
     <section class="assistant-panel hidden" id="assistant-panel" aria-label="Percakapan dengan Asisten Empirise">
         <header class="assistant-header">
             <div class="assistant-header-info">
-                <img src="{{ asset('images/destinasi/icon-assistant.svg') }}" alt="" aria-hidden="true" class="assistant-header-icon">
+                <img src="{{ asset('images/figma/icon-assistant.svg') }}" alt="" aria-hidden="true" class="assistant-header-icon">
                 <div>
                     <h2 class="assistant-title">Asisten AI Empirise</h2>
                     <p class="assistant-subtitle">Siap membantu Anda</p>
                 </div>
             </div>
             <button class="assistant-close" type="button" aria-label="Tutup asisten" data-chat-close>
-                <img src="{{ asset('images/destinasi/icon-close.svg') }}" alt="" aria-hidden="true">
+                <img src="{{ asset('images/figma/icon-close.svg') }}" alt="" aria-hidden="true">
             </button>
         </header>
 
@@ -47,7 +47,7 @@
                 data-chat-input
             >
             <button class="assistant-send" type="submit" aria-label="Kirim pertanyaan">
-                <img src="{{ asset('images/destinasi/icon-send.svg') }}" alt="" aria-hidden="true">
+                <img src="{{ asset('images/figma/icon-send.svg') }}" alt="" aria-hidden="true">
             </button>
         </form>
     </section>
@@ -60,7 +60,7 @@
         aria-controls="assistant-panel"
         data-chat-toggle
     >
-        <img src="{{ asset('images/destinasi/icon-assistant.svg') }}" alt="" aria-hidden="true" data-chat-open-icon>
-        <img src="{{ asset('images/destinasi/icon-chat-toggle.svg') }}" alt="" aria-hidden="true" data-chat-close-icon>
+        <img src="{{ asset('images/figma/icon-assistant.svg') }}" alt="" aria-hidden="true" data-chat-open-icon>
+        <img src="{{ asset('images/figma/icon-chat-toggle.svg') }}" alt="" aria-hidden="true" data-chat-close-icon>
     </button>
 </aside>

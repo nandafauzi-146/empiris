@@ -53,7 +53,14 @@
             </div>
             <div class="account-chat-overview-actions">
                 <x-consultation-status-badge :status="$consultation->status" />
-                @if ($consultation->status->canBeCancelled())
+                @if ($consultation->status->isCancelled())
+                    <a
+                        class="account-reconsult-btn"
+                        href="{{ route('account.consultations.create', ['ulangi' => $consultation->getKey()]) }}"
+                    >
+                        Konsultasi ulang
+                    </a>
+                @elseif ($consultation->status->canBeCancelled())
                     <form action="{{ route('account.consultations.cancel', $consultation) }}" method="POST">
                         @csrf
                         <button class="account-cancel-action" type="submit">Batalkan konsultasi</button>
@@ -65,7 +72,9 @@
         <section class="account-chat-progress" aria-label="Tahapan konsultasi">
             <ol>
                 @foreach (['Konsultasi', 'Penawaran', 'Setuju', 'Pembayaran', 'Selesai'] as $step => $label)
-                    @php($stepNumber = $step + 1)
+                    @php
+                        $stepNumber = $step + 1;
+                    @endphp
                     <li class="{{ $stepNumber < $activeStep ? 'is-complete' : '' }} {{ $stepNumber === $activeStep ? 'is-current' : '' }}"
                         aria-current="{{ $stepNumber === $activeStep ? 'step' : 'false' }}">
                         <span>{{ $stepNumber }}. {{ $label }}</span>
@@ -78,19 +87,31 @@
             </p>
         </section>
 
-        <section class="account-detail-card account-chat-card" aria-labelledby="consultation-replies-title">
-            <h2 id="consultation-replies-title">Percakapan dengan Empirise</h2>
-            <div class="account-chat-log" role="log" aria-live="polite" aria-relevant="additions text"
-                 x-data x-init="$nextTick(() => { $el.scrollTop = $el.scrollHeight })">
+        <section class="account-detail-card account-chat-card account-figma-chat-card" aria-labelledby="consultation-replies-title">
+            <header class="admin-figma-card-header">
+                <h2 id="consultation-replies-title">Percakapan dengan Empirise</h2>
+                <span class="admin-figma-count-pill">{{ $replies->total() }} pesan</span>
+            </header>
+
+            <div
+                class="account-chat-log account-figma-chat-log"
+                role="log"
+                aria-live="polite"
+                aria-relevant="additions text"
+                x-data
+                x-init="$nextTick(() => { $el.scrollTop = $el.scrollHeight })"
+            >
                 @forelse ($replies as $reply)
-                    @php($isClientMessage = $reply->id_pengirim === auth()->id())
+                    @php
+                        $isClientMessage = $reply->id_pengirim === auth()->id();
+                    @endphp
                     <article class="account-chat-message {{ $isClientMessage ? 'is-client' : 'is-admin' }}">
                         <div class="account-chat-bubble">
                             <p>{{ $reply->pesan }}</p>
                             <footer>
-                                <span>{{ $isClientMessage ? 'Klien' : ($reply->sender?->role === \App\Enums\UserRole::Admin ? 'Admin' : ($reply->sender?->name ?? 'Tim Empirise')) }}</span>
-                                <span aria-hidden="true">·</span>
-                                <time datetime="{{ $reply->created_at->toISOString() }}">{{ $reply->created_at->format('H:i') }}</time>
+                                <span>{{ $isClientMessage ? 'Anda' : ($reply->sender?->role === \App\Enums\UserRole::Admin ? 'Tim Empirise' : ($reply->sender?->name ?? 'Tim Empirise')) }}</span>
+                                <span aria-hidden="true">/</span>
+                                <time datetime="{{ $reply->created_at->toISOString() }}">{{ $reply->created_at->locale('id')->translatedFormat('j M Y') }} · {{ $reply->created_at->format('H:i') }}</time>
                             </footer>
                         </div>
                     </article>
@@ -101,17 +122,47 @@
                     <p class="account-chat-empty">Belum ada pesan. Tulis pesan untuk memulai percakapan dengan tim Empirise.</p>
                 @endforelse
             </div>
-            {{ $replies->links() }}
 
-            <form class="account-chat-form" action="{{ route('account.consultations.replies.store', $consultation) }}" method="POST">
-                @csrf
-                <label class="sr-only" for="consultation-reply">Tulis pesan ke Empirise</label>
-                <textarea id="consultation-reply" name="pesan" rows="1" maxlength="500" required placeholder="Tulis pesan ke Empirise...">{{ old('pesan') }}</textarea>
-                @error('pesan')
-                    <p class="form-error" id="consultation-reply-error">{{ $message }}</p>
-                @enderror
-                <button class="account-primary-action" type="submit">Kirim</button>
-            </form>
+            @if ($replies->hasPages())
+                <div class="account-figma-chat-pagination">
+                    {{ $replies->links() }}
+                </div>
+            @endif
+
+            @if ($consultation->status->isCancelled())
+                <div class="admin-figma-readonly-bar" role="status">
+                    Percakapan diarsipkan karena konsultasi telah dibatalkan. Gunakan tombol <strong>Konsultasi ulang</strong> untuk membuat pengajuan baru.
+                </div>
+            @else
+                <form class="account-chat-form" data-client-reply-form action="{{ route('account.consultations.replies.store', $consultation) }}" method="POST">
+                    @csrf
+                    <div class="admin-figma-composer-row">
+                        <label class="sr-only" for="consultation-reply">Tulis pesan ke Empirise</label>
+                        <textarea
+                            id="consultation-reply"
+                            name="pesan"
+                            rows="1"
+                            maxlength="500"
+                            required
+                            placeholder="Tulis pesan..."
+                            aria-invalid="{{ $errors->has('pesan') ? 'true' : 'false' }}"
+                            @if ($errors->has('pesan')) aria-describedby="consultation-reply-error" @endif
+                        >{{ old('pesan') }}</textarea>
+                        <button class="admin-figma-send-btn" type="submit" aria-label="Kirim pesan" title="Kirim pesan">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M22 2 11 13" />
+                                <path d="m22 2-7 20-4-9-9-4Z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="admin-figma-composer-meta">
+                        @error('pesan')
+                            <p class="form-error" id="consultation-reply-error">{{ $message }}</p>
+                        @enderror
+                        <span class="admin-figma-char-counter" data-client-reply-counter>{{ mb_strlen((string) old('pesan', '')) }}/500</span>
+                    </div>
+                </form>
+            @endif
         </section>
 
         <div class="account-chat-status">
@@ -185,7 +236,9 @@
                         </thead>
                         <tbody>
                             @foreach ($offer->details as $detail)
-                                @php($subtotal = $detail->harga_satuan !== null ? round((float) $detail->jumlah * (int) $detail->harga_satuan) : null)
+                                @php
+                                    $subtotal = $detail->harga_satuan !== null ? round((float) $detail->jumlah * (int) $detail->harga_satuan) : null;
+                                @endphp
                                 <tr class="border-t border-gray-200">
                                     <td class="break-words px-2 py-2 text-gray-900">
                                         {{ $detail->nama_item }}

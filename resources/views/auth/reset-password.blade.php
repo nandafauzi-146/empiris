@@ -53,6 +53,7 @@
                             </p>
                             <input class="auth-otp-input" id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code"
                                    autocorrect="off" autocapitalize="none" spellcheck="false"
+                                   data-otp-input
                                    pattern="[0-9]{6}" maxlength="6" minlength="6" required autofocus
                                    placeholder="••••••" aria-invalid="{{ $errors->has('otp') ? 'true' : 'false' }}"
                                    aria-describedby="{{ $errors->has('otp') ? 'otp-help otp-error' : 'otp-help' }}">
@@ -85,7 +86,7 @@
                                 </button>
                             </div>
                         </div>
-                        <button class="button-primary auth-submit" type="submit">Simpan kata sandi baru</button>
+                        <button class="button-primary auth-submit" type="submit" data-submit-loading="Menyimpan...">Simpan kata sandi baru</button>
                     </form>
 
                     <div class="auth-verification-actions">

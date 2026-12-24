@@ -113,3 +113,14 @@ it('provides local filters for destination and portfolio listings', function () 
         ->assertSee('data-portfolio-year', false)
         ->assertSeeText('Bandung · 2025');
 });
+
+it('renders the services page hero banner, 6-card catalog grid, and consultation CTA strip', function () {
+    $this->get('/layanan')
+        ->assertOk()
+        ->assertSeeText('Solusi Perjalanan & Kebersamaan Tim dalam Satu Atap.')
+        ->assertSeeText('Satu mitra untuk seluruh kebutuhan kegiatan Anda.')
+        ->assertSeeText('Tour & Wisata')
+        ->assertSeeText('Kunjungan Industri & Edukasi')
+        ->assertSeeText('Konsultasikan layanan')
+        ->assertSeeText('Mulai Konsultasi');
+});

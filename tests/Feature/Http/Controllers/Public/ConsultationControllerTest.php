@@ -224,12 +224,15 @@ it('links a verified client consultation to their account and shows its conversa
         ->assertSee($consultation->nomor_konsultasi);
 });
 
-it('redirects a verified client from the public consultation form to their account form', function () {
+it('shows the same consultation planner for verified clients as for visitors', function () {
     $client = User::factory()->create(['role' => 'klien']);
 
     $this->actingAs($client)
         ->get(route('consultation.create'))
-        ->assertRedirect(route('account.consultations.create'));
+        ->assertOk()
+        ->assertSeeText('Ceritakan Rencana Anda')
+        ->assertSeeText('AI Kami Memahami Dulu Kebutuhannya')
+        ->assertSee('id="rencana-ai"', false);
 });
 
 it('rejects missing guest details with Indonesian validation messages and no side effects', function () {

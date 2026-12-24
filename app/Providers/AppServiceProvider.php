@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Enums\KonsultasiStatus;
 use App\Models\AdminContent;
+use App\Models\Consultation;
 use App\Models\Penawaran;
 use App\Policies\PenawaranPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -60,6 +62,37 @@ class AppServiceProvider extends ServiceProvider
                 'managedContent' => $managedContent,
                 'managedContentTypes' => $managedContentTypes,
             ]);
+        });
+
+        ViewFacade::composer('admin.partials.sidebar', function (View $view): void {
+            if (array_key_exists('sidebarConsultations', $view->getData())) {
+                return;
+            }
+
+            $threads = collect();
+
+            if (Schema::hasTable('konsultasi')) {
+                $activeThreads = Consultation::query()
+                    ->with('latestReply.sender')
+                    ->where('status', '!=', KonsultasiStatus::Batal->value)
+                    ->orderByRaw("CASE WHEN status IN ('baru', 'dibalas') THEN 0 ELSE 1 END")
+                    ->latest('updated_at')
+                    ->latest('id_konsultasi')
+                    ->limit(10)
+                    ->get();
+
+                $cancelledThreads = Consultation::query()
+                    ->with('latestReply.sender')
+                    ->where('status', KonsultasiStatus::Batal->value)
+                    ->latest('updated_at')
+                    ->latest('id_konsultasi')
+                    ->limit(8)
+                    ->get();
+
+                $threads = $activeThreads->concat($cancelledThreads);
+            }
+
+            $view->with('sidebarConsultations', $threads);
         });
 
         RateLimiter::for('login', function (Request $request): Limit {

@@ -57,7 +57,7 @@ it('rejects invalid metadata JSON without creating content', function () {
     $this->assertDatabaseCount('audit_log', 0);
 });
 
-it('preserves metadata when editing content and records the actual previous values when disabling it', function () {
+it('preserves metadata when editing content and removes the item permanently when deleted', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin]);
     $content = AdminContent::query()->create([
         'jenis' => 'destinasi',
@@ -85,16 +85,14 @@ it('preserves metadata when editing content and records the actual previous valu
 
     expect($content->fresh()->metadata)->toBe(['wilayah' => 'DIY', 'kategori' => 'Budaya']);
 
-    $content->fresh()->update(['aktif' => false, 'status' => 'draf']);
+    $contentId = $content->id_konten;
     $this->delete(route('admin.content.destroy', $content))
         ->assertRedirect(route('admin.content.index', ['jenis' => 'destinasi']));
 
-    $updatedContent = $content->fresh();
-    expect($updatedContent->aktif)->toBeFalse()
-        ->and($updatedContent->status)->toBe('tersembunyi');
-    $auditLog = AuditLog::query()->where('aksi', 'konten_dinonaktifkan')->firstOrFail();
-    expect($auditLog->sebelum)->toBe(['aktif' => false, 'status' => 'draf'])
-        ->and($auditLog->sesudah)->toBe(['aktif' => false, 'status' => 'tersembunyi']);
+    $this->assertDatabaseMissing('konten_admin', ['id_konten' => $contentId]);
+    $auditLog = AuditLog::query()->where('aksi', 'konten_dihapus')->firstOrFail();
+    expect($auditLog->sebelum['judul'])->toBe('Yogyakarta')
+        ->and($auditLog->sesudah)->toBeNull();
 });
 
 it('forbids clients from managing public content', function () {
@@ -220,9 +218,9 @@ it('seeds the content currently displayed on the site and preserves admin edits 
     expect(AdminContent::query()->where('jenis', 'destinasi')->count())->toBe(12)
         ->and(AdminContent::query()->where('jenis', 'layanan')->count())->toBe(8)
         ->and($malang->fresh()->deskripsi)->toBe('Konten destinasi yang sudah diperbarui admin.')
-        ->and(AdminContent::query()->where('jenis', 'klien')->count())->toBe(31)
+        ->and(AdminContent::query()->where('jenis', 'klien')->count())->toBe(32)
         ->and(AdminContent::query()->where('jenis', 'testimoni')->count())->toBe(6)
-        ->and($malang->fresh()->metadata['contoh'])->toBeTrue();
+        ->and(array_key_exists('contoh', $malang->fresh()->metadata ?? []))->toBeFalse();
 
     $admin = User::factory()->create(['role' => UserRole::Admin]);
 
@@ -230,7 +228,7 @@ it('seeds the content currently displayed on the site and preserves admin edits 
         ->get(route('admin.content.index', ['jenis' => 'layanan']))
         ->assertOk()
         ->assertSeeText('Tour & Wisata')
-        ->assertSeeText('CONTOH')
+        ->assertDontSeeText('CONTOH')
         ->assertSeeText('Deskripsi layanan yang diperbarui admin.');
 
     $this->get('/')

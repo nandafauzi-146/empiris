@@ -79,7 +79,7 @@ it('requires email reverification when the client changes their email', function
     expect($client->email)->toBe($newEmail)
         ->and($client->email_verified_at)->toBeNull();
 
-    Mail::assertQueued(EmailVerificationOtp::class);
+    Mail::assertSent(EmailVerificationOtp::class);
     $this->assertDatabaseHas('email_verification_otps', ['user_id' => $client->id]);
 });
 

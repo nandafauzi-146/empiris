@@ -38,7 +38,7 @@ it('renders the registration page in the matching split card layout', function (
         ->assertSee('data-auth-transition="login"', false);
 });
 
-it('registers a client and queues a hashed email verification OTP without claiming consultations', function () {
+it('registers a client and sends a hashed email verification OTP without claiming consultations', function () {
     Mail::fake();
     $consultation = Consultation::factory()->create([
         'email' => 'sari@example.test',
@@ -54,7 +54,7 @@ it('registers a client and queues a hashed email verification OTP without claimi
     ]);
 
     $user = User::query()->where('email', 'sari@example.test')->firstOrFail();
-    $otpMail = Mail::queued(EmailVerificationOtp::class)->first();
+    $otpMail = Mail::sent(EmailVerificationOtp::class)->first();
     $otpHash = DB::table('email_verification_otps')
         ->where('user_id', $user->id)
         ->value('code_hash');
@@ -100,7 +100,7 @@ it('links matching guest consultations only after the client verifies the email 
     ]);
 
     $user = User::query()->where('email', 'sari@example.test')->firstOrFail();
-    $otpMail = Mail::queued(EmailVerificationOtp::class)->first();
+    $otpMail = Mail::sent(EmailVerificationOtp::class)->first();
 
     $this->post(route('verification.verify'), ['otp' => $otpMail->code])
         ->assertRedirect(route('account.consultations.index'))
@@ -223,13 +223,13 @@ it('prevents OTP resend before cooldown and sends a new code afterwards', functi
         ->assertSessionHasErrors([
             'otp' => 'Tunggu 60 detik sebelum meminta kode OTP baru.',
         ]);
-    Mail::assertNothingQueued();
+    Mail::assertNothingSent();
 
     $this->travel(61)->seconds();
     $this->post(route('verification.send'))
         ->assertSessionHas('status', 'Kode OTP baru telah dikirim ke email Anda.');
 
-    Mail::assertQueued(EmailVerificationOtp::class);
+    Mail::assertSent(EmailVerificationOtp::class);
     $this->assertDatabaseHas('email_verification_otps', [
         'user_id' => $user->id,
         'attempts' => 0,

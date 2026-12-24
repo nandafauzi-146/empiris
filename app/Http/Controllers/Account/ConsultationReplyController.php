@@ -15,6 +15,12 @@ class ConsultationReplyController extends Controller
             ->consultations()
             ->findOrFail($consultation->getKey());
 
+        if ($ownedConsultation->status->isCancelled()) {
+            return back()->withErrors([
+                'pesan' => 'Konsultasi yang telah dibatalkan bersifat arsip. Gunakan tombol Konsultasi ulang untuk pengajuan baru.',
+            ]);
+        }
+
         $ownedConsultation->replies()->create([
             'id_pengirim' => $request->user()->getKey(),
             'pesan' => $request->validated('pesan'),

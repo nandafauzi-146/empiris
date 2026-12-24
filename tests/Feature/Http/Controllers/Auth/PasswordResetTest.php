@@ -29,8 +29,8 @@ it('sends a reset OTP without revealing whether an email is registered', functio
         ->assertRedirect(route('password.reset'))
         ->assertSessionHas('status', 'Jika alamat email terdaftar, kode OTP reset kata sandi telah dikirim.');
 
-    Mail::assertQueued(PasswordResetOtp::class, 1);
-    Mail::assertQueued(PasswordResetOtp::class, fn (PasswordResetOtp $mail): bool => $mail->hasTo($user->email));
+    Mail::assertSent(PasswordResetOtp::class, 1);
+    Mail::assertSent(PasswordResetOtp::class, fn (PasswordResetOtp $mail): bool => $mail->hasTo($user->email));
     $this->assertDatabaseHas('password_reset_tokens', [
         'email' => 'sari@example.test',
         'attempts' => 0,
@@ -50,7 +50,7 @@ it('resets a password with a valid OTP and rejects reuse of that OTP', function 
         ->assertRedirect(route('password.reset'));
 
     $sentCode = null;
-    Mail::assertQueued(PasswordResetOtp::class, function (PasswordResetOtp $mail) use (&$sentCode): bool {
+    Mail::assertSent(PasswordResetOtp::class, function (PasswordResetOtp $mail) use (&$sentCode): bool {
         $sentCode = $mail->code;
 
         return strlen($mail->code) === 6;
@@ -136,14 +136,14 @@ it('respects resend cooldown for password reset OTPs', function () {
     ]);
 
     $this->post(route('password.email'), ['email' => $user->email]);
-    Mail::assertQueued(PasswordResetOtp::class, 1);
+    Mail::assertSent(PasswordResetOtp::class, 1);
 
     $this->post(route('password.email'), ['email' => $user->email]);
-    Mail::assertQueued(PasswordResetOtp::class, 1);
+    Mail::assertSent(PasswordResetOtp::class, 1);
 
     $this->travel(61)->seconds();
     $this->post(route('password.email'), ['email' => $user->email]);
-    Mail::assertQueued(PasswordResetOtp::class, 2);
+    Mail::assertSent(PasswordResetOtp::class, 2);
 });
 
 it('validates six-digit OTP and password length on reset', function () {

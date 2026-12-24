@@ -39,6 +39,12 @@ class ProfileController extends Controller
         if ($emailChanged) {
             $verification->send($user);
 
+            if ($verification->lastDeliveryFailed) {
+                return to_route('verification.notice')->withErrors([
+                    'delivery' => 'Email profil diperbarui, namun email OTP gagal dikirim. Periksa konfigurasi pengiriman email lalu klik kirim ulang.',
+                ]);
+            }
+
             return to_route('verification.notice')
                 ->with('status', 'Email profil diperbarui. Verifikasi alamat email baru Anda.');
         }

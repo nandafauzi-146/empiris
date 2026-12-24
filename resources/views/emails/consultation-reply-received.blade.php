@@ -25,7 +25,7 @@
                         </tr>
                         <tr>
                             <td style="padding:12px 32px 24px;">
-                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;background-color:#fffafa;border-left:4px solid #d32f2f;">
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;background-color:#fffafa;border-left:4px solid #dc2626;">
                                     <tr>
                                         <td style="padding:18px 20px;color:#4b5563;font-size:15px;line-height:1.7;white-space:pre-line;">{{ $replyExcerpt }}</td>
                                     </tr>
@@ -39,8 +39,8 @@
                             <td style="padding:0 32px 32px;">
                                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
                                     <tr>
-                                        <td align="center" bgcolor="#d32f2f" style="border-radius:999px;">
-                                            <a href="{{ $consultationUrl }}" style="display:inline-block;padding:14px 24px;border:1px solid #d32f2f;border-radius:999px;color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none;">Buka percakapan</a>
+                                        <td align="center" bgcolor="#dc2626" style="border-radius:999px;">
+                                            <a href="{{ $consultationUrl }}" style="display:inline-block;padding:14px 24px;border:1px solid #dc2626;border-radius:999px;color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none;">Buka percakapan</a>
                                         </td>
                                     </tr>
                                 </table>

@@ -25,10 +25,11 @@ class PaymentProofController extends Controller
             ->whereHas('project', fn ($query) => $query->where('id_klien', $client->getKey()))
             ->findOrFail($term->getKey());
         $validated = $request->validate([
-            'bukti' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
+            'bukti' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ], [
             'bukti.required' => 'Berkas bukti pembayaran wajib dipilih.',
-            'bukti.mimes' => 'Bukti harus berupa JPG, PNG, atau PDF.',
+            'bukti.image' => 'Bukti harus berupa gambar (JPG atau PNG).',
+            'bukti.mimes' => 'Bukti harus berupa gambar JPG atau PNG.',
             'bukti.max' => 'Ukuran bukti maksimal 2 MB.',
         ]);
 

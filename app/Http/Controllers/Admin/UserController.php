@@ -97,8 +97,18 @@ class UserController extends Controller
             $lockedUser = User::query()->lockForUpdate()->findOrFail($user->getKey());
             $previousRole = $lockedUser->role;
 
+            abort_if(
+                $previousRole === UserRole::Klien && $validated['role'] === UserRole::Admin->value,
+                403,
+                'Akun klien tidak dapat dipromosikan menjadi admin melalui pengubahan peran.',
+            );
+
             if ($previousRole === UserRole::Admin && $validated['role'] !== UserRole::Admin->value) {
                 abort_if($activeAdmins->count() <= 1, 422, 'Sistem harus memiliki minimal satu admin aktif.');
+            }
+
+            if ($previousRole->value === $validated['role']) {
+                return;
             }
 
             $lockedUser->update(['role' => $validated['role']]);

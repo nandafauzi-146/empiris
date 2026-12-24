@@ -15,7 +15,7 @@
                                     <tr>
                                         <td align="center" style="padding: 20px 12px;">
                                             <p style="margin: 0 0 8px; color: #737373; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;">Kode verifikasi Anda</p>
-                                            <p style="margin: 0; color: #d32f2f; font-size: 34px; font-weight: 700; letter-spacing: 9px; line-height: 1.3;">{{ $code }}</p>
+                                            <p style="margin: 0; color: #dc2626; font-size: 34px; font-weight: 700; letter-spacing: 9px; line-height: 1.3;">{{ $code }}</p>
                                         </td>
                                     </tr>
                                 </table>

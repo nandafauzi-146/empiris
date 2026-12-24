@@ -5,119 +5,33 @@
 
 @section('content')
     <div class="admin-consultation-page">
-        <header class="admin-consultation-detail-header">
-            <div class="admin-consultation-detail-topline">
-                <a class="admin-consultation-back-link" href="{{ route('admin.consultations.index') }}">
-                    <span aria-hidden="true">←</span> Semua konsultasi
-                </a>
-                <x-consultation-status-badge :status="$consultation->status" />
-            </div>
-            <div class="admin-consultation-detail-identity">
-                <p class="admin-consultation-detail-kicker">DETAIL KONSULTASI</p>
-                <h1>{{ $consultation->nama }}</h1>
-                <div class="admin-consultation-detail-meta" aria-label="Nomor dan layanan konsultasi">
-                    <span class="admin-consultation-reference">
-                        <span>NO.</span> {{ $consultation->nomor_konsultasi }}
-                    </span>
-                    <span class="admin-consultation-service">{{ $consultation->layanan }}</span>
-                </div>
-            </div>
-        </header>
+        @include('admin.consultations.partials.chat-workspace', [
+            'activeConsultation' => $consultation,
+            'replies' => $replies,
+            'replyCount' => $replies->total(),
+            'offers' => $offers,
+            'meetings' => $meetings,
+            'activeDraft' => $activeDraft,
+            'showReplyPagination' => true,
+            'contextMode' => 'show',
+        ])
 
-        <div class="admin-consultation-workspace">
-            <section class="account-detail-card account-chat-card admin-consultation-chat" aria-labelledby="admin-replies-title">
-                <header class="admin-consultation-section-heading">
-                    <div>
-                        <h2 id="admin-replies-title">Percakapan</h2>
-                        <p>Balas langsung kepada klien. Maksimal 500 karakter per pesan.</p>
-                    </div>
-                    <span class="admin-consultation-message-count" data-admin-reply-count>{{ $replies->total() }} pesan</span>
-                </header>
-                <div class="account-chat-log" data-admin-reply-log role="log" aria-live="polite" aria-relevant="additions text"
-                     x-data x-init="$nextTick(() => { $el.scrollTop = $el.scrollHeight })">
-                    @forelse ($replies as $reply)
-                        @php
-                            $isAdminMessage = $reply->sender?->role === \App\Enums\UserRole::Admin;
-                        @endphp
-                        <article class="account-chat-message {{ $isAdminMessage ? 'is-client' : 'is-admin' }}">
-                            <div class="account-chat-bubble">
-                                <p>{{ $reply->pesan }}</p>
-                                <footer>
-                                    <span>{{ $isAdminMessage ? 'Tim Empirise' : ($reply->sender?->name ?? 'Pengguna') }}</span>
-                                    <span aria-hidden="true">·</span>
-                                    <time datetime="{{ $reply->created_at->toISOString() }}">{{ $reply->created_at->format('H:i') }}</time>
-                                </footer>
-                            </div>
-                        </article>
-                    @empty
-                        <p class="account-chat-empty">Belum ada pesan. Balas untuk memulai percakapan dengan klien.</p>
-                    @endforelse
-                </div>
-                {{ $replies->links() }}
+        @php
+            $isCancelledConsultation = $consultation->status->isCancelled();
+        @endphp
 
-                <form class="account-chat-form" data-admin-reply-form action="{{ route('admin.consultations.replies.store', $consultation) }}" method="POST">
-                    @csrf
-                    <div class="admin-consultation-reply-input">
-                        <label class="sr-only" for="consultation-reply">Balas klien</label>
-                        <textarea id="consultation-reply" name="pesan" rows="1" maxlength="500" required placeholder="Tulis balasan ke klien..." aria-invalid="{{ $errors->has('pesan') ? 'true' : 'false' }}" aria-describedby="consultation-reply-hint{{ $errors->has('pesan') ? ' consultation-reply-error' : '' }} consultation-reply-feedback">{{ old('pesan') }}</textarea>
-                        <p class="admin-consultation-input-hint" id="consultation-reply-hint">Maksimal 500 karakter.</p>
-                        @error('pesan')
-                            <p class="form-error" id="consultation-reply-error">{{ $message }}</p>
-                        @enderror
-                        <p class="form-error" id="consultation-reply-feedback" data-admin-reply-feedback role="status" aria-live="polite" hidden></p>
-                    </div>
-                    <button class="account-primary-action" type="submit">Kirim balasan</button>
-                </form>
-            </section>
-
-            <aside class="account-detail-card admin-consultation-summary" aria-labelledby="admin-summary-title">
-                <header class="admin-consultation-section-heading">
-                    <div>
-                        <span class="admin-consultation-section-kicker">PROFIL KONSULTASI</span>
-                        <h2 id="admin-summary-title">Ringkasan kebutuhan</h2>
-                        <p>Informasi utama untuk menyiapkan penawaran yang sesuai.</p>
-                    </div>
-                </header>
-                <dl class="account-detail-list admin-consultation-summary-list">
-                    <div><dt>Email</dt><dd>{{ $consultation->email }}</dd></div>
-                    <div><dt>Telepon</dt><dd>{{ $consultation->telepon }}</dd></div>
-                    <div><dt>Instansi</dt><dd>{{ $consultation->instansi ?: 'Tidak dicantumkan' }}</dd></div>
-                    <div><dt>Destinasi</dt><dd>{{ $consultation->tujuan ?: 'Belum ditentukan' }}</dd></div>
-                    <div><dt>Jumlah peserta</dt><dd>{{ $consultation->jumlah_peserta ?: 'Belum ditentukan' }}</dd></div>
-                    <div><dt>Durasi</dt><dd>{{ $consultation->durasi_hari ? $consultation->durasi_hari.' hari' : 'Belum ditentukan' }}</dd></div>
-                    <div><dt>Tanggal rencana</dt><dd>{{ $consultation->tanggal_rencana?->format('d/m/Y') ?: 'Belum ditentukan' }}</dd></div>
-                    @if ($consultation->layanan === 'Rental Armada')
-                        <div><dt>Jenis kendaraan yang diminta</dt><dd>{{ $consultation->jenis_kendaraan ?: 'Belum ditentukan' }}</dd></div>
-                        <div><dt>Lokasi penjemputan</dt><dd>{{ $consultation->lokasi_jemput ?: 'Belum ditentukan' }}</dd></div>
-                        <div><dt>Jam penjemputan</dt><dd>{{ $consultation->jam_jemput ? substr($consultation->jam_jemput, 0, 5) : 'Belum ditentukan' }}</dd></div>
-                        <div><dt>Tanggal kembali</dt><dd>{{ $consultation->tanggal_kembali?->format('d/m/Y') ?: 'Belum ditentukan' }}</dd></div>
-                        <div class="admin-consultation-summary-note"><dt>Status ketersediaan</dt><dd>Perlu dikonfirmasi admin; permintaan ini bukan reservasi terkonfirmasi.</dd></div>
-                    @endif
-                    <div><dt>Minat</dt><dd>{{ $consultation->minat ?: 'Tidak dicantumkan' }}</dd></div>
-                </dl>
-                <details class="admin-consultation-notes">
-                    <summary>
-                        <span>Cerita dan catatan kebutuhan</span>
-                        <span class="admin-consultation-notes-toggle" aria-hidden="true">+</span>
-                    </summary>
-                    <div>
-                        <p>{{ $consultation->cerita_kebutuhan ?: 'Tidak ada cerita kebutuhan.' }}</p>
-                    </div>
-                </details>
-            </aside>
-
-            <section class="account-detail-card admin-consultation-offers" aria-labelledby="admin-offers-title">
+        <section class="account-detail-card admin-consultation-offers" aria-label="Proposal lengkap dan draf penawaran">
                     <header class="admin-consultation-offers-heading">
                         <div>
                             <span class="admin-consultation-section-kicker">PROPOSAL KLIEN</span>
-                            <h2 id="admin-offers-title">Penawaran</h2>
-                            <p>Kelola versi yang sudah dibuat atau siapkan draf proposal baru.</p>
+                            <h2>Proposal Lengkap</h2>
+                            <p>Kelola draf proposal lengkap, rencana hari, atau buat versi baru.</p>
                         </div>
                         <span class="admin-consultation-offer-count">{{ $offers->count() }} versi</span>
                     </header>
 
                     @forelse ($offers as $offer)
-                        @if ($offer->status === \App\Enums\PenawaranStatus::Draft && $offer->is($activeDraft))
+                        @if (! $isCancelledConsultation && $offer->status === \App\Enums\PenawaranStatus::Draft && $offer->is($activeDraft))
                             @include('admin.proposals.editor', ['offer' => $offer, 'embedded' => true])
                         @else
                         <article class="admin-consultation-offer-version">
@@ -127,7 +41,7 @@
                                     <span class="admin-consultation-offer-status">{{ $offer->status->label() }}</span>
                                 </div>
                                 <div class="admin-consultation-offer-actions">
-                                    @if ($offer->status === \App\Enums\PenawaranStatus::Draft)
+                                    @if (! $isCancelledConsultation && $offer->status === \App\Enums\PenawaranStatus::Draft)
                                         <a href="{{ route('admin.offers.show', $offer) }}" class="button-secondary text-xs">
                                             Sunting draf
                                         </a>
@@ -138,13 +52,13 @@
                                     <a href="{{ route('admin.consultations.offers.pdf', [$consultation, $offer]) }}" class="button-secondary text-xs" target="_blank">
                                         Unduh PDF
                                     </a>
-                                    @if (in_array($offer->status, [\App\Enums\PenawaranStatus::Revisi, \App\Enums\PenawaranStatus::Dikirim], true))
+                                    @if (! $isCancelledConsultation && in_array($offer->status, [\App\Enums\PenawaranStatus::Revisi, \App\Enums\PenawaranStatus::Dikirim], true))
                                         <form action="{{ route('admin.consultations.offers.new-version', [$consultation, $offer]) }}" method="POST">
                                             @csrf
                                             <button class="button-secondary text-xs" type="submit">Buat Versi Baru</button>
                                         </form>
                                     @endif
-                                    @if ($offer->status === \App\Enums\PenawaranStatus::Draft)
+                                    @if (! $isCancelledConsultation && $offer->status === \App\Enums\PenawaranStatus::Draft)
                                         <form action="{{ route('admin.consultations.offers.send', [$consultation, $offer]) }}" method="POST">
                                             @csrf
                                                 <button class="button-primary text-xs" type="submit">Kirim ke Klien</button>
@@ -354,10 +268,12 @@
                         </article>
                         @endif
                     @empty
-                        <p class="admin-consultation-offers-empty">Belum ada penawaran. Buat draf pertama setelah kebutuhan klien ditinjau.</p>
+                        <p class="admin-consultation-offers-empty">Belum ada draf proposal lengkap.</p>
                     @endforelse
 
-                    @if ($consultation->id_klien)
+                    @if ($isCancelledConsultation)
+                        <p class="admin-figma-readonly-note">Pembuatan draf atau versi proposal baru dinonaktifkan karena konsultasi berstatus Dibatalkan.</p>
+                    @elseif ($consultation->id_klien)
                         <details class="admin-consultation-draft-disclosure"
                                  x-data
                                  x-on:toggle="$event.target.open && $nextTick(() => $el.querySelectorAll('textarea').forEach((field) => { field.style.height = 'auto'; field.style.height = (field.scrollHeight + 2) + 'px'; }))"
@@ -480,6 +396,5 @@
                         <p class="text-copy">Tautkan konsultasi ke akun klien sebelum membuat penawaran.</p>
                     @endif
             </section>
-        </div>
     </div>
 @endsection

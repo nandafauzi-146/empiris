@@ -24,7 +24,7 @@
         @if ($image)
             <p class="portfolio-card-meta">
                 <span class="portfolio-card-location">
-                    <img src="{{ asset('images/destinasi/icon-pin.svg') }}" alt="" aria-hidden="true">
+                    <img src="{{ asset('images/figma/icon-pin.svg') }}" alt="" aria-hidden="true">
                     {{ $location }}
                 </span>
             </p>

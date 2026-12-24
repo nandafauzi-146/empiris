@@ -7,9 +7,9 @@
     @php
         $clients = [
             'SMP Insan Rabbani', 'UTY', 'UAD', 'UNY', 'KPU', "Mu'allimin", 'BAZNAS', 'The Rain',
-            'PN Wates', 'Ngatmombilung', 'Pendheza', 'Kemendikdasmen', 'KAI',
+            'PN Wates', 'Ngatmombilung', 'Pendheza', 'Lembaga Yogya', 'Kemendikdasmen', 'KAI',
             'Pertamina', 'ADHI', 'IALF', 'Samsung', 'KONE', 'Rocket Chicken',
-            'Muhammadiyah Wirobrajan', 'Poltek YKPN', 'Universitas Widya Mataram Yogyakarta', 'Kemenag Lembaga',
+            'Muhammadiyah Wirobrajan', 'Poltek YKPN', 'Kemenag Lembaga',
         ];
 
         if (in_array('klien', $managedContentTypes, true)) {

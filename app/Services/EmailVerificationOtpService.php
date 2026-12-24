@@ -6,16 +6,22 @@ use App\Mail\EmailVerificationOtp;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Throwable;
 
 class EmailVerificationOtpService
 {
+    public bool $lastDeliveryFailed = false;
+
     public function send(User $user, bool $isResend = false): bool
     {
+        $this->lastDeliveryFailed = false;
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $now = now();
 
-        return DB::transaction(function () use ($user, $isResend, $code, $now): bool {
+        $shouldSend = DB::transaction(function () use ($user, $isResend, $code, $now): bool {
             User::query()->whereKey($user->getKey())->lockForUpdate()->firstOrFail();
 
             $verification = DB::table('email_verification_otps')
@@ -47,10 +53,37 @@ class EmailVerificationOtpService
                 ],
             );
 
-            Mail::to($user->email)->queue((new EmailVerificationOtp($code))->afterCommit());
-
             return true;
         });
+
+        if (! $shouldSend) {
+            return false;
+        }
+
+        try {
+            Mail::to($user->email)->send(new EmailVerificationOtp($code));
+        } catch (Throwable $exception) {
+            $this->lastDeliveryFailed = true;
+
+            // Bebaskan jeda kirim ulang agar pengguna dapat mencoba lagi setelah perbaikan mail.
+            DB::table('email_verification_otps')
+                ->where('user_id', $user->getKey())
+                ->update(['resend_available_at' => now()->toDateTimeString()]);
+
+            $mailer = (string) config('mail.default');
+            Log::error('Gagal mengirim email OTP verifikasi.', [
+                'user_id' => $user->getKey(),
+                'email_domain' => Str::after($user->email, '@'),
+                'mailer' => $mailer,
+                'host' => config("mail.mailers.{$mailer}.host"),
+                'port' => config("mail.mailers.{$mailer}.port"),
+                'from' => config('mail.from.address'),
+                'exception' => $exception::class,
+                'error' => $exception->getMessage(),
+            ]);
+        }
+
+        return true;
     }
 
     public function verify(User $user, string $code): bool

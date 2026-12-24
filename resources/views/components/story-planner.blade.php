@@ -1,33 +1,62 @@
-<section class="content-section bg-white border-b border-gray-100" id="rencana-ai" x-data="{
+@props(['embedded' => false])
+
+<section @class([
+    'pt-2' => $embedded,
+    'content-section border-b border-neutral-200/80 bg-white dark:border-white/10 dark:bg-[#0d0d11]' => ! $embedded,
+]) id="rencana-ai" x-data="{
     story: '',
     tipeKlien: '',
     durasiHari: 2,
+    customDurationMode: false,
     hasilDiinginkan: '',
+    selectedHasil: [],
+    activeSampleLabel: '',
+    sampleAppliedFeedback: false,
+    sampleFeedbackTimer: null,
     loading: false,
     errorMessage: '',
     result: null,
     activeDay: 1,
     customBusActive: true,
+    busCapacityFilter: 'all',
     selectedBus: 'big',
     additionalFacilities: [],
     busCatalog: {
+        hiace: {
+            name: 'HiAce Commuter',
+            seats: '12–14 kursi',
+            tagline: 'Ringkas dan fleksibel untuk rombongan kecil.',
+            standardFacilities: ['AC', 'Reclining seat', 'Audio USB', 'Charger']
+        },
+        elf: {
+            name: 'Elf Long',
+            seats: '17–19 kursi',
+            tagline: 'Ideal untuk trip keluarga atau tim divisi.',
+            standardFacilities: ['AC', 'TV', 'DVD', 'Charger']
+        },
         medium: {
             name: 'Medium Bus',
-            seats: '29-35 kursi',
-            tagline: 'Lincah untuk rombongan kecil dan jalur sempit.',
-            standardFacilities: ['AC', 'Reclining seat', 'Audio', 'TV / LCD']
+            seats: '29–35 kursi',
+            tagline: 'Lincah untuk rombongan menengah dan jalur sempit.',
+            standardFacilities: ['AC', 'TV', 'DVD', 'Karaoke', 'Charger']
+        },
+        executive: {
+            name: 'Executive Bus',
+            seats: '32–40 kursi',
+            tagline: 'Kabin VIP lega dengan legroom lebih luas.',
+            standardFacilities: ['AC', 'Smart TV', 'DVD', 'Karaoke', 'USB Tiap Kursi']
         },
         big: {
             name: 'Big Bus',
-            seats: '45-50 kursi',
+            seats: '45–50 kursi',
             tagline: 'Pilihan umum untuk study tour dan company outing.',
-            standardFacilities: ['AC', 'Reclining seat', 'Audio', 'TV / LCD']
+            standardFacilities: ['AC', 'TV', 'DVD', 'Karaoke', 'Charger']
         },
-        shd: {
-            name: 'Bus SHD',
-            seats: '40-45 kursi',
-            tagline: 'Super High Decker: kabin tinggi, bagasi luas, kursi lebih lega.',
-            standardFacilities: ['AC', 'Reclining seat', 'Audio', 'TV / LCD']
+        double_decker: {
+            name: 'Double Decker',
+            seats: '50–64 kursi',
+            tagline: 'Kapasitas maksimal dua dek untuk rombongan besar.',
+            standardFacilities: ['Dual Zone AC', '2× LED TV', 'DVD', 'Karaoke', 'USB Tiap Kursi']
         }
     },
     extraFacilityOptions: [
@@ -48,7 +77,26 @@
         }
     },
     selectBus(type) {
-        this.selectedBus = type;
+        this.selectedBus = type === 'shd' ? 'executive' : type;
+    },
+    bookBus(type) {
+        this.customBusActive = true;
+        this.selectedBus = type === 'shd' ? 'executive' : type;
+        const busInfo = this.busCatalog[this.selectedBus];
+        if (this.getStoryWithoutActivityDate().length < 10 && busInfo) {
+            const draft = `Sewa ${busInfo.name} (${busInfo.seats}) untuk perjalanan rombongan kami. Mohon informasi ketersediaan unit dan estimasi penawaran.`;
+            this.story = this.tanggalRencana
+                ? `${draft}\n\nTanggal kegiatan: ${this.formatDisplayDate(this.tanggalRencana)}`
+                : draft;
+            this.errorMessage = '';
+        }
+        this.$nextTick(() => {
+            const submitBtn = document.getElementById('story-submit-btn');
+            if (submitBtn) {
+                submitBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                submitBtn.focus({ preventScroll: true });
+            }
+        });
     },
     datePickerOpen: false,
     tanggalRencana: '',
@@ -199,7 +247,17 @@
         }
         this.tipeKlien = sample.tipe;
         this.durasiHari = sample.durasi;
-        this.hasilDiinginkan = sample.hasil || '';
+        this.customDurationMode = ![1, 2, 3, 4].includes(Number(sample.durasi));
+        this.selectedHasil = sample.hasil ? [sample.hasil] : [];
+        this.hasilDiinginkan = this.selectedHasil.join(', ');
+        this.activeSampleLabel = sample.label;
+        this.sampleAppliedFeedback = true;
+        if (this.sampleFeedbackTimer) {
+            clearTimeout(this.sampleFeedbackTimer);
+        }
+        this.sampleFeedbackTimer = setTimeout(() => {
+            this.sampleAppliedFeedback = false;
+        }, 2200);
         this.$nextTick(() => {
             const el = document.getElementById('textarea-cerita');
             if (el) {
@@ -207,16 +265,32 @@
             }
         });
     },
-    toggleHasil(label) {
-        if (this.hasilDiinginkan === label) {
-            this.hasilDiinginkan = '';
-        } else {
-            this.hasilDiinginkan = label;
+    selectPresetDuration(days) {
+        this.durasiHari = days;
+        this.customDurationMode = false;
+    },
+    enableCustomDuration() {
+        this.customDurationMode = true;
+        if ([1, 2, 3, 4].includes(Number(this.durasiHari)) || !this.durasiHari) {
+            this.durasiHari = 5;
         }
+        this.$nextTick(() => {
+            document.getElementById('durasi-kustom-input')?.focus();
+        });
+    },
+    toggleHasil(label) {
+        if (this.selectedHasil.includes(label)) {
+            this.selectedHasil = this.selectedHasil.filter(item => item !== label);
+        } else {
+            this.selectedHasil = [...this.selectedHasil, label];
+        }
+        this.hasilDiinginkan = this.selectedHasil.join(', ');
     },
     resetForm() {
         this.story = '';
         this.errorMessage = '';
+        this.activeSampleLabel = '';
+        this.sampleAppliedFeedback = false;
         if (this.tanggalRencana) {
             this.setActivityDate(this.tanggalRencana);
         }
@@ -233,10 +307,31 @@
         }
         if (params.get('durasi')) {
             this.durasiHari = parseInt(params.get('durasi')) || 2;
+            this.customDurationMode = ![1, 2, 3, 4].includes(Number(this.durasiHari));
+        }
+        const armadaMap = {
+            'hiace-commuter': 'hiace',
+            hiace: 'hiace',
+            'elf-long': 'elf',
+            elf: 'elf',
+            'medium-bus': 'medium',
+            medium: 'medium',
+            'executive-bus': 'executive',
+            executive: 'executive',
+            shd: 'executive',
+            'big-bus': 'big',
+            big: 'big',
+            'double-decker': 'double_decker',
+            double_decker: 'double_decker',
+        };
+        const armadaParam = params.get('armada');
+        if (armadaParam && armadaMap[armadaParam]) {
+            this.selectedBus = armadaMap[armadaParam];
+            this.customBusActive = true;
         }
         const busParam = params.get('bus');
-        if (busParam && this.busCatalog[busParam]) {
-            this.selectedBus = busParam;
+        if (busParam && armadaMap[busParam]) {
+            this.selectedBus = armadaMap[busParam];
             this.customBusActive = true;
         }
         if (params.get('fasilitas')) {
@@ -290,8 +385,12 @@
             } else {
                 this.result = data.data;
                 this.activeDay = (this.result.hari && this.result.hari.length > 0) ? this.result.hari[0].hari : 1;
-                if (this.result.solusi_armada?.rekomendasi_bus && this.busCatalog[this.result.solusi_armada.rekomendasi_bus]) {
-                    this.selectedBus = this.result.solusi_armada.rekomendasi_bus;
+                if (this.result.solusi_armada?.rekomendasi_bus) {
+                    const recBus = this.result.solusi_armada.rekomendasi_bus;
+                    const mappedRec = recBus === 'shd' ? 'executive' : recBus;
+                    if (this.busCatalog[mappedRec]) {
+                        this.selectedBus = mappedRec;
+                    }
                     if (Array.isArray(this.result.solusi_armada.fasilitas_disarankan) && this.result.solusi_armada.fasilitas_disarankan.length > 0) {
                         this.additionalFacilities = [...this.result.solusi_armada.fasilitas_disarankan];
                     }
@@ -307,71 +406,84 @@
         }
     }
 }">
-    <div class="page-shell max-w-4xl mx-auto px-4 sm:px-6">
+    <div @class([
+        'w-full' => $embedded,
+        'page-shell max-w-4xl mx-auto px-4 sm:px-6' => ! $embedded,
+    ])>
         <!-- Section Header -->
         <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
-            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight leading-tight">
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 dark:text-zinc-100 tracking-tight leading-tight">
                 Ceritakan Rencana Anda, <br class="hidden sm:inline">
-                <span class="text-[#d32f2f]">AI Kami Memahami Dulu Kebutuhannya</span>
+                <span class="text-brand dark:text-rose-400">AI Kami Memahami Dulu Kebutuhannya</span>
             </h2>
 
-            <p class="mt-2.5 text-sm sm:text-base text-neutral-600 leading-relaxed">
+            <p class="mt-2.5 text-sm sm:text-base text-neutral-600 dark:text-zinc-400 leading-relaxed">
                 Tuliskan kebutuhan rombongan, suasana perjalanan, atau harapan Anda. AI Empirise akan merangkum esensi kebutuhan dan merancang draf rencana awal secara instan.
             </p>
         </div>
 
         <!-- Form Card Input Cerita (Clean, Intuitive & User Friendly) -->
-        <div id="form-cerita-klien" class="bg-white rounded-3xl shadow-xl shadow-gray-100/80 border border-gray-200/90 p-5 sm:p-8 lg:p-9 transition-all">
+        <div id="form-cerita-klien" class="bg-white dark:bg-[#16161b] rounded-3xl shadow-none border border-neutral-200/70 dark:border-white/10 p-5 sm:p-8 lg:p-9 space-y-6 transition-[transform,box-shadow,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
             
             <!-- 1. Textarea Utama Cerita Klien -->
-            <div class="mb-5">
-                <div class="flex items-center justify-between mb-2">
-                    <label for="textarea-cerita" class="block text-sm font-bold text-gray-900">
-                        Ceritakan Kebutuhan Kegiatan Anda <span class="text-[#d32f2f]">*</span>
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <label for="textarea-cerita" class="block text-sm font-bold text-neutral-900 dark:text-zinc-100">
+                        Ceritakan Kebutuhan Kegiatan Anda <span class="text-brand dark:text-rose-400">*</span>
                     </label>
-                    <button type="button" x-show="story && story.length > 0" @click="resetForm()" class="text-xs font-semibold text-gray-400 hover:text-red-600 transition cursor-pointer">
-                        Hapus teks
-                    </button>
+                    <div class="flex items-center gap-3">
+                        <span x-show="sampleAppliedFeedback" x-cloak
+                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/35 text-[11px] font-semibold transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
+                            Contoh diterapkan
+                        </span>
+                        <button type="button" x-show="story && story.length > 0" @click="resetForm()" class="text-xs font-semibold text-neutral-600 hover:text-brand dark:text-zinc-400 dark:hover:text-rose-300 rounded px-1 py-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-colors duration-200 cursor-pointer">
+                            Hapus teks
+                        </button>
+                    </div>
                 </div>
 
                 <div class="relative">
-                    <textarea id="textarea-cerita" x-model="story" rows="4" maxlength="1500"
+                    <textarea id="textarea-cerita" x-model="story" @input="activeSampleLabel = ''; sampleAppliedFeedback = false" rows="4" maxlength="1500"
                         placeholder="Tuliskan di sini... Contoh: Kami dari kantor 40 orang ingin gathering di Yogya selama 3 hari. Cari hotel nyaman, ada team building santai di pantai, dan wisata kuliner malam..."
-                        class="w-full px-4 py-3.5 text-sm text-gray-900 bg-gray-50/50 hover:bg-white focus:bg-white border border-gray-300 rounded-2xl focus:ring-2 focus:ring-[#d32f2f]/20 focus:border-[#d32f2f] transition resize-y leading-relaxed"></textarea>
+                        :class="sampleAppliedFeedback ? 'border-brand ring-2 ring-brand/20 bg-white dark:border-rose-400 dark:ring-rose-400/30 dark:bg-[#1c1c23]' : 'border-neutral-200/90 bg-neutral-50/50 hover:bg-white focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/20 dark:border-white/14 dark:bg-[#1c1c23] dark:hover:bg-[#22222b] dark:focus:bg-[#1c1c23] dark:focus:border-rose-400 dark:focus:ring-rose-400/30'"
+                        class="w-full px-4 py-3.5 text-sm text-neutral-900 placeholder:text-neutral-600 placeholder:opacity-100 dark:text-zinc-100 dark:placeholder:text-zinc-400 border rounded-2xl transition-[border-color,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] resize-y leading-relaxed focus:outline-hidden"></textarea>
                 </div>
 
                 <!-- Contoh Cepat (Klik untuk Mencoba) -->
-                <div class="mt-3">
-                    <div class="flex items-center gap-1.5 text-xs text-gray-500 font-medium mb-2">
-                        <svg class="w-3.5 h-3.5 text-[#d32f2f]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
-                        <span>Inspirasi cepat (klik untuk mencoba langsung):</span>
+                <div class="mt-3.5">
+                    <div class="flex items-center gap-1.5 text-xs text-neutral-600 dark:text-zinc-400 font-medium mb-2.5">
+                        <svg class="w-3.5 h-3.5 text-brand dark:text-rose-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
+                        <span>Inspirasi cepat (klik untuk mengisi cerita otomatis):</span>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div class="flex flex-wrap gap-2.5">
                         <template x-for="(sample, idx) in samples" :key="idx">
                             <button type="button" @click="applySample(sample)"
-                                class="w-full h-10 px-3 rounded-xl bg-gray-50 hover:bg-red-50/70 text-gray-700 hover:text-[#d32f2f] border border-gray-200 hover:border-red-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer text-center truncate">
-                                <span class="truncate" x-text="sample.label"></span>
+                                :class="activeSampleLabel === sample.label
+                                    ? 'bg-brand text-white border-brand shadow-none dark:bg-red-600 dark:border-red-500 dark:text-white'
+                                    : 'bg-white text-neutral-700 border-neutral-200/80 shadow-none hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] hover:border-rose-200 hover:bg-rose-50/40 hover:text-brand-700 active:bg-rose-100/60 dark:bg-[#1c1c23] dark:text-zinc-200 dark:border-white/12 dark:hover:shadow-none dark:hover:border-rose-400/45 dark:hover:bg-[#25252f] dark:hover:text-rose-200 dark:active:bg-[#2c2c38]'"
+                                class="min-h-10 px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 text-left leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer">
+                                <span x-text="sample.label"></span>
                             </button>
                         </template>
                     </div>
                 </div>
             </div>
 
-            <!-- 2. Pilihan Pendukung: Segmen, Durasi & Fokus (Sistematis & Simetris) -->
-            <div class="pt-5 border-t border-gray-100 space-y-5 mb-6">
+            <!-- 2. Pilihan Pendukung: Segmen, Tanggal, Durasi & Fokus -->
+            <div class="pt-6 border-t border-neutral-200/80 dark:border-white/10 space-y-6">
                 
-                <!-- Segmen Rombongan (4 Kolom Simetris) -->
+                <!-- Segmen Rombongan -->
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                        Anda Mewakili Siapa? <span class="text-gray-400 font-normal lowercase">(opsional)</span>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-zinc-300 mb-2.5">
+                        Anda Mewakili Siapa? <span class="text-neutral-600 dark:text-zinc-400 font-normal lowercase">(opsional)</span>
                     </label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="flex flex-wrap gap-2.5">
                         <!-- Korporat -->
                         <button type="button" @click="tipeKlien = (tipeKlien === 'korporat' ? '' : 'korporat')"
                             :class="tipeKlien === 'korporat'
-                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
-                            class="w-full h-11 sm:h-12 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-2">
+                                ? 'bg-brand text-white border-brand font-semibold shadow-none dark:bg-red-600 dark:border-red-500 dark:text-white'
+                                : 'bg-white text-neutral-700 border-neutral-200/80 font-medium shadow-none hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] hover:border-rose-200 hover:bg-rose-50/40 active:bg-rose-100/60 dark:bg-[#1c1c23] dark:text-zinc-200 dark:border-white/12 dark:hover:shadow-none dark:hover:border-rose-400/45 dark:hover:bg-[#25252f] dark:hover:text-rose-200 dark:active:bg-[#2c2c38]'"
+                            class="min-h-11 px-4 py-2.5 rounded-xl border text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer inline-flex items-center justify-center gap-2">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                             <span>Korporat</span>
                         </button>
@@ -379,9 +491,9 @@
                         <!-- Kampus -->
                         <button type="button" @click="tipeKlien = (tipeKlien === 'kampus' ? '' : 'kampus')"
                             :class="tipeKlien === 'kampus'
-                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
-                            class="w-full h-11 sm:h-12 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-2">
+                                ? 'bg-brand text-white border-brand font-semibold shadow-none dark:bg-red-600 dark:border-red-500 dark:text-white'
+                                : 'bg-white text-neutral-700 border-neutral-200/80 font-medium shadow-none hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] hover:border-rose-200 hover:bg-rose-50/40 active:bg-rose-100/60 dark:bg-[#1c1c23] dark:text-zinc-200 dark:border-white/12 dark:hover:shadow-none dark:hover:border-rose-400/45 dark:hover:bg-[#25252f] dark:hover:text-rose-200 dark:active:bg-[#2c2c38]'"
+                            class="min-h-11 px-4 py-2.5 rounded-xl border text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer inline-flex items-center justify-center gap-2">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5"></path></svg>
                             <span>Kampus</span>
                         </button>
@@ -389,9 +501,9 @@
                         <!-- Instansi -->
                         <button type="button" @click="tipeKlien = (tipeKlien === 'instansi' ? '' : 'instansi')"
                             :class="tipeKlien === 'instansi'
-                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
-                            class="w-full h-11 sm:h-12 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-2">
+                                ? 'bg-brand text-white border-brand font-semibold shadow-none dark:bg-red-600 dark:border-red-500 dark:text-white'
+                                : 'bg-white text-neutral-700 border-neutral-200/80 font-medium shadow-none hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] hover:border-rose-200 hover:bg-rose-50/40 active:bg-rose-100/60 dark:bg-[#1c1c23] dark:text-zinc-200 dark:border-white/12 dark:hover:shadow-none dark:hover:border-rose-400/45 dark:hover:bg-[#25252f] dark:hover:text-rose-200 dark:active:bg-[#2c2c38]'"
+                            class="min-h-11 px-4 py-2.5 rounded-xl border text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer inline-flex items-center justify-center gap-2">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"></path></svg>
                             <span>Instansi</span>
                         </button>
@@ -399,9 +511,9 @@
                         <!-- Komunitas / Umum -->
                         <button type="button" @click="tipeKlien = (tipeKlien === 'umum' ? '' : 'umum')"
                             :class="tipeKlien === 'umum'
-                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
-                            class="w-full h-11 sm:h-12 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-2">
+                                ? 'bg-brand text-white border-brand font-semibold shadow-none dark:bg-red-600 dark:border-red-500 dark:text-white'
+                                : 'bg-white text-neutral-700 border-neutral-200/80 font-medium shadow-none hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] hover:border-rose-200 hover:bg-rose-50/40 active:bg-rose-100/60 dark:bg-[#1c1c23] dark:text-zinc-200 dark:border-white/12 dark:hover:shadow-none dark:hover:border-rose-400/45 dark:hover:bg-[#25252f] dark:hover:text-rose-200 dark:active:bg-[#2c2c38]'"
+                            class="min-h-11 px-4 py-2.5 rounded-xl border text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer inline-flex items-center justify-center gap-2">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                             <span>Komunitas</span>
                         </button>
@@ -410,37 +522,37 @@
 
                 <!-- Tanggal Kegiatan (Field Kalender Sesuai Figma) -->
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                        Tanggal Kegiatan <span class="text-gray-400 font-normal lowercase">(opsional)</span>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-zinc-300 mb-2.5">
+                        Tanggal Kegiatan <span class="text-neutral-600 dark:text-zinc-400 font-normal lowercase">(opsional)</span>
                     </label>
                     <div class="relative">
                         <button type="button" @click="datePickerOpen = true"
-                            :class="datePickerOpen ? 'border-[#d32f2f] ring-2 ring-[#d32f2f]/20 bg-white' : 'border-gray-200/90 bg-gray-50/80 hover:bg-white focus:bg-white'"
-                            class="w-full h-11 sm:h-12 px-4 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between group">
+                            :class="datePickerOpen ? 'border-brand ring-2 ring-brand/20 bg-white dark:border-rose-400 dark:ring-rose-400/30 dark:bg-[#1c1c23]' : 'border-neutral-200/80 bg-white hover:border-rose-200 hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] dark:border-white/14 dark:bg-[#1c1c23] dark:hover:border-rose-400/45 dark:hover:bg-[#23232c] dark:hover:shadow-none'"
+                            class="w-full min-h-12 px-4 py-2 rounded-xl border text-left shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer flex items-center justify-between group">
                             <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-lg bg-red-50 text-[#d32f2f] flex items-center justify-center shrink-0">
+                                <div class="w-8 h-8 rounded-lg bg-rose-50 text-brand dark:bg-rose-500/15 dark:text-rose-300 flex items-center justify-center shrink-0">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                     </svg>
                                 </div>
                                 <template x-if="tanggalRencana">
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-xs sm:text-sm font-bold text-gray-900" x-text="formatDisplayDate(tanggalRencana)"></span>
-                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-xs sm:text-sm font-bold text-neutral-900 dark:text-zinc-100" x-text="formatDisplayDate(tanggalRencana)"></span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/35 inline-flex items-center gap-1">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                             <span>Tersedia</span>
                                         </span>
                                     </div>
                                 </template>
                                 <template x-if="!tanggalRencana">
-                                    <span class="text-xs sm:text-sm text-gray-500 font-medium">Pilih tanggal kegiatan...</span>
+                                    <span class="text-xs sm:text-sm text-neutral-600 dark:text-zinc-400 font-medium">Pilih tanggal kegiatan...</span>
                                 </template>
                             </div>
                             <div class="flex items-center gap-2">
                                 <template x-if="tanggalRencana">
-                                    <span @click.stop="setActivityDate('')" class="text-xs font-semibold text-gray-400 hover:text-red-600 transition px-1 py-0.5">Hapus</span>
+                                    <span @click.stop="setActivityDate('')" class="text-xs font-semibold text-neutral-600 hover:text-brand dark:text-zinc-400 dark:hover:text-rose-300 transition px-1 py-0.5">Hapus</span>
                                 </template>
-                                <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 text-neutral-500 group-hover:text-neutral-700 dark:text-zinc-400 dark:group-hover:text-zinc-200 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                 </svg>
                             </div>
@@ -448,112 +560,102 @@
                     </div>
                 </div>
 
-                <!-- Durasi Perjalanan (5 Kolom Simetris) -->
+                <!-- Durasi Perjalanan -->
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-zinc-300 mb-2.5">
                         Perkiraan Durasi Kegiatan
                     </label>
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                        <button type="button" @click="durasiHari = 1"
-                            :class="durasiHari === 1
-                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
-                            class="h-10 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span>1 Hari</span>
-                        </button>
+                    <div class="flex flex-wrap gap-2.5">
+                        <template x-for="presetDay in [1, 2, 3, 4]" :key="presetDay">
+                            <button type="button" @click="selectPresetDuration(presetDay)"
+                                :class="!customDurationMode && Number(durasiHari) === presetDay
+                                    ? 'bg-brand text-white border-brand font-semibold shadow-none dark:bg-red-600 dark:border-red-500 dark:text-white'
+                                    : 'bg-white text-neutral-700 border-neutral-200/80 font-medium shadow-none hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] hover:border-rose-200 hover:bg-rose-50/40 active:bg-rose-100/60 dark:bg-[#1c1c23] dark:text-zinc-200 dark:border-white/12 dark:hover:shadow-none dark:hover:border-rose-400/45 dark:hover:bg-[#25252f] dark:hover:text-rose-200 dark:active:bg-[#2c2c38]'"
+                                class="min-h-10 px-4 py-2 rounded-xl border text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer inline-flex items-center justify-center gap-1.5">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span x-text="presetDay + ' Hari'"></span>
+                            </button>
+                        </template>
 
-                        <button type="button" @click="durasiHari = 2"
-                            :class="durasiHari === 2
-                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
-                            class="h-10 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span>2 Hari</span>
+                        <button type="button" @click="enableCustomDuration()"
+                            :class="customDurationMode || ![1, 2, 3, 4].includes(Number(durasiHari))
+                                ? 'bg-brand text-white border-brand font-semibold shadow-none dark:bg-red-600 dark:border-red-500 dark:text-white'
+                                : 'bg-white text-neutral-700 border-neutral-200/80 font-medium shadow-none hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] hover:border-rose-200 hover:bg-rose-50/40 active:bg-rose-100/60 dark:bg-[#1c1c23] dark:text-zinc-200 dark:border-white/12 dark:hover:shadow-none dark:hover:border-rose-400/45 dark:hover:bg-[#25252f] dark:hover:text-rose-200 dark:active:bg-[#2c2c38]'"
+                            class="min-h-10 px-4 py-2 rounded-xl border text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            <span>Lainnya</span>
                         </button>
+                    </div>
 
-                        <button type="button" @click="durasiHari = 3"
-                            :class="durasiHari === 3
-                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
-                            class="h-10 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span>3 Hari</span>
-                        </button>
-
-                        <button type="button" @click="durasiHari = 4"
-                            :class="durasiHari === 4
-                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
-                            class="h-10 px-3 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span>4 Hari</span>
-                        </button>
-
-                        <!-- Input Durasi Bebas (Kolom ke-5) -->
-                        <div class="col-span-2 sm:col-span-1 h-10 px-3 rounded-xl border border-gray-200/90 bg-gray-50/80 flex items-center justify-between gap-1 text-xs focus-within:ring-2 focus-within:ring-[#d32f2f]/20 focus-within:border-[#d32f2f] focus-within:bg-white transition-all">
-                            <span class="text-gray-500 font-medium whitespace-nowrap">Lainnya:</span>
-                            <div class="flex items-center gap-1">
-                                <input type="number" min="1" max="14" x-model.number="durasiHari"
-                                    class="w-8 text-center font-bold text-gray-900 bg-transparent focus:outline-hidden">
-                                <span class="text-gray-400 font-medium">hr</span>
-                            </div>
+                    <!-- Input Durasi Kustom (Jelas & Nyaman Diisi) -->
+                    <div x-show="customDurationMode || ![1, 2, 3, 4].includes(Number(durasiHari))" x-cloak
+                        class="mt-3 p-3.5 rounded-2xl border border-neutral-200/80 bg-neutral-50/70 dark:border-white/10 dark:bg-[#1c1c23] flex flex-wrap items-center gap-3 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
+                        <label for="durasi-kustom-input" class="text-xs font-semibold text-neutral-700 dark:text-zinc-200">
+                            Durasi kustom:
+                        </label>
+                        <div class="inline-flex items-center gap-2">
+                            <input id="durasi-kustom-input" type="number" min="1" max="14" x-model.number="durasiHari"
+                                class="w-24 px-3 py-1.5 text-sm font-bold text-center text-neutral-900 bg-white border border-neutral-300 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 dark:text-zinc-100 dark:bg-[#141419] dark:border-white/15 dark:focus:border-rose-400 dark:focus:ring-rose-400/30 focus:outline-hidden">
+                            <span class="text-sm font-semibold text-neutral-700 dark:text-zinc-200">Hari</span>
                         </div>
+                        <span class="text-xs text-neutral-600 dark:text-zinc-400">Isi 1–14 hari sesuai rencana rombongan</span>
                     </div>
                 </div>
 
-                <!-- Fokus Hasil Kegiatan (5 Kolom Simetris) -->
+                <!-- Fokus Hasil Kegiatan -->
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
-                        Fokus Hasil yang Diinginkan <span class="text-gray-400 font-normal lowercase">(opsional)</span>
-                    </label>
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <div class="mb-2.5">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-zinc-300">
+                            Fokus Hasil yang Diinginkan <span class="text-neutral-600 dark:text-zinc-400 font-normal lowercase">(opsional)</span>
+                        </label>
+                        <p class="text-xs text-neutral-600 dark:text-zinc-400 mt-1">Bisa pilih lebih dari satu fokus kegiatan.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
                         <!-- 1. Bonding -->
                         <button type="button" @click="toggleHasil('Bonding & Keakraban')"
-                            :class="hasilDiinginkan === 'Bonding & Keakraban'
-                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
-                            class="h-10 px-2 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            :class="selectedHasil.includes('Bonding & Keakraban')
+                                ? 'bg-brand text-white border-brand font-semibold shadow-none dark:bg-red-600 dark:border-red-500 dark:text-white'
+                                : 'bg-white text-neutral-700 border-neutral-200/80 font-medium shadow-none hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] hover:border-rose-200 hover:bg-rose-50/40 active:bg-rose-100/60 dark:bg-[#1c1c23] dark:text-zinc-200 dark:border-white/12 dark:hover:shadow-none dark:hover:border-rose-400/45 dark:hover:bg-[#25252f] dark:hover:text-rose-200 dark:active:bg-[#2c2c38]'"
+                            class="min-h-10 px-4 py-2 rounded-xl border text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer inline-flex items-center justify-center gap-1.5">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                             <span>Bonding</span>
                         </button>
 
                         <!-- 2. Refreshing -->
                         <button type="button" @click="toggleHasil('Refreshing & Relaksasi')"
-                            :class="hasilDiinginkan === 'Refreshing & Relaksasi'
-                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
-                            class="h-10 px-2 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            :class="selectedHasil.includes('Refreshing & Relaksasi')
+                                ? 'bg-brand text-white border-brand font-semibold shadow-none dark:bg-red-600 dark:border-red-500 dark:text-white'
+                                : 'bg-white text-neutral-700 border-neutral-200/80 font-medium shadow-none hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] hover:border-rose-200 hover:bg-rose-50/40 active:bg-rose-100/60 dark:bg-[#1c1c23] dark:text-zinc-200 dark:border-white/12 dark:hover:shadow-none dark:hover:border-rose-400/45 dark:hover:bg-[#25252f] dark:hover:text-rose-200 dark:active:bg-[#2c2c38]'"
+                            class="min-h-10 px-4 py-2 rounded-xl border text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer inline-flex items-center justify-center gap-1.5">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                             <span>Refreshing</span>
                         </button>
 
                         <!-- 3. Edukasi -->
                         <button type="button" @click="toggleHasil('Edukasi & Wawasan')"
-                            :class="hasilDiinginkan === 'Edukasi & Wawasan'
-                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
-                            class="h-10 px-2 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            :class="selectedHasil.includes('Edukasi & Wawasan')
+                                ? 'bg-brand text-white border-brand font-semibold shadow-none dark:bg-red-600 dark:border-red-500 dark:text-white'
+                                : 'bg-white text-neutral-700 border-neutral-200/80 font-medium shadow-none hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] hover:border-rose-200 hover:bg-rose-50/40 active:bg-rose-100/60 dark:bg-[#1c1c23] dark:text-zinc-200 dark:border-white/12 dark:hover:shadow-none dark:hover:border-rose-400/45 dark:hover:bg-[#25252f] dark:hover:text-rose-200 dark:active:bg-[#2c2c38]'"
+                            class="min-h-10 px-4 py-2 rounded-xl border text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer inline-flex items-center justify-center gap-1.5">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
                             <span>Edukasi</span>
                         </button>
 
                         <!-- 4. Outbound -->
                         <button type="button" @click="toggleHasil('Petualangan & Outbound')"
-                            :class="hasilDiinginkan === 'Petualangan & Outbound'
-                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
-                            class="h-10 px-2 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            :class="selectedHasil.includes('Petualangan & Outbound')
+                                ? 'bg-brand text-white border-brand font-semibold shadow-none dark:bg-red-600 dark:border-red-500 dark:text-white'
+                                : 'bg-white text-neutral-700 border-neutral-200/80 font-medium shadow-none hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] hover:border-rose-200 hover:bg-rose-50/40 active:bg-rose-100/60 dark:bg-[#1c1c23] dark:text-zinc-200 dark:border-white/12 dark:hover:shadow-none dark:hover:border-rose-400/45 dark:hover:bg-[#25252f] dark:hover:text-rose-200 dark:active:bg-[#2c2c38]'"
+                            class="min-h-10 px-4 py-2 rounded-xl border text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer inline-flex items-center justify-center gap-1.5">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                             <span>Outbound</span>
                         </button>
 
                         <!-- 5. Kuliner -->
                         <button type="button" @click="toggleHasil('Kuliner & Budaya')"
-                            :class="hasilDiinginkan === 'Kuliner & Budaya'
-                                ? 'bg-[#d32f2f] text-white border-[#d32f2f] font-bold shadow-xs'
-                                : 'bg-gray-50/80 hover:bg-gray-100 text-gray-700 border-gray-200/90 font-medium'"
-                            class="col-span-2 sm:col-span-1 h-10 px-2 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-1.5">
+                            :class="selectedHasil.includes('Kuliner & Budaya')
+                                ? 'bg-brand text-white border-brand font-semibold shadow-none dark:bg-red-600 dark:border-red-500 dark:text-white'
+                                : 'bg-white text-neutral-700 border-neutral-200/80 font-medium shadow-none hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] hover:border-rose-200 hover:bg-rose-50/40 active:bg-rose-100/60 dark:bg-[#1c1c23] dark:text-zinc-200 dark:border-white/12 dark:hover:shadow-none dark:hover:border-rose-400/45 dark:hover:bg-[#25252f] dark:hover:text-rose-200 dark:active:bg-[#2c2c38]'"
+                            class="min-h-10 px-4 py-2 rounded-xl border text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer inline-flex items-center justify-center gap-1.5">
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V4m0 4c-1.5 0-3-.5-3-2V4m6 4c-1.5 0-3-.5-3-2V4m7 7v10M17 4v4a3 3 0 003 3v0a3 3 0 003-3V4"></path></svg>
                             <span>Kuliner</span>
                         </button>
@@ -562,25 +664,25 @@
 
             </div>
 
-            <!-- 3. Custom Bus (Opsional) & Solusi Armada AI (Sesuai Desain Figma) -->
-            <div class="pt-6 border-t border-gray-100 mb-6">
-                <div class="bg-white rounded-3xl border border-gray-200/90 p-5 sm:p-7 shadow-xs transition-all">
+            <!-- 3. Custom Bus (Opsional) & Solusi Armada AI -->
+            <div class="pt-6 border-t border-neutral-200/80 dark:border-white/10">
+                <div class="bg-white dark:bg-[#141418] rounded-3xl border border-neutral-200/70 dark:border-white/10 p-5 sm:p-7 shadow-none transition-[transform,box-shadow,border-color,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
                     <!-- Header Custom Bus -->
                     <div class="flex items-start justify-between gap-4">
                         <div class="flex items-start gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-red-50 text-[#d32f2f] flex items-center justify-center shrink-0 mt-0.5">
+                            <div class="w-10 h-10 rounded-xl bg-rose-50 text-brand dark:bg-rose-500/15 dark:text-rose-300 flex items-center justify-center shrink-0 mt-0.5">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h8m-8 4h8m-9 8v1a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-1m-12 0h12a2 2 0 002-2V6a3 3 0 00-3-3H6a3 3 0 00-3 3v11a2 2 0 002 2zM6 15h.01M18 15h.01"></path>
                                 </svg>
                             </div>
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <h3 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight">Custom bus (opsional)</h3>
-                                    <span x-show="result?.solusi_armada" x-cloak class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-[#d32f2f] uppercase tracking-wider">
+                                    <h3 class="text-base sm:text-lg font-bold text-neutral-900 dark:text-zinc-100 tracking-tight">Custom bus (opsional)</h3>
+                                    <span x-show="result?.solusi_armada" x-cloak class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-200 dark:border-rose-400/35 uppercase tracking-wider">
                                         Solusi AI
                                     </span>
                                 </div>
-                                <p class="text-xs sm:text-sm text-gray-500 mt-0.5 leading-relaxed">
+                                <p class="text-xs sm:text-sm text-neutral-600 dark:text-zinc-400 mt-0.5 leading-relaxed">
                                     Butuh bus untuk perjalanan? Pilih tipe bus dan fasilitas yang diinginkan.
                                 </p>
                             </div>
@@ -588,8 +690,8 @@
 
                         <!-- Toggle Switch -->
                         <button type="button" @click="customBusActive = !customBusActive" role="switch" :aria-checked="customBusActive"
-                            class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden focus:ring-2 focus:ring-[#d32f2f]/30 mt-1"
-                            :class="customBusActive ? 'bg-[#d32f2f]' : 'bg-gray-200'">
+                            class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/40 dark:focus-visible:ring-rose-400/50 mt-1"
+                            :class="customBusActive ? 'bg-brand dark:bg-red-600' : 'bg-neutral-200 dark:bg-zinc-700'">
                             <span class="sr-only">Aktifkan custom bus</span>
                             <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out"
                                 :class="customBusActive ? 'translate-x-5' : 'translate-x-0'"></span>
@@ -597,145 +699,94 @@
                     </div>
 
                     <!-- Banner Solusi Armada AI (Tampil saat AI selesai menganalisis) -->
-                    <div x-show="customBusActive && result?.solusi_armada" x-cloak class="mt-5 p-4 bg-gradient-to-r from-red-50/90 via-orange-50/40 to-white border border-red-200/90 rounded-2xl flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-lg bg-[#d32f2f] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                    <div x-show="customBusActive && result?.solusi_armada" x-cloak class="mt-5 p-4 bg-gradient-to-r from-rose-50/90 via-rose-50/40 to-white border border-rose-200/90 dark:from-[#21191d] dark:via-[#1b171b] dark:to-[#18181d] dark:border-rose-400/30 rounded-2xl flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-brand dark:bg-red-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
                         </div>
                         <div class="text-xs leading-relaxed">
-                            <p class="font-bold text-red-950 flex items-center gap-1.5">
+                            <p class="font-bold text-rose-950 dark:text-zinc-100 flex items-center gap-1.5">
                                 <span>Solusi Rekomendasi Armada dari AI:</span>
-                                <span class="text-[#d32f2f]" x-text="result?.solusi_armada?.tipe_bus_label"></span>
+                                <span class="text-brand dark:text-rose-300" x-text="result?.solusi_armada?.tipe_bus_label"></span>
                             </p>
-                            <p class="text-gray-700 mt-1" x-text="result?.solusi_armada?.alasan"></p>
+                            <p class="text-neutral-700 dark:text-zinc-300 mt-1" x-text="result?.solusi_armada?.alasan"></p>
                         </div>
                     </div>
 
                     <!-- Isi Konfigurasi Bus (Ditampilkan jika Switch ON) -->
-                    <div x-show="customBusActive" x-transition class="mt-6 space-y-6">
-                        <!-- 3 Pilihan Bus -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
-                            <!-- 1. Medium Bus -->
-                            <div @click="selectBus('medium')"
-                                :class="selectedBus === 'medium'
-                                    ? 'border-[#d32f2f] bg-[#fff5f5] shadow-xs ring-1 ring-[#d32f2f]/30'
-                                    : 'border-gray-200 bg-white hover:border-gray-300'"
-                                class="p-5 sm:p-6 rounded-2xl border transition-all cursor-pointer relative flex flex-col justify-between">
-                                <div>
-                                    <div class="flex items-center justify-between">
-                                        <h4 class="text-sm sm:text-base font-bold text-gray-900">Medium Bus</h4>
-                                        <span x-show="result?.solusi_armada?.rekomendasi_bus === 'medium'" class="text-[10px] font-bold text-[#d32f2f] bg-red-100 px-2 py-0.5 rounded-full">Saran AI</span>
-                                    </div>
-                                    <p class="text-xs font-semibold text-[#d32f2f] mt-1">29-35 kursi</p>
-                                    <p class="text-xs text-gray-500 mt-2.5 leading-relaxed">Lincah untuk rombongan kecil dan jalur sempit.</p>
-                                </div>
+                    @php
+                        $plannerBusFleet = \App\Support\BusFleetCatalog::all();
+                        $plannerCapacityFilters = \App\Support\BusFleetCatalog::capacityFilters();
+                    @endphp
+                    <div x-show="customBusActive" x-transition class="mt-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex flex-wrap gap-2" role="group" aria-label="Filter kapasitas armada">
+                                @foreach ($plannerCapacityFilters as $filter)
+                                    <button
+                                        type="button"
+                                        @click="busCapacityFilter = '{{ $filter['key'] }}'"
+                                        :class="busCapacityFilter === '{{ $filter['key'] }}'
+                                            ? 'border-brand bg-brand text-white dark:border-red-500 dark:bg-red-600 dark:text-white'
+                                            : 'border-neutral-200/80 bg-white text-neutral-700 hover:border-rose-200 hover:bg-rose-50/50 hover:text-rose-700 active:bg-rose-100/70 dark:border-white/14 dark:bg-[#1c1c23] dark:text-zinc-200 dark:hover:border-rose-400/45 dark:hover:bg-rose-500/15 dark:hover:text-rose-200 dark:active:bg-rose-500/25'"
+                                        class="inline-flex min-h-9 cursor-pointer items-center rounded-full border px-3.5 py-1.5 text-xs font-semibold tabular-nums shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-colors duration-200"
+                                    >
+                                        {{ $filter['label'] }}
+                                    </button>
+                                @endforeach
                             </div>
-
-                            <!-- 2. Big Bus -->
-                            <div @click="selectBus('big')"
-                                :class="selectedBus === 'big'
-                                    ? 'border-[#d32f2f] bg-[#fff5f5] shadow-xs ring-1 ring-[#d32f2f]/30'
-                                    : 'border-gray-200 bg-white hover:border-gray-300'"
-                                class="p-5 sm:p-6 rounded-2xl border transition-all cursor-pointer relative flex flex-col justify-between">
-                                <div>
-                                    <div class="flex items-center justify-between">
-                                        <h4 class="text-sm sm:text-base font-bold text-gray-900">Big Bus</h4>
-                                        <span x-show="result?.solusi_armada?.rekomendasi_bus === 'big'" class="text-[10px] font-bold text-[#d32f2f] bg-red-100 px-2 py-0.5 rounded-full">Saran AI</span>
-                                    </div>
-                                    <p class="text-xs font-semibold text-[#d32f2f] mt-1">45-50 kursi</p>
-                                    <p class="text-xs text-gray-500 mt-2.5 leading-relaxed">Pilihan umum untuk study tour dan company outing.</p>
-                                </div>
-                            </div>
-
-                            <!-- 3. Bus SHD -->
-                            <div @click="selectBus('shd')"
-                                :class="selectedBus === 'shd'
-                                    ? 'border-[#d32f2f] bg-[#fff5f5] shadow-xs ring-1 ring-[#d32f2f]/30'
-                                    : 'border-gray-200 bg-white hover:border-gray-300'"
-                                class="p-5 sm:p-6 rounded-2xl border transition-all cursor-pointer relative flex flex-col justify-between">
-                                <div>
-                                    <div class="flex items-center justify-between">
-                                        <h4 class="text-sm sm:text-base font-bold text-gray-900">Bus SHD</h4>
-                                        <span x-show="result?.solusi_armada?.rekomendasi_bus === 'shd'" class="text-[10px] font-bold text-[#d32f2f] bg-red-100 px-2 py-0.5 rounded-full">Saran AI</span>
-                                    </div>
-                                    <p class="text-xs font-semibold text-[#d32f2f] mt-1">40-45 kursi</p>
-                                    <p class="text-xs text-gray-500 mt-2.5 leading-relaxed">Super High Decker: kabin tinggi, bagasi luas, kursi lebih lega.</p>
-                                </div>
-                            </div>
+                            <p class="text-xs text-neutral-600 dark:text-zinc-400">
+                                Dipilih: <span class="font-semibold text-neutral-900 dark:text-zinc-100" x-text="busCatalog[selectedBus]?.name || 'Big Bus'"></span>
+                                <span class="tabular-nums text-neutral-600 dark:text-zinc-400" x-text="'(' + (busCatalog[selectedBus]?.seats || '45–50 kursi') + ')'"></span>
+                            </p>
                         </div>
 
-                        <!-- 2 Kolom: Fasilitas & Video Interior -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 pt-4">
-                            <!-- Kolom Kiri: Fasilitas Bus & Tambahan Fasilitas -->
-                            <div>
-                                <!-- Fasilitas Bus Standar -->
-                                <h4 class="text-sm font-bold text-gray-900 mb-2.5">
-                                    Fasilitas <span x-text="busCatalog[selectedBus]?.name || 'Big Bus'"></span>
-                                </h4>
-                                <div class="flex flex-wrap gap-2">
-                                    <template x-for="(fas, fidx) in (busCatalog[selectedBus]?.standardFacilities || ['AC', 'Reclining seat', 'Audio', 'TV / LCD'])" :key="fidx">
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/70">
-                                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                                            <span x-text="fas"></span>
-                                        </span>
-                                    </template>
+                        <div class="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2">
+                            @foreach ($plannerBusFleet as $bus)
+                                <div
+                                    class="h-full"
+                                    x-show="busCapacityFilter === 'all' || busCapacityFilter === '{{ $bus['category'] }}'"
+                                    x-transition:enter="transition duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                                    x-transition:enter-start="opacity-0 scale-[0.98]"
+                                    x-transition:enter-end="opacity-100 scale-100"
+                                >
+                                    <x-bus-rental-card
+                                        :bus-key="$bus['busKey']"
+                                        :interactive-select="true"
+                                        :slug="'planner-'.$bus['slug']"
+                                        :name="$bus['name']"
+                                        :tagline="$bus['tagline']"
+                                        :image="$bus['image']"
+                                        :alt="$bus['alt']"
+                                        :seat-label="$bus['seatLabel']"
+                                        :starting-price="$bus['startingPrice']"
+                                        :rates="$bus['rates']"
+                                        :amenities="$bus['amenities']"
+                                        :includes="$bus['includes']"
+                                        :excludes="$bus['excludes']"
+                                    />
                                 </div>
-
-                                <!-- Tambahan Fasilitas -->
-                                <h4 class="text-sm font-bold text-gray-900 mt-6 mb-3">Tambahan fasilitas</h4>
-                                <div class="grid grid-cols-2 gap-y-3.5 gap-x-4">
-                                    <template x-for="(opt, oidx) in extraFacilityOptions" :key="oidx">
-                                        <label class="flex items-center gap-2.5 text-xs sm:text-sm text-gray-700 cursor-pointer select-none">
-                                            <input type="checkbox" :value="opt"
-                                                @change="toggleFacility(opt)"
-                                                :checked="additionalFacilities.includes(opt)"
-                                                class="w-4 h-4 rounded text-[#d32f2f] focus:ring-[#d32f2f]/30 border-gray-300 cursor-pointer">
-                                            <span :class="additionalFacilities.includes(opt) ? 'font-bold text-gray-900' : 'font-normal'" x-text="opt"></span>
-                                        </label>
-                                    </template>
-                                </div>
-                            </div>
-
-                            <!-- Kolom Kanan: Video Interior -->
-                            <div>
-                                <h4 class="text-sm font-bold text-gray-900 mb-2.5">
-                                    Video interior <span x-text="busCatalog[selectedBus]?.name || 'Big Bus'"></span>
-                                </h4>
-
-                                <div class="relative aspect-video rounded-2xl overflow-hidden bg-gradient-to-tr from-gray-950 via-gray-900 to-neutral-800 shadow-md flex flex-col items-center justify-center p-6 text-center border border-gray-800">
-                                    <!-- Dekorasi latar kabin -->
-                                    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]"></div>
-
-                                    <div class="relative z-10 flex flex-col items-center">
-                                        <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-white/20 backdrop-blur-md border border-white/40 flex items-center justify-center text-white shadow-lg">
-                                            <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                                        </div>
-                                        <p class="text-xs sm:text-sm font-semibold text-white mt-3.5 tracking-tight">Video interior segera tersedia</p>
-                                    </div>
-                                </div>
-                                <p class="text-xs text-gray-500 mt-2.5 leading-relaxed">Lihat suasana kabin, kursi, dan fasilitas di dalam bus.</p>
-                            </div>
+                            @endforeach
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Pesan Error / Validasi -->
-            <div x-show="errorMessage" x-cloak class="p-3.5 mb-5 text-xs text-red-700 bg-red-50 rounded-2xl border border-red-200 flex items-start space-x-2">
-                <svg class="w-4 h-4 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <div x-show="errorMessage" x-cloak class="p-3.5 mb-5 text-xs text-red-700 bg-red-50 rounded-2xl border border-red-200 dark:text-red-200 dark:bg-red-500/15 dark:border-red-400/35 flex items-start space-x-2">
+                <svg class="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 <span x-text="errorMessage"></span>
             </div>
 
             <!-- Tombol Submit Action (Symmetrical & High Contrast) -->
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-5 border-t border-gray-100">
-                <div class="text-xs text-gray-500 flex items-center space-x-2">
-                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-5 border-t border-neutral-200/80 dark:border-white/10">
+                <div class="text-xs text-neutral-600 dark:text-zinc-400 flex items-center space-x-2">
+                    <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
                     </svg>
                     <span>Gratis &bull; Tanpa komitmen biaya &bull; Privasi aman</span>
                 </div>
 
-                <button type="button" @click="submitStory()" :disabled="loading"
-                    class="w-full sm:w-auto h-12 px-8 bg-[#d32f2f] hover:bg-[#b71c1c] text-white font-bold text-sm rounded-xl shadow-md shadow-red-600/20 hover:shadow-lg transition-all inline-flex items-center justify-center gap-2.5 disabled:opacity-60 cursor-pointer">
+                <button id="story-submit-btn" type="button" @click="submitStory()" :disabled="loading"
+                    class="w-full sm:w-auto h-12 px-8 bg-brand hover:bg-brand-hover active:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-red-600 dark:hover:bg-red-500 dark:active:bg-red-700 dark:focus-visible:outline-rose-400 transition-colors duration-150 inline-flex items-center justify-center gap-2.5 disabled:opacity-60 cursor-pointer">
                     <template x-if="!loading">
                         <span class="inline-flex items-center gap-2">
                             <span>Dapatkan Rekomendasi AI</span>
@@ -756,231 +807,228 @@
         </div>
 
         <!-- HASIL REKOMENDASI AI (Dihasilkan Dinamis) -->
-        <div id="hasil-rekomendasi-ai" x-show="result" x-cloak class="mt-12 bg-white rounded-3xl shadow-xl shadow-gray-200/60 border border-gray-200 overflow-hidden transition-all duration-300">
-            <!-- Header Hasil dengan Gradient Empirise & Ringkasan Cepat -->
-            <div class="bg-gradient-to-r from-[#d32f2f] via-[#c62828] to-[#991b1b] p-6 sm:p-8 text-white relative">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white tracking-wide uppercase shadow-xs">
-                        <svg class="w-3.5 h-3.5 text-white mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
-                        <span>Gambaran Awal &bull; Rekomendasi AI</span>
+        <div id="hasil-rekomendasi-ai" x-show="result" x-cloak class="mt-10 rounded-2xl border border-neutral-200 bg-white shadow-none dark:border-white/10 dark:bg-[#16161b] overflow-hidden transition-colors duration-150">
+            <!-- Header Editorial Hasil Rekomendasi -->
+            <div class="bg-[var(--color-brand)] px-5 py-6 text-white sm:px-8 sm:py-7">
+                <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/20 pb-3.5 mb-4">
+                    <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-white">
+                        <span class="size-1.5 rounded-full bg-white" aria-hidden="true"></span>
+                        <span>Gambaran Awal &middot; Rekomendasi AI</span>
                     </span>
-                    <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
-                        <span class="bg-black/20 px-3 py-1 rounded-full text-white/95 inline-flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-medium tabular-nums">
+                        <span class="inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-black/25 px-2.5 py-1 text-white">
+                            <svg class="size-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                             <span x-text="(result?.destinasi?.length || 0) + ' Opsi Destinasi'"></span>
                         </span>
-                        <span x-show="result?.hari?.length" class="bg-black/20 px-3 py-1 rounded-full text-white/95 inline-flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <span x-show="result?.hari?.length" class="inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-black/25 px-2.5 py-1 text-white">
+                            <svg class="size-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                             <span x-text="(result?.hari?.length || 0) + ' Hari Rencana'"></span>
                         </span>
-                        <span class="bg-black/20 px-3 py-1 rounded-full text-white/95">Tanpa Komitmen Biaya</span>
+                        <span class="inline-flex items-center rounded-md border border-white/20 bg-black/25 px-2.5 py-1 text-white">Tanpa Komitmen Biaya</span>
                     </div>
                 </div>
-                <h3 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight">
+                <h3 class="text-xl font-bold tracking-tight text-white sm:text-2xl lg:text-3xl">
                     Konsep &amp; Gambaran Rencana Perjalanan Anda
                 </h3>
-                <p class="text-xs sm:text-sm text-white/85 mt-1.5 max-w-2xl leading-relaxed">
+                <p class="mt-1.5 max-w-2xl text-xs leading-relaxed text-white sm:text-sm">
                     Disusun khusus dari cerita dan preferensi rombongan Anda sebagai panduan awal sebelum konsultasi resmi bersama tim Empirise.
                 </p>
             </div>
 
-            <div class="p-6 sm:p-8 lg:p-10 space-y-9">
-                <!-- 1. YANG KAMI PAHAMI DARI CERITA ANDA (CHG-01 Wajib) -->
-                <div class="bg-gradient-to-br from-rose-50/70 via-white to-amber-50/30 border border-rose-200/80 rounded-2xl p-5 sm:p-6 shadow-xs">
-                    <div class="flex items-center gap-3 mb-3.5">
-                        <div class="w-9 h-9 rounded-xl bg-red-100 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5 text-[#d32f2f]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+            <div class="space-y-8 p-5 sm:p-8">
+                <!-- 1. YANG KAMI PAHAMI DARI CERITA ANDA -->
+                <section class="rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-5 dark:border-white/10 dark:bg-[#1c1c23]" aria-labelledby="ai-understanding-title">
+                    <div class="flex items-start gap-3">
+                        <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-neutral-200 bg-white text-neutral-800 dark:border-white/12 dark:bg-[#141418] dark:text-zinc-100" aria-hidden="true">
+                            <svg class="size-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
                             </svg>
-                        </div>
-                        <div>
-                            <h4 class="text-sm sm:text-base font-bold text-gray-900 tracking-tight">Yang Kami Pahami dari Cerita Anda</h4>
-                            <p class="text-xs text-gray-500">Ringkasan kebutuhan utama yang ditangkap AI dari deskripsi Anda</p>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <h4 id="ai-understanding-title" class="text-sm font-semibold tracking-tight text-neutral-900 dark:text-zinc-100 sm:text-base">Yang Kami Pahami dari Cerita Anda</h4>
+                            <p class="mt-0.5 text-xs text-neutral-600 dark:text-zinc-400">Ringkasan kebutuhan utama yang ditangkap AI dari deskripsi Anda</p>
                         </div>
                     </div>
 
-                    <p class="text-sm sm:text-base text-gray-800 leading-relaxed bg-white p-4 sm:p-5 rounded-xl border border-rose-100 shadow-2xs" x-text="result?.pemahaman_ringkas"></p>
+                    <p class="mt-4 border-l-2 border-[var(--color-brand)] pl-4 text-sm leading-relaxed text-neutral-800 dark:text-zinc-100 sm:text-base" x-text="result?.pemahaman_ringkas"></p>
 
-                    <div class="mt-4 flex flex-wrap gap-2 items-center text-xs text-gray-600">
-                        <span class="font-bold text-gray-800 mr-1">Layanan yang Disarankan:</span>
+                    <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-neutral-200/80 pt-3.5 text-xs dark:border-white/10">
+                        <span class="mr-1 font-semibold text-neutral-700 dark:text-zinc-300">Layanan yang Disarankan:</span>
                         <template x-for="(layanan, idx) in result?.layanan_disarankan || []" :key="idx">
-                            <span class="bg-white px-3 py-1.5 rounded-full border border-rose-200 text-rose-800 font-semibold shadow-2xs inline-flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5 text-[#d32f2f]" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                            <span class="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 py-1 font-medium text-neutral-900 dark:border-white/15 dark:bg-[#141418] dark:text-zinc-100">
+                                <span class="size-1.5 shrink-0 rounded-full bg-[var(--color-brand)]" aria-hidden="true"></span>
                                 <span x-text="layanan"></span>
                             </span>
                         </template>
                     </div>
-                </div>
+                </section>
 
                 <!-- 2. SOLUSI REKOMENDASI ARMADA & FASILITAS DARI AI -->
-                <div x-show="customBusActive" class="bg-gradient-to-br from-white to-red-50/30 border border-gray-200/90 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-xl bg-red-100 text-[#d32f2f] flex items-center justify-center shrink-0">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h8m-8 4h8m-9 8v1a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-1m-12 0h12a2 2 0 002-2V6a3 3 0 00-3-3H6a3 3 0 00-3 3v11a2 2 0 002 2zM6 15h.01M18 15h.01"></path></svg>
-                            </div>
-                            <div>
-                                <h4 class="text-sm sm:text-base font-bold text-gray-900 tracking-tight">Solusi Armada &amp; Transportasi dari AI</h4>
-                                <p class="text-xs text-gray-500">Disesuaikan otomatis dengan estimasi peserta, profil rombongan, dan kenyamanan rute</p>
+                <section x-show="customBusActive" class="rounded-xl border border-neutral-200/80 bg-white p-5 dark:border-white/10 dark:bg-[#1c1c23]" aria-labelledby="ai-fleet-title">
+                    <div class="flex flex-col justify-between gap-3 border-b border-neutral-200/80 pb-3.5 dark:border-white/10 sm:flex-row sm:items-center">
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-800 dark:border-white/12 dark:bg-[#141418] dark:text-zinc-100" aria-hidden="true">
+                                <svg class="size-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8m-8 4h8m-9 8v1a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-1m-12 0h12a2 2 0 002-2V6a3 3 0 00-3-3H6a3 3 0 00-3 3v11a2 2 0 002 2zM6 15h.01M18 15h.01"></path></svg>
+                            </span>
+                            <div class="min-w-0">
+                                <h4 id="ai-fleet-title" class="text-sm font-semibold tracking-tight text-neutral-900 dark:text-zinc-100 sm:text-base">Solusi Armada &amp; Transportasi dari AI</h4>
+                                <p class="mt-0.5 text-xs text-neutral-600 dark:text-zinc-400">Disesuaikan otomatis dengan estimasi peserta, profil rombongan, dan kenyamanan rute</p>
                             </div>
                         </div>
-                        <span class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-[#d32f2f] text-white shadow-xs inline-flex items-center gap-1.5" x-text="(busCatalog[selectedBus]?.name || 'Big Bus') + ' • ' + (busCatalog[selectedBus]?.seats || '45-50 kursi')"></span>
+                        <span class="inline-flex shrink-0 self-start whitespace-nowrap items-center rounded-md bg-[var(--color-brand)] px-3 py-1.5 text-xs font-semibold tabular-nums text-white sm:self-auto" x-text="(busCatalog[selectedBus]?.name || 'Big Bus') + ' • ' + (busCatalog[selectedBus]?.seats || '45-50 kursi')"></span>
                     </div>
 
-                    <p class="text-xs sm:text-sm text-gray-800 leading-relaxed bg-white p-4 rounded-xl border border-gray-200 shadow-2xs" x-text="result?.solusi_armada?.alasan || busCatalog[selectedBus]?.tagline"></p>
+                    <p class="mt-3.5 text-xs leading-relaxed text-neutral-800 dark:text-zinc-200 sm:text-sm" x-text="result?.solusi_armada?.alasan || busCatalog[selectedBus]?.tagline"></p>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
-                        <div class="bg-white p-3 rounded-xl border border-gray-200/80">
-                            <span class="block font-bold text-gray-700 mb-1">Fasilitas Standar Bus:</span>
-                            <span class="text-gray-600">AC, Reclining seat, Audio, TV / LCD</span>
+                    <div class="mt-4 grid grid-cols-1 gap-4 border-t border-neutral-200/80 pt-3.5 text-xs dark:border-white/10 sm:grid-cols-2">
+                        <div>
+                            <span class="block font-semibold text-neutral-900 dark:text-zinc-100">Fasilitas Standar Bus</span>
+                            <span class="mt-1 block text-neutral-600 dark:text-zinc-400">AC, Reclining seat, Audio, TV / LCD</span>
                         </div>
-                        <div class="bg-white p-3 rounded-xl border border-gray-200/80">
-                            <span class="block font-bold text-[#d32f2f] mb-1">Tambahan Fasilitas Dipilih:</span>
-                            <span class="text-gray-700 font-medium" x-text="additionalFacilities.length > 0 ? additionalFacilities.join(', ') : 'Belum memilih fasilitas tambahan'"></span>
+                        <div class="sm:border-l sm:border-neutral-200/80 sm:pl-4 dark:sm:border-white/10">
+                            <span class="block font-semibold text-neutral-900 dark:text-zinc-100">Tambahan Fasilitas Dipilih</span>
+                            <span class="mt-1 block font-medium text-neutral-700 dark:text-zinc-300" x-text="additionalFacilities.length > 0 ? additionalFacilities.join(', ') : 'Belum memilih fasilitas tambahan'"></span>
                         </div>
                     </div>
-                </div>
+                </section>
 
                 <!-- 3. TIGA DESTINASI PILIHAN DENGAN GAMBAR -->
-                <div>
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
-                        <div>
-                            <h4 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight">
-                                Rekomendasi Destinasi untuk Perjalanan Anda
-                            </h4>
-                            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Dipilih berdasarkan karakter rombongan, tujuan kegiatan, dan kenyamanan perjalanan</p>
-                        </div>
+                <section aria-labelledby="ai-destinations-title">
+                    <div class="mb-4">
+                        <h4 id="ai-destinations-title" class="text-base font-semibold tracking-tight text-neutral-900 dark:text-zinc-100 sm:text-lg">
+                            Rekomendasi Destinasi untuk Perjalanan Anda
+                        </h4>
+                        <p class="mt-0.5 text-xs text-neutral-600 dark:text-zinc-400 sm:text-sm">Dipilih berdasarkan karakter rombongan, tujuan kegiatan, dan kenyamanan perjalanan</p>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <template x-for="(dest, idx) in result?.destinasi || []" :key="idx">
-                            <div class="border border-gray-200 rounded-2xl bg-white hover:border-red-300 hover:shadow-lg transition-all duration-200 flex flex-col justify-between overflow-hidden group">
+                            <article class="group flex flex-col justify-between overflow-hidden rounded-xl border border-neutral-200/80 bg-white transition-colors duration-150 hover:border-neutral-300 dark:border-white/10 dark:bg-[#1b1b22] dark:hover:border-white/25">
                                 <div>
                                     <!-- Gambar Hero Destinasi -->
-                                    <div class="relative h-44 w-full bg-gray-100 overflow-hidden">
+                                    <div class="relative h-44 w-full overflow-hidden bg-neutral-100 dark:bg-zinc-900">
                                         <img
-                                            :src="dest.gambar_url || '{{ asset('images/destinasi/hero-solo.png') }}'"
+                                            :src="dest.gambar_url || '{{ asset('images/figma/hero-solo.png') }}'"
                                             :alt="dest.nama"
                                             loading="lazy"
-                                            onerror="this.onerror=null;this.src='{{ asset('images/destinasi/hero-solo.png') }}';"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                            onerror="this.onerror=null;this.src='{{ asset('images/figma/hero-solo.png') }}';"
+                                            class="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                                         >
-                                        <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"></div>
+                                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
 
-                                        <!-- Badge Peringkat -->
-                                        <span class="absolute top-3 left-3 h-7 px-2.5 rounded-full bg-white/95 text-[#d32f2f] text-xs font-extrabold inline-flex items-center gap-1 shadow-sm">
+                                        <span class="absolute top-3 left-3 inline-flex items-center rounded-md bg-white px-2.5 py-1 text-xs font-semibold tabular-nums text-neutral-900">
                                             <span x-text="'Pilihan #' + (idx + 1)"></span>
                                         </span>
 
-                                        <!-- Badge Kecocokan -->
-                                        <span class="absolute top-3 right-3 h-7 px-2.5 rounded-full bg-[#d32f2f]/95 text-white text-xs font-bold inline-flex items-center shadow-sm" x-text="dest.kecocokan + '% Cocok'"></span>
+                                        <span class="absolute top-3 right-3 inline-flex items-center rounded-md bg-[var(--color-brand)] px-2.5 py-1 text-xs font-semibold tabular-nums text-white" x-text="dest.kecocokan + '% Cocok'"></span>
 
-                                        <!-- Nama Destinasi di atas gradasi bawah gambar untuk keterbacaan instan -->
-                                        <div class="absolute bottom-3 left-4 right-4">
-                                            <h5 class="font-extrabold text-white text-base sm:text-lg leading-snug drop-shadow-sm" x-text="dest.nama"></h5>
+                                        <div class="absolute right-4 bottom-3 left-4">
+                                            <h5 class="text-base font-bold leading-snug text-white sm:text-lg" x-text="dest.nama"></h5>
                                         </div>
                                     </div>
 
                                     <!-- Alasan Pemilihan -->
-                                    <div class="p-5 pb-4">
-                                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">Alasan Direkomendasikan</p>
-                                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed" x-text="dest.alasan"></p>
+                                    <div class="p-4">
+                                        <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-zinc-400">Alasan Direkomendasikan</p>
+                                        <p class="text-xs leading-relaxed text-neutral-700 dark:text-zinc-200 sm:text-sm" x-text="dest.alasan"></p>
                                     </div>
                                 </div>
 
                                 <!-- Indikator Kesesuaian -->
-                                <div class="px-5 pb-5 pt-3 border-t border-gray-100 bg-gray-50/50">
-                                    <div class="flex items-center justify-between text-xs mb-1.5">
-                                        <span class="text-gray-500 font-medium">Tingkat Kesesuaian Cerita</span>
-                                        <span class="font-extrabold text-[#d32f2f]" x-text="dest.kecocokan + '%'"></span>
+                                <div class="border-t border-neutral-200/80 bg-neutral-50/70 px-4 py-3 dark:border-white/10 dark:bg-[#16161b]">
+                                    <div class="mb-1.5 flex items-center justify-between text-xs">
+                                        <span class="font-medium text-neutral-600 dark:text-zinc-400">Tingkat Kesesuaian Cerita</span>
+                                        <span class="font-semibold tabular-nums text-neutral-900 dark:text-zinc-100" x-text="dest.kecocokan + '%'"></span>
                                     </div>
-                                    <div class="w-full bg-gray-200/80 rounded-full h-2 overflow-hidden">
-                                        <div class="bg-[#d32f2f] h-2 rounded-full transition-all duration-500" :style="'width: ' + dest.kecocokan + '%'"></div>
+                                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-white/12">
+                                        <div class="h-1.5 rounded-full bg-[var(--color-brand)] transition-all duration-300" :style="'width: ' + dest.kecocokan + '%'"></div>
                                     </div>
                                 </div>
-                            </div>
+                            </article>
                         </template>
                     </div>
-                </div>
+                </section>
 
-                <!-- 3. SUSUNAN HARI KEGIATAN (ITINERARY TIMELINE) -->
-                <div x-show="result?.hari && result.hari.length > 0" class="pt-2">
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+                <!-- 4. SUSUNAN HARI KEGIATAN (ITINERARY TIMELINE) -->
+                <section x-show="result?.hari && result.hari.length > 0" aria-labelledby="ai-itinerary-title">
+                    <div class="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                         <div>
-                            <h4 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight">
+                            <h4 id="ai-itinerary-title" class="text-base font-semibold tracking-tight text-neutral-900 dark:text-zinc-100 sm:text-lg">
                                 Gambaran Rencana Hari Kegiatan
                             </h4>
-                            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Pembagian alur kegiatan harian yang fleksibel untuk disesuaikan kembali bersama tim kami</p>
+                            <p class="mt-0.5 text-xs text-neutral-600 dark:text-zinc-400 sm:text-sm">Pembagian alur kegiatan harian yang fleksibel untuk disesuaikan kembali bersama tim kami</p>
+                        </div>
+
+                        <!-- Tab Hari Selector -->
+                        <div class="inline-flex shrink-0 items-center gap-1 overflow-x-auto rounded-lg border border-neutral-200 bg-neutral-100/90 p-1 dark:border-white/10 dark:bg-[#1c1c23]">
+                            <template x-for="day in result?.hari || []" :key="day.hari">
+                                <button
+                                    type="button"
+                                    @click="activeDay = day.hari"
+                                    :class="activeDay === day.hari ? 'bg-[var(--color-brand)] text-white' : 'text-neutral-700 hover:bg-white hover:text-neutral-900 dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white'"
+                                    class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]"
+                                >
+                                    <span x-text="'Hari ' + day.hari"></span>
+                                </button>
+                            </template>
                         </div>
                     </div>
 
-                    <!-- Tab Hari Selector -->
-                    <div class="flex border-b border-gray-200 space-x-2 mb-5 overflow-x-auto pb-1 scrollbar-none">
-                        <template x-for="day in result?.hari || []" :key="day.hari">
-                            <button type="button" @click="activeDay = day.hari"
-                                :class="activeDay === day.hari ? 'border-[#d32f2f] text-[#d32f2f] bg-red-50/80 font-bold' : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'"
-                                class="py-2.5 px-4 rounded-t-xl border-b-2 text-xs sm:text-sm whitespace-nowrap transition cursor-pointer inline-flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full" :class="activeDay === day.hari ? 'bg-[#d32f2f]' : 'bg-gray-300'"></span>
-                                <span x-text="'Hari ' + day.hari"></span>
-                            </button>
-                        </template>
-                    </div>
-
-                    <!-- Isi Kegiatan Hari Terpilih dengan Timeline UI -->
+                    <!-- Isi Kegiatan Hari Terpilih -->
                     <template x-for="day in result?.hari || []" :key="day.hari">
-                        <div x-show="activeDay === day.hari" class="bg-gray-50/90 rounded-2xl p-5 sm:p-6 border border-gray-200">
-                            <div class="flex flex-wrap items-center gap-2.5 mb-5">
-                                <span class="px-3 py-1 rounded-lg bg-[#d32f2f] text-white font-bold text-xs" x-text="'Hari ' + day.hari"></span>
-                                <h5 class="font-extrabold text-gray-900 text-sm sm:text-base" x-text="day.judul"></h5>
+                        <div x-show="activeDay === day.hari" class="rounded-xl border border-neutral-200/80 bg-white p-5 dark:border-white/10 dark:bg-[#1c1c23]">
+                            <div class="flex flex-wrap items-center gap-2.5 border-b border-neutral-200/80 pb-3.5 dark:border-white/10">
+                                <span class="rounded-md bg-[var(--color-brand)] px-2.5 py-1 text-xs font-semibold tabular-nums text-white" x-text="'Hari ' + day.hari"></span>
+                                <h5 class="text-sm font-semibold text-neutral-900 dark:text-zinc-100 sm:text-base" x-text="day.judul"></h5>
                             </div>
 
-                            <div class="relative pl-7 sm:pl-9 space-y-3.5 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-red-200">
+                            <ol class="divide-y divide-neutral-200/80 dark:divide-white/10">
                                 <template x-for="(keg, kidx) in day.kegiatan" :key="kidx">
-                                    <div class="relative flex items-start gap-3">
-                                        <div class="absolute -left-7 sm:-left-9 top-2 w-5 h-5 rounded-full bg-white border-2 border-[#d32f2f] text-[#d32f2f] text-[10px] font-bold flex items-center justify-center shadow-2xs" x-text="kidx + 1"></div>
-                                        <div class="bg-white p-4 rounded-xl border border-gray-200/90 shadow-2xs w-full">
-                                            <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1" x-text="'Agenda ' + (kidx + 1)"></div>
-                                            <div class="text-xs sm:text-sm text-gray-800 leading-relaxed font-medium" x-text="keg"></div>
+                                    <li class="flex items-start gap-3.5 py-3.5 first:pt-4 last:pb-1">
+                                        <span class="grid size-6 shrink-0 place-items-center rounded-md border border-neutral-200 bg-neutral-50 text-xs font-semibold tabular-nums text-neutral-900 dark:border-white/15 dark:bg-[#141418] dark:text-zinc-100" x-text="String(kidx + 1).padStart(2, '0')"></span>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-600 dark:text-zinc-400" x-text="'Agenda ' + (kidx + 1)"></div>
+                                            <p class="mt-0.5 text-xs font-medium leading-relaxed text-neutral-800 dark:text-zinc-100 sm:text-sm" x-text="keg"></p>
                                         </div>
-                                    </div>
+                                    </li>
                                 </template>
-                            </div>
+                            </ol>
                         </div>
                     </template>
-                </div>
+                </section>
 
-                <!-- 4. PERTANYAAN LANJUTAN DARI AI -->
-                <div x-show="result?.pertanyaan_lanjutan && result.pertanyaan_lanjutan.length > 0" class="bg-gray-50 p-5 sm:p-6 rounded-2xl border border-gray-200">
-                    <div class="flex items-center gap-2.5 mb-3.5">
-                        <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 text-[#d32f2f]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        </div>
+                <!-- 5. PERTANYAAN LANJUTAN DARI AI -->
+                <section x-show="result?.pertanyaan_lanjutan && result.pertanyaan_lanjutan.length > 0" class="rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-5 dark:border-white/10 dark:bg-[#1c1c23]" aria-labelledby="ai-questions-title">
+                    <div class="flex items-center gap-2.5 border-b border-neutral-200/80 pb-3 dark:border-white/10">
+                        <span class="grid size-7 shrink-0 place-items-center rounded-lg border border-neutral-200 bg-white text-neutral-800 dark:border-white/12 dark:bg-[#141418] dark:text-zinc-100" aria-hidden="true">
+                            <svg class="size-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </span>
                         <div>
-                            <h4 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-800">Pertanyaan Pendukung untuk Konsultasi Resmi</h4>
-                            <p class="text-xs text-gray-500">Detail tambahan yang membantu tim kami menyiapkan penawaran lebih akurat</p>
+                            <h4 id="ai-questions-title" class="text-xs font-semibold uppercase tracking-wider text-neutral-900 dark:text-zinc-100 sm:text-sm">Pertanyaan Pendukung untuk Konsultasi Resmi</h4>
+                            <p class="text-xs text-neutral-600 dark:text-zinc-400">Detail tambahan yang membantu tim kami menyiapkan penawaran lebih akurat</p>
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <ol class="mt-3.5 grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
                         <template x-for="(tanya, tidx) in result.pertanyaan_lanjutan" :key="tidx">
-                            <div class="bg-white p-3.5 rounded-xl border border-gray-200/80 flex items-start gap-2.5 text-xs sm:text-sm text-gray-700 leading-relaxed shadow-2xs">
-                                <span class="w-5 h-5 rounded-full bg-red-50 text-[#d32f2f] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5" x-text="tidx + 1"></span>
+                            <li class="flex items-start gap-2.5 text-xs leading-relaxed text-neutral-800 dark:text-zinc-200 sm:text-sm">
+                                <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border border-neutral-200 bg-white text-[11px] font-semibold tabular-nums text-neutral-900 dark:border-white/15 dark:bg-[#141418] dark:text-zinc-100" x-text="tidx + 1"></span>
                                 <span x-text="tanya"></span>
-                            </div>
+                            </li>
                         </template>
-                    </div>
-                </div>
+                    </ol>
+                </section>
 
-                <!-- 5. DISCLAIMER RESMI (REQ-ITN-09 & R2) -->
-                <div class="text-[11px] text-gray-600 bg-amber-50/70 border border-amber-200 p-4 rounded-2xl leading-relaxed flex items-start space-x-2.5">
-                    <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <!-- 6. DISCLAIMER RESMI -->
+                <div class="flex items-start gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50/70 p-4 text-xs leading-relaxed text-neutral-800 dark:border-amber-400/25 dark:bg-amber-500/10 dark:text-amber-100">
+                    <svg class="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-300" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <div>
-                        <strong class="font-bold text-amber-900">Pemberitahuan Resmi:</strong>
+                        <strong class="font-semibold text-neutral-900 dark:text-amber-100">Pemberitahuan Resmi:</strong>
                         <span x-text="result?.disclaimer"></span>
                     </div>
                 </div>
 
-                <!-- 6. TOMBOL AKSI LENGKAP (Symmetrical, Consistent & User Friendly) -->
-                <div class="pt-6 border-t border-gray-200 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+                <!-- 7. TOMBOL AKSI LENGKAP -->
+                <div class="flex flex-col items-stretch justify-between gap-3 border-t border-neutral-200/80 pt-5 dark:border-white/10 lg:flex-row lg:items-center">
                     <div class="w-full lg:w-auto">
                         <form action="{{ route('order.gate') }}" method="POST">
                             @csrf
@@ -990,23 +1038,25 @@
                             <input type="hidden" name="durasi_hari" x-bind:value="durasiHari">
                             <input type="hidden" name="tanggal_rencana" x-bind:value="tanggalRencana">
                             <input type="hidden" name="minat" x-bind:value="customBusActive ? ('Preferensi armada: ' + (busCatalog[selectedBus]?.name || selectedBus) + (additionalFacilities.length ? '; fasilitas tambahan: ' + additionalFacilities.join(', ') : '')) : ''">
-                            <button type="submit"
-                            class="h-12 px-6 bg-[#d32f2f] hover:bg-[#b71c1c] text-white font-bold text-sm rounded-xl shadow-md shadow-red-600/20 hover:shadow-lg text-center transition-all inline-flex items-center justify-center gap-2">
-                            <span>Pesan & Kunci Tanggal</span>
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            <button
+                                type="submit"
+                                class="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--color-brand)] px-6 text-center text-sm font-semibold text-white transition-colors duration-150 hover:bg-[var(--color-brand-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)] lg:w-auto"
+                            >
+                                <span>Pesan &amp; Kunci Tanggal</span>
+                                <svg class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                             </button>
                         </form>
-
                     </div>
 
                     <div class="w-full lg:w-auto">
-                        <!-- Ubah Cerita -->
-                        <button type="button" @click="scrollToForm()"
-                            class="h-12 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm rounded-xl text-center transition-all inline-flex items-center justify-center gap-2 cursor-pointer">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        <button
+                            type="button"
+                            @click="scrollToForm()"
+                            class="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 text-center text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)] dark:border-white/15 dark:bg-[#1f1f27] dark:text-zinc-100 dark:hover:bg-[#2a2a35] lg:w-auto"
+                        >
+                            <svg class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                             <span>Ubah Cerita</span>
                         </button>
-
                     </div>
                 </div>
             </div>
@@ -1031,28 +1081,28 @@
         <div class="relative z-10 max-w-sm w-full flex flex-col items-center" @click.stop>
 
             <!-- Kartu 1: Kalender Bulan & Grid Tanggal -->
-            <div class="bg-white rounded-3xl w-full shadow-2xl p-6 sm:p-7 overflow-hidden">
+            <div class="bg-white dark:bg-[#18181f] border border-transparent dark:border-white/12 rounded-3xl w-full shadow-2xl p-6 sm:p-7 overflow-hidden">
                 <!-- Header: Month Year + Arrows + Close Button -->
                 <div class="flex items-center justify-between pb-1">
-                    <h3 class="text-xl font-extrabold text-gray-900 tracking-tight" x-text="calendarTitle"></h3>
+                    <h3 class="text-xl font-extrabold text-neutral-900 dark:text-zinc-100 tracking-tight" x-text="calendarTitle"></h3>
                     <div class="flex items-center gap-1">
                         <button type="button" @click="prevCalMonth()" aria-label="Bulan sebelumnya"
-                            class="w-7 h-7 flex items-center justify-center text-[#d32f2f] hover:bg-red-50 rounded-full transition cursor-pointer">
+                            class="w-7 h-7 flex items-center justify-center text-brand hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-white/10 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                         </button>
                         <button type="button" @click="nextCalMonth()" aria-label="Bulan berikutnya"
-                            class="w-7 h-7 flex items-center justify-center text-[#d32f2f] hover:bg-red-50 rounded-full transition cursor-pointer">
+                            class="w-7 h-7 flex items-center justify-center text-brand hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-white/10 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                         </button>
                         <button type="button" @click="datePickerOpen = false" aria-label="Tutup kalender"
-                            class="w-7 h-7 ml-1 bg-gray-100 hover:bg-gray-200 text-gray-500 rounded-full flex items-center justify-center transition cursor-pointer">
+                            class="w-7 h-7 ml-1 bg-neutral-100 hover:bg-neutral-200 text-neutral-600 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-300 rounded-full flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition cursor-pointer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
                     </div>
                 </div>
 
                 <!-- Weekday Names (Sen, Sel, Rab, Kam, Jum, Sab, Min) -->
-                <div class="grid grid-cols-7 text-center text-xs text-gray-400 font-medium my-3">
+                <div class="grid grid-cols-7 text-center text-xs text-neutral-600 dark:text-zinc-400 font-medium my-3">
                     <div>Sen</div>
                     <div>Sel</div>
                     <div>Rab</div>
@@ -1068,7 +1118,7 @@
                         <div>
                             <!-- Hari Bulan Lain (Muted) -->
                             <template x-if="!d.isCurrentMonth">
-                                <span class="text-xs text-gray-300 font-medium select-none block py-1.5" x-text="d.day"></span>
+                                <span class="text-xs text-neutral-500 dark:text-zinc-500 font-medium select-none block py-1.5" x-text="d.day"></span>
                             </template>
 
                             <!-- Hari Bulan Ini -->
@@ -1076,19 +1126,19 @@
                                 <div @click="selectDate(d)" class="cursor-pointer group flex flex-col items-center">
                                     <!-- Tanggal Terpilih: Merah Solid dengan Shadow (Persis Screenshot) -->
                                     <template x-if="tempSelectedDate === d.dateStr">
-                                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#d32f2f] text-white font-bold text-xs sm:text-sm flex items-center justify-center shadow-lg shadow-red-500/40 select-none"
+                                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand dark:bg-red-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center shadow-none tabular-nums select-none"
                                             x-text="d.day"></div>
                                     </template>
 
                                     <!-- Tanggal dengan Soft Tint (e.g. tgl 5 seperti di screenshot) -->
                                     <template x-if="tempSelectedDate !== d.dateStr && d.day === 5">
-                                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-rose-50 text-gray-900 font-bold text-xs sm:text-sm flex items-center justify-center hover:bg-rose-100 select-none transition"
+                                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-rose-50 text-neutral-900 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-zinc-100 dark:hover:bg-rose-500/25 font-bold text-xs sm:text-sm flex items-center justify-center select-none transition"
                                             x-text="d.day"></div>
                                     </template>
 
                                     <!-- Tanggal Normal -->
                                     <template x-if="tempSelectedDate !== d.dateStr && d.day !== 5">
-                                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full text-gray-900 font-bold text-xs sm:text-sm flex flex-col items-center justify-center hover:bg-gray-100 select-none transition">
+                                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full text-neutral-900 hover:bg-neutral-100 dark:text-zinc-100 dark:hover:bg-white/10 font-bold text-xs sm:text-sm flex flex-col items-center justify-center select-none transition">
                                             <span x-text="d.day"></span>
                                             <!-- Titik Indikator Status -->
                                             <template x-if="d.status === 'terbatas'">
@@ -1106,8 +1156,8 @@
                 </div>
 
                 <!-- Garis Pemisah & Legend -->
-                <div class="mt-4 pt-3.5 border-t border-gray-200">
-                    <div class="flex items-center justify-start gap-4 text-xs text-gray-600 px-1">
+                <div class="mt-4 pt-3.5 border-t border-neutral-200 dark:border-white/10">
+                    <div class="flex items-center justify-start gap-4 text-xs text-neutral-600 dark:text-zinc-300 px-1">
                         <span class="inline-flex items-center gap-1.5 font-medium">
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                             <span>Tersedia</span>
@@ -1125,13 +1175,13 @@
             </div>
 
             <!-- Kartu 2: Konfirmasi Tanggal & Tombol Aksi (Kartu Kedua di Bawahnya Sesuai Figma) -->
-            <div class="bg-white rounded-3xl w-full shadow-2xl p-5 mt-3 flex flex-col items-center text-center">
-                <p class="text-sm font-semibold text-gray-600 mb-1" x-text="getTempDateDisplay()"></p>
+            <div class="bg-white dark:bg-[#18181f] border border-transparent dark:border-white/12 rounded-3xl w-full shadow-2xl p-5 mt-3 flex flex-col items-center text-center">
+                <p class="text-sm font-semibold text-neutral-700 dark:text-zinc-200 mb-1" x-text="getTempDateDisplay()"></p>
                 <div class="mb-3">
                     <span :class="{
-                        'bg-emerald-50 text-emerald-800 border-emerald-200': getTempDateStatus() === 'tersedia',
-                        'bg-amber-50 text-amber-800 border-amber-200': getTempDateStatus() === 'terbatas',
-                        'bg-red-50 text-red-800 border-red-200': getTempDateStatus() === 'penuh'
+                        'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/35': getTempDateStatus() === 'tersedia',
+                        'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/35': getTempDateStatus() === 'terbatas',
+                        'bg-red-50 text-red-800 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-400/35': getTempDateStatus() === 'penuh'
                     }" class="px-3 py-1 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5 shadow-2xs">
                         <span class="w-1.5 h-1.5 rounded-full" :class="{
                             'bg-emerald-500': getTempDateStatus() === 'tersedia',
@@ -1142,7 +1192,7 @@
                     </span>
                 </div>
                 <button type="button" @click="confirmDate()"
-                    class="w-full h-12 bg-[#d32f2f] hover:bg-[#b71c1c] text-white font-bold text-sm rounded-2xl shadow-md shadow-red-600/30 transition-all cursor-pointer flex items-center justify-center">
+                    class="w-full h-12 bg-brand hover:bg-brand-hover active:bg-brand-700 text-white font-bold text-sm rounded-2xl shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-red-600 dark:hover:bg-red-500 dark:active:bg-red-700 dark:focus-visible:outline-rose-400 transition-colors duration-150 cursor-pointer flex items-center justify-center">
                     Pilih tanggal ini
                 </button>
             </div>
