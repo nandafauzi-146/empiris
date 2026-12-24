@@ -30,6 +30,13 @@ class RegisteredUserController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return to_route('verification.notice');
+        if ($verification->lastDeliveryFailed) {
+            return to_route('verification.notice')->withErrors([
+                'delivery' => 'Akun dibuat, namun email OTP gagal dikirim. Periksa konfigurasi pengiriman email lalu klik kirim ulang.',
+            ]);
+        }
+
+        return to_route('verification.notice')
+            ->with('status', 'Pendaftaran berhasil. Kode OTP telah dikirim ke email Anda.');
     }
 }

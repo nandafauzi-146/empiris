@@ -9,25 +9,30 @@ use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Throwable;
 
 class PasswordResetOtpService
 {
+    public bool $lastDeliveryFailed = false;
+
     public function send(string $email): bool
     {
+        $this->lastDeliveryFailed = false;
         $normalizedEmail = Str::lower(trim($email));
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $now = now();
 
-        return DB::transaction(function () use ($normalizedEmail, $code, $now): bool {
+        $recipientEmail = DB::transaction(function () use ($normalizedEmail, $code, $now): ?string {
             $user = User::query()
                 ->whereRaw('LOWER(email) = ?', [$normalizedEmail])
                 ->lockForUpdate()
                 ->first();
 
             if ($user === null) {
-                return false;
+                return null;
             }
 
             $existing = DB::table('password_reset_tokens')
@@ -40,7 +45,7 @@ class PasswordResetOtpService
                 && $existing->resend_available_at !== null
                 && now()->isBefore($existing->resend_available_at)
             ) {
-                return false;
+                return null;
             }
 
             DB::table('password_reset_tokens')->updateOrInsert(
@@ -58,10 +63,35 @@ class PasswordResetOtpService
                 ],
             );
 
-            Mail::to($user->email)->queue((new PasswordResetOtp($code))->afterCommit());
-
-            return true;
+            return $user->email;
         });
+
+        if ($recipientEmail === null) {
+            return false;
+        }
+
+        try {
+            Mail::to($recipientEmail)->send(new PasswordResetOtp($code));
+        } catch (Throwable $exception) {
+            $this->lastDeliveryFailed = true;
+
+            DB::table('password_reset_tokens')
+                ->where('email', $normalizedEmail)
+                ->update(['resend_available_at' => now()->toDateTimeString()]);
+
+            $mailer = (string) config('mail.default');
+            Log::error('Gagal mengirim email OTP reset kata sandi.', [
+                'email_domain' => Str::after($recipientEmail, '@'),
+                'mailer' => $mailer,
+                'host' => config("mail.mailers.{$mailer}.host"),
+                'port' => config("mail.mailers.{$mailer}.port"),
+                'from' => config('mail.from.address'),
+                'exception' => $exception::class,
+                'error' => $exception->getMessage(),
+            ]);
+        }
+
+        return true;
     }
 
     public function reset(string $email, string $code, string $newPassword): bool

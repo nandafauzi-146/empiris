@@ -189,10 +189,27 @@ class ConsultationController extends Controller
 
     public function create(Request $request): View
     {
+        $validServices = [
+            'Tour & Wisata',
+            'Event & Gathering',
+            'Outbound',
+            'Rental Armada',
+            'Team Building',
+            'Kunjungan Industri & Edukasi',
+            'Pelatihan & Pengembangan SDM',
+            'Hiburan & Awarding',
+        ];
+        $repeatConsultation = $request->filled('ulangi')
+            ? $request->user()->consultations()->find($request->integer('ulangi'))
+            : null;
+        $requestedService = (string) $request->query('layanan', '');
+
+        $selectedService = $repeatConsultation?->layanan
+            ?? (in_array($requestedService, $validServices, true) ? $requestedService : '');
+
         return view('account.consultations.create', [
-            'selectedService' => $request->query('layanan') === 'Rental Armada'
-                ? 'Rental Armada'
-                : '',
+            'selectedService' => $selectedService,
+            'repeatConsultation' => $repeatConsultation,
         ]);
     }
 
@@ -237,16 +254,82 @@ class ConsultationController extends Controller
 
     public function index(Request $request): View
     {
+        $user = $request->user();
+
         /** @var LengthAwarePaginator<int, Consultation> $consultations */
-        $consultations = $request->user()
+        $consultations = $user
             ->consultations()
             ->latest('created_at')
             ->latest('id_konsultasi')
             ->paginate(10);
 
+        $calStart = today()->subMonths(2)->startOfMonth();
+        $calEnd = today()->addMonths(3)->endOfMonth();
+        $calendarEvents = [];
+
+        $projectsForCalendar = Project::query()
+            ->where('id_klien', $user->getKey())
+            ->whereNotNull('tgl_mulai')
+            ->whereBetween('tgl_mulai', [$calStart, $calEnd])
+            ->where('status', '!=', 'batal')
+            ->orderBy('tgl_mulai')
+            ->get(['id_proyek', 'nama', 'tgl_mulai', 'status']);
+
+        foreach ($projectsForCalendar as $project) {
+            $dateKey = $project->tgl_mulai->toDateString();
+            $calendarEvents[$dateKey][] = [
+                'type' => 'project',
+                'status' => $project->status,
+                'tone' => $project->status === 'selesai' ? 'neutral' : ($project->status === 'berjalan' ? 'rose' : 'amber'),
+                'title' => $project->nama,
+                'meta' => 'Proyek · '.ucfirst($project->status),
+                'url' => route('account.projects.index'),
+            ];
+        }
+
+        $termsForCalendar = PaymentTerm::query()
+            ->with('project:id_proyek,nama')
+            ->whereHas('project', fn ($query) => $query->where('id_klien', $user->getKey()))
+            ->whereNotNull('jatuh_tempo')
+            ->whereBetween('jatuh_tempo', [$calStart, $calEnd])
+            ->orderBy('jatuh_tempo')
+            ->get(['id_termin', 'id_proyek', 'nama', 'jatuh_tempo', 'status']);
+
+        foreach ($termsForCalendar as $term) {
+            $dateKey = $term->jatuh_tempo->toDateString();
+            $calendarEvents[$dateKey][] = [
+                'type' => 'payment',
+                'status' => $term->status === 'lunas' ? 'selesai' : 'terjadwal',
+                'tone' => $term->status === 'lunas' ? 'neutral' : 'rose',
+                'title' => ($term->project?->nama ? $term->project->nama.' — ' : '').$term->nama,
+                'meta' => $term->status === 'lunas' ? 'Termin lunas' : 'Jatuh tempo termin',
+                'url' => route('account.projects.index'),
+            ];
+        }
+
+        $consultationsForCalendar = $user
+            ->consultations()
+            ->whereNotNull('tanggal_rencana')
+            ->whereBetween('tanggal_rencana', [$calStart, $calEnd])
+            ->where('status', '!=', KonsultasiStatus::Batal->value)
+            ->orderBy('tanggal_rencana')
+            ->get(['id_konsultasi', 'nomor_konsultasi', 'layanan', 'tujuan', 'tanggal_rencana', 'status']);
+
+        foreach ($consultationsForCalendar as $item) {
+            $dateKey = $item->tanggal_rencana->toDateString();
+            $calendarEvents[$dateKey][] = [
+                'type' => 'consultation',
+                'status' => $item->status === KonsultasiStatus::Deal ? 'selesai' : 'terjadwal',
+                'tone' => 'amber',
+                'title' => $item->layanan.($item->tujuan ? ' · '.$item->tujuan : ''),
+                'meta' => $item->nomor_konsultasi,
+                'url' => route('account.consultations.show', $item),
+            ];
+        }
+
         return view('account.consultations.index', [
             'consultations' => $consultations,
-            'activeConsultationCount' => $request->user()
+            'activeConsultationCount' => $user
                 ->consultations()
                 ->whereIn('status', [
                     KonsultasiStatus::Baru->value,
@@ -255,13 +338,16 @@ class ConsultationController extends Controller
                 ])
                 ->count(),
             'activeProjectCount' => Project::query()
-                ->where('id_klien', $request->user()->getKey())
+                ->where('id_klien', $user->getKey())
                 ->whereIn('status', ['terjadwal', 'berjalan'])
                 ->count(),
             'outstandingPaymentCount' => PaymentTerm::query()
-                ->whereHas('project', fn ($query) => $query->where('id_klien', $request->user()->getKey()))
+                ->whereHas('project', fn ($query) => $query->where('id_klien', $user->getKey()))
                 ->where('status', 'belum_bayar')
                 ->count(),
+            'calendarEvents' => $calendarEvents,
+            'calendarToday' => today()->toDateString(),
+            'calendarInitialMonth' => today()->format('Y-m'),
         ]);
     }
 

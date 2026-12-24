@@ -1,7 +1,7 @@
 <footer @class(['site-footer-wrap', 'auth-footer' => request()->routeIs('login', 'register', 'verification.notice')])>
     <div class="site-footer page-shell">
         <a class="brand-mark footer-brand" href="{{ route('home') }}" aria-label="Empirise, kembali ke beranda">
-            <img src="{{ asset('images/destinasi/empirise-logo.png') }}" alt="Empirise Jalan-Jalan" width="140" height="44" loading="lazy">
+            <img src="{{ asset('images/figma/empirise-logo.png') }}" alt="Empirise Jalan-Jalan" width="140" height="44" loading="lazy">
         </a>
         <nav class="footer-links" aria-label="Navigasi footer">
             <a href="{{ route('about') }}">Tentang</a>

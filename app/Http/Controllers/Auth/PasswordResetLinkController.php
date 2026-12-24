@@ -23,6 +23,14 @@ class PasswordResetLinkController extends Controller
         $service->send($email);
         $request->session()->put('password_reset_email', $email);
 
+        if ($service->lastDeliveryFailed) {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors([
+                    'email' => 'Gagal mengirim email OTP reset kata sandi. Periksa konfigurasi mail server atau coba beberapa saat lagi.',
+                ]);
+        }
+
         return to_route('password.reset')->with(
             'status',
             'Jika alamat email terdaftar, kode OTP reset kata sandi telah dikirim.',

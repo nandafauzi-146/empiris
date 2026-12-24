@@ -424,3 +424,52 @@ it('marks a reply notification failed after the final queue attempt', function (
         'error' => 'SMTP unavailable',
     ]);
 });
+
+it('groups cancelled consultations in the sidebar archive toggle and renders read-only workspace with reopen action', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $client = User::factory()->create(['role' => 'klien']);
+    $activeConsultation = Consultation::factory()->create([
+        'id_klien' => $client->id,
+        'nama' => 'Budi Santoso',
+        'status' => 'baru',
+    ]);
+    $cancelledConsultation = Consultation::factory()->create([
+        'id_klien' => $client->id,
+        'nama' => 'Dewi Arsip',
+        'status' => 'batal',
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.consultations.show', $cancelledConsultation))
+        ->assertOk()
+        ->assertSeeText('Budi Santoso')
+        ->assertSeeText('Riwayat dibatalkan')
+        ->assertSee('admin-sidebar-thread-dot is-cancelled', false)
+        ->assertSeeText('Dibatalkan')
+        ->assertSeeText('Buka kembali')
+        ->assertDontSee('data-admin-reply-form', false);
+
+    $this->actingAs($admin)
+        ->postJson(route('admin.consultations.replies.store', $cancelledConsultation), [
+            'pesan' => 'Coba balas arsip.',
+        ])
+        ->assertStatus(422);
+
+    $this->actingAs($admin)
+        ->post(route('admin.consultations.quick-offer', $cancelledConsultation), [
+            'items' => [
+                ['nama_item' => 'Paket', 'jumlah' => 1, 'harga_satuan' => 100000],
+            ],
+        ])
+        ->assertStatus(422);
+
+    $this->actingAs($admin)
+        ->post(route('admin.consultations.reopen', $cancelledConsultation))
+        ->assertRedirect(route('admin.consultations.show', $cancelledConsultation));
+
+    $this->assertDatabaseHas('konsultasi', [
+        'id_konsultasi' => $cancelledConsultation->id_konsultasi,
+        'status' => 'baru',
+    ]);
+    expect($activeConsultation->fresh()->status->value)->toBe('baru');
+});

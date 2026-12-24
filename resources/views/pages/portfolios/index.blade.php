@@ -5,71 +5,122 @@
 
 @section('content')
     @php
-        $portfolios = [
-            ['Rapat Kerja Nasional Instansi', 'Bandung', 'Instansi', '2025', 'rapat-kerja-nasional-instansi', null],
-            ['Gathering Tahunan 400 Karyawan', 'Yogyakarta', 'Korporat', '2024', 'gathering-tahunan-400-karyawan', null],
-            ['Studi Lapangan Mahasiswa Arsitektur', 'Bali', 'Kampus', '2024', 'studi-lapangan-mahasiswa-arsitektur', null],
-            ['Outbound Pegawai Dinas', 'Bogor', 'Instansi', '2023', 'outbound-pegawai-dinas', null],
-            ['Team Building Startup Teknologi', 'Labuan Bajo', 'Korporat', '2025', 'team-building-startup-teknologi', null],
-            ['Wisuda & Wisata Angkatan', 'Malang', 'Kampus', '2025', 'wisuda-wisata-angkatan', null],
-        ];
+        $portfolioPresets = config('empirise.portfolios', []);
+        $portfolios = collect($portfolioPresets)
+            ->map(fn (array $item, string $slug): array => [
+                $item['title'],
+                $item['location'],
+                $item['category'],
+                $item['year'],
+                $slug,
+                $item['cover'],
+            ])
+            ->values()
+            ->all();
 
         if (in_array('portofolio', $managedContentTypes, true)) {
             $portfolios = $managedContent->get('portofolio', collect())
+                ->reject(fn ($content): bool => ($content->slug ?? '') === 'wisuda-wisata-angkatan')
                 ->take(6)
-                ->map(fn ($content): array => [
-                    $content->judul,
-                    $content->metadata['lokasi'] ?? $content->metadata['location'] ?? '',
-                    $content->metadata['kategori'] ?? $content->metadata['category'] ?? '',
-                    $content->metadata['tahun'] ?? $content->metadata['year'] ?? '',
-                    $content->slug ?? '',
-                    $content->metadata['image'] ?? $content->metadata['gambar'] ?? null,
-                ])->all();
+                ->map(function ($content) use ($portfolioPresets): array {
+                    $slug = $content->slug ?? '';
+                    $rawImage = $content->metadata['image'] ?? $content->metadata['gambar'] ?? '';
+                    $resolvedImage = (is_string($rawImage) && $rawImage !== '' && ! str_starts_with($rawImage, 'images/figma/'))
+                        ? $rawImage
+                        : ($portfolioPresets[$slug]['cover'] ?? null);
+
+                    return [
+                        $content->judul,
+                        $content->metadata['lokasi'] ?? $content->metadata['location'] ?? '',
+                        $content->metadata['kategori'] ?? $content->metadata['category'] ?? '',
+                        $content->metadata['tahun'] ?? $content->metadata['year'] ?? '',
+                        $slug,
+                        $resolvedImage,
+                    ];
+                })->all();
         }
+        $preferredOrder = [
+            'gathering-tahunan-400-karyawan' => 0,
+            'studi-lapangan-mahasiswa-arsitektur' => 1,
+            'outbound-pegawai-dinas' => 2,
+            'team-building-startup-teknologi' => 3,
+            'rapat-kerja-nasional-instansi' => 4,
+        ];
+
+        usort($portfolios, function (array $a, array $b) use ($preferredOrder): int {
+            $orderA = $preferredOrder[$a[4]] ?? 999;
+            $orderB = $preferredOrder[$b[4]] ?? 999;
+
+            return $orderA <=> $orderB;
+        });
+
+        $categories = ['Korporat', 'Kampus', 'Instansi'];
     @endphp
 
-    <div class="public-page">
-        <section class="page-intro page-shell">
-            <p class="section-eyebrow">PORTOFOLIO PILIHAN</p>
-            <h1>Kegiatan yang telah kami wujudkan.</h1>
-            <p>Contoh kegiatan perjalanan, gathering, dan team building untuk beragam kelompok.</p>
-        </section>
+    <div class="public-page portfolio-index-page">
+        <section class="portfolio-index-section page-shell">
+            <header class="portfolio-index-header">
+                <p class="section-eyebrow">PORTOFOLIO</p>
+                <h1>Hasil kerja kami</h1>
 
-        <section class="content-section page-shell">
-            <div class="listing-controls" aria-label="Filter portofolio">
-                <label class="listing-filter" for="portfolio-category">
-                    Kategori
-                    <select id="portfolio-category" data-portfolio-category>
-                        <option value="">Semua kategori</option>
-                        <option>Instansi</option>
-                        <option>Korporat</option>
-                        <option>Kampus</option>
-                    </select>
-                </label>
-                <label class="listing-filter" for="portfolio-year">
-                    Tahun
-                    <select id="portfolio-year" data-portfolio-year>
-                        <option value="">Semua tahun</option>
-                        <option>2025</option>
-                        <option>2024</option>
-                        <option>2023</option>
-                    </select>
-                </label>
-            </div>
+                <div class="portfolio-filter-pills" role="group" aria-label="Filter kategori portofolio" data-portfolio-filters>
+                    <button
+                        type="button"
+                        class="portfolio-filter-pill is-active"
+                        data-portfolio-filter=""
+                        aria-pressed="true"
+                    >
+                        Semua
+                    </button>
+                    @foreach ($categories as $categoryOption)
+                        <button
+                            type="button"
+                            class="portfolio-filter-pill"
+                            data-portfolio-filter="{{ $categoryOption }}"
+                            aria-pressed="false"
+                        >
+                            {{ $categoryOption }}
+                        </button>
+                    @endforeach
+                </div>
+            </header>
+
             <div class="portfolio-grid">
                 @foreach ($portfolios as [$title, $location, $category, $year, $slug, $image])
-                    <div data-portfolio-listing data-category="{{ $category }}" data-year="{{ $year }}">
-                        <x-portfolio-card
-                            :title="$title"
-                            :location="$location"
-                            :category="$category"
-                            :year="$year"
-                            :image="$image ? (str_starts_with($image, 'http') ? $image : asset($image)) : null"
-                            :href="in_array($slug, ['rapat-kerja-nasional-instansi', 'gathering-tahunan-400-karyawan', 'studi-lapangan-mahasiswa-arsitektur', 'outbound-pegawai-dinas', 'team-building-startup-teknologi', 'wisuda-wisata-angkatan'], true) ? route('portfolios.show', $slug) : route('portfolios.index')"
-                        />
-                    </div>
+                    @php
+                        $href = array_key_exists($slug, $portfolioPresets)
+                            ? route('portfolios.show', $slug)
+                            : route('portfolios.index');
+                        $imageUrl = $image
+                            ? (str_starts_with($image, 'http') ? $image : asset($image))
+                            : null;
+                    @endphp
+                    <a
+                        href="{{ $href }}"
+                        class="portfolio-index-card"
+                        data-portfolio-listing
+                        data-category="{{ $category }}"
+                    >
+                        <div class="portfolio-index-media">
+                            @if ($imageUrl)
+                                <img src="{{ $imageUrl }}" alt="{{ $title }}" loading="lazy">
+                            @else
+                                <div class="portfolio-index-fallback" aria-hidden="true">
+                                    <span>{{ $category }}</span>
+                                </div>
+                            @endif
+                        </div>
+                        <div class="portfolio-index-body">
+                            <div class="portfolio-index-meta">
+                                <span class="portfolio-index-badge">{{ $category }}</span>
+                                <span class="portfolio-index-year">{{ $year }}</span>
+                            </div>
+                            <h2>{{ $title }}</h2>
+                        </div>
+                    </a>
                 @endforeach
             </div>
+
             <p class="listing-empty hidden" data-portfolio-empty>Tidak ada portofolio yang cocok dengan pilihan Anda.</p>
         </section>
     </div>

@@ -6,7 +6,7 @@
 @section('content')
     <div class="public-page">
         @if (session('consultation_number'))
-            <section class="bg-white pt-8 pb-4">
+            <section class="bg-white pt-8 pb-4 dark:bg-[#0d0d11]">
                 <div class="page-shell max-w-4xl mx-auto px-4 sm:px-6">
                     <div class="consultation-success" role="status" aria-live="polite">
                         <div class="consultation-success-icon" aria-hidden="true">✓</div>

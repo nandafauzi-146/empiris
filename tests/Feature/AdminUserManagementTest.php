@@ -59,21 +59,41 @@ it('rejects invalid admin credentials without creating a user or audit entry', f
     $this->assertDatabaseCount('audit_log', 0);
 });
 
-it('changes another user role and stores the before and after values in the audit log', function () {
+it('blocks promoting a client user to admin and hides admin option on client rows', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin]);
-    $client = User::factory()->create(['role' => UserRole::Klien]);
+    $client = User::factory()->create(['role' => UserRole::Klien, 'name' => 'Klien Reguler']);
+
+    $this->actingAs($admin)
+        ->get(route('admin.users.index'))
+        ->assertOk()
+        ->assertSee('autocomplete="off"', false)
+        ->assertSee('autocomplete="new-password"', false)
+        ->assertSeeText('Admin · Anda')
+        ->assertDontSee('id="role-'.$client->id.'"', false);
 
     $this->actingAs($admin)
         ->patch(route('admin.users.role', $client), ['role' => UserRole::Admin->value])
+        ->assertForbidden();
+
+    expect($client->fresh()->role)->toBe(UserRole::Klien);
+    $this->assertDatabaseCount('audit_log', 0);
+});
+
+it('demotes another admin to client and stores the before and after values in the audit log', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $otherAdmin = User::factory()->create(['role' => UserRole::Admin]);
+
+    $this->actingAs($admin)
+        ->patch(route('admin.users.role', $otherAdmin), ['role' => UserRole::Klien->value])
         ->assertRedirect(route('admin.users.index'))
         ->assertSessionHas('status', 'Peran pengguna berhasil diperbarui.');
 
-    expect($client->fresh()->role)->toBe(UserRole::Admin);
+    expect($otherAdmin->fresh()->role)->toBe(UserRole::Klien);
     $auditLog = AuditLog::query()->where('aksi', 'peran_pengguna_diubah')->firstOrFail();
     expect($auditLog->id_user)->toBe($admin->id)
-        ->and($auditLog->id_objek)->toBe($client->id)
-        ->and($auditLog->sebelum)->toBe(['role' => UserRole::Klien->value])
-        ->and($auditLog->sesudah)->toBe(['role' => UserRole::Admin->value]);
+        ->and($auditLog->id_objek)->toBe($otherAdmin->id)
+        ->and($auditLog->sebelum)->toBe(['role' => UserRole::Admin->value])
+        ->and($auditLog->sesudah)->toBe(['role' => UserRole::Klien->value]);
 });
 
 it('prevents an admin from changing or deactivating their own account', function () {

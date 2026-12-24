@@ -31,6 +31,7 @@ class ContentController extends Controller
             'types' => AdminContent::TYPES,
             'typeLabel' => AdminContent::TYPES[$type],
             'typeLinks' => collect(AdminContent::TYPES)
+                ->except(['klien', 'testimoni'])
                 ->map(fn (string $label, string $key): object => (object) [
                     'label' => $label,
                     'url' => route('admin.content.index', ['jenis' => $key]),
@@ -40,7 +41,7 @@ class ContentController extends Controller
                         : 'border-line text-copy hover:border-ink',
                 ])
                 ->values(),
-            'supportsImages' => in_array($type, ['destinasi', 'portofolio', 'layanan'], true),
+            'supportsImages' => in_array($type, ['destinasi', 'portofolio', 'layanan', 'tim'], true),
             'contents' => AdminContent::query()
                 ->where('jenis', $type)
                 ->orderBy('urutan')
@@ -99,21 +100,29 @@ class ContentController extends Controller
     {
         $admin = $request->user();
         abort_unless($admin instanceof User, 403);
+        $jenis = $content->jenis;
+        $imagePath = $content->metadata['image'] ?? null;
+
         DB::transaction(function () use ($admin, $auditLogger, $content): void {
-            $before = $content->only(['aktif', 'status']);
-            $content->update(['aktif' => false, 'status' => 'tersembunyi']);
+            $before = $content->only(['jenis', 'judul', 'slug', 'deskripsi', 'metadata', 'status', 'aktif', 'urutan']);
+            $contentId = (int) $content->id_konten;
+            $content->delete();
             $auditLogger->record(
                 $admin,
-                'konten_dinonaktifkan',
+                'konten_dihapus',
                 'konten_admin',
-                (int) $content->id_konten,
+                $contentId,
                 $before,
-                $content->only(['aktif', 'status']),
+                null,
             );
         });
 
-        return to_route('admin.content.index', ['jenis' => $content->jenis])
-            ->with('status', 'Konten dinonaktifkan dan tidak dihapus permanen.');
+        if (is_string($imagePath) && str_starts_with($imagePath, 'storage/konten-web/')) {
+            Storage::disk('public')->delete(Str::after($imagePath, 'storage/'));
+        }
+
+        return to_route('admin.content.index', ['jenis' => $jenis])
+            ->with('status', 'Konten berhasil dihapus.');
     }
 
     /**
@@ -136,7 +145,17 @@ class ContentController extends Controller
             'deskripsi' => ['nullable', 'string', 'max:10000'],
             'metadata_json' => ['nullable', 'string', 'json'],
             'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-            'icon' => ['nullable', 'string', 'in:map,calendar,gamepad,bus,users'],
+            'icon' => ['nullable', 'string', 'max:60', 'regex:/^[A-Za-z0-9-]+$/'],
+            'peran' => ['nullable', 'string', 'max:120'],
+            'segmen' => ['nullable', 'string', 'max:60'],
+            'tahun' => ['nullable', 'string', 'max:20'],
+            'lokasi' => ['nullable', 'string', 'max:120'],
+            'testimoni' => ['nullable', 'string', 'max:2000'],
+            'pemberi_testimoni' => ['nullable', 'string', 'max:120'],
+            'wilayah' => ['nullable', 'string', 'max:120'],
+            'kategori' => ['nullable', 'string', 'max:120'],
+            'estimasi_biaya' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
+            'kata_kunci' => ['nullable', 'string', 'max:500'],
             'status' => ['required', Rule::in(['tampil', 'draf', 'tersembunyi'])],
             'aktif' => ['nullable', 'boolean'],
             'urutan' => ['required', 'integer', 'min:0', 'max:100000'],
@@ -187,13 +206,83 @@ class ContentController extends Controller
             $metadata['icon'] = $validated['icon'];
         }
 
+        if ($validated['jenis'] === 'tim' && $request->has('peran')) {
+            $metadata = is_array($metadata) ? $metadata : [];
+            $role = trim((string) ($validated['peran'] ?? ''));
+            if ($role === '') {
+                unset($metadata['peran']);
+            } else {
+                $metadata['peran'] = $role;
+            }
+        }
+
+        if ($validated['jenis'] === 'portofolio') {
+            $portfolioMap = [
+                'segmen' => 'kategori',
+                'tahun' => 'tahun',
+                'lokasi' => 'lokasi',
+                'testimoni' => 'testimoni',
+                'pemberi_testimoni' => 'pemberi_testimoni',
+            ];
+            foreach ($portfolioMap as $inputKey => $metaKey) {
+                if ($request->has($inputKey)) {
+                    $metadata = is_array($metadata) ? $metadata : [];
+                    $fieldValue = trim((string) ($validated[$inputKey] ?? ''));
+                    if ($fieldValue === '') {
+                        unset($metadata[$metaKey]);
+                    } else {
+                        $metadata[$metaKey] = $fieldValue;
+                    }
+                }
+            }
+        }
+
+        if ($validated['jenis'] === 'destinasi') {
+            foreach (['wilayah', 'kategori', 'kata_kunci'] as $metaKey) {
+                if ($request->has($metaKey)) {
+                    $metadata = is_array($metadata) ? $metadata : [];
+                    $fieldValue = trim((string) ($validated[$metaKey] ?? ''));
+                    if ($fieldValue === '') {
+                        unset($metadata[$metaKey]);
+                    } else {
+                        $metadata[$metaKey] = $fieldValue;
+                    }
+                }
+            }
+
+            if ($request->has('estimasi_biaya')) {
+                $metadata = is_array($metadata) ? $metadata : [];
+                $rawCost = $request->input('estimasi_biaya');
+                if ($rawCost === null || $rawCost === '') {
+                    unset($metadata['estimasi_biaya']);
+                } else {
+                    $metadata['estimasi_biaya'] = (int) $rawCost;
+                }
+            }
+        }
+
         unset($validated['metadata_json']);
         unset($validated['gambar']);
         unset($validated['icon']);
+        unset($validated['peran']);
+        unset($validated['segmen'], $validated['tahun'], $validated['lokasi'], $validated['testimoni'], $validated['pemberi_testimoni']);
+        unset($validated['wilayah'], $validated['kategori'], $validated['estimasi_biaya'], $validated['kata_kunci']);
 
-        $slug = isset($validated['slug']) && is_string($validated['slug'])
+        $slug = isset($validated['slug']) && is_string($validated['slug']) && $validated['slug'] !== ''
             ? Str::slug($validated['slug'])
             : null;
+
+        if ($slug === null && $existing === null && in_array($validated['jenis'], ['portofolio', 'destinasi'], true)) {
+            $baseSlug = Str::slug($validated['judul']);
+            if ($baseSlug !== '') {
+                $candidate = $baseSlug;
+                $suffix = 2;
+                while (AdminContent::query()->where('jenis', $validated['jenis'])->where('slug', $candidate)->exists()) {
+                    $candidate = $baseSlug.'-'.$suffix++;
+                }
+                $slug = $candidate;
+            }
+        }
 
         $limits = [
             'layanan' => 5,

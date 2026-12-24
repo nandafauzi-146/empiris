@@ -22,7 +22,7 @@
                                     <tr>
                                         <td style="padding: 16px 18px;">
                                             <p style="margin: 0 0 8px; color: #737373; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">Nomor konsultasi</p>
-                                            <p style="margin: 0; color: #d32f2f; font-size: 18px; font-weight: 700;">{{ $consultation->nomor_konsultasi }}</p>
+                                            <p style="margin: 0; color: #dc2626; font-size: 18px; font-weight: 700;">{{ $consultation->nomor_konsultasi }}</p>
                                         </td>
                                     </tr>
                                 </table>
@@ -67,7 +67,7 @@
                                 @endif
 
                                 @if ($forAdmin && $consultation->layanan === 'Rental Armada')
-                                    <p style="margin: 16px 0 0; padding: 12px 14px; border-left: 3px solid #d32f2f; background-color: #fff5f5; color: #525252;">Permintaan armada ini belum menjadi reservasi. Konfirmasi ketersediaan dan penawaran akan diberikan oleh admin.</p>
+                                    <p style="margin: 16px 0 0; padding: 12px 14px; border-left: 3px solid #dc2626; background-color: #fff5f5; color: #525252;">Permintaan armada ini belum menjadi reservasi. Konfirmasi ketersediaan dan penawaran akan diberikan oleh admin.</p>
                                     <p style="margin: 12px 0 0;">Jenis kendaraan: {{ $consultation->jenis_kendaraan }}<br>
                                         Lokasi penjemputan: {{ $consultation->lokasi_jemput }}
                                         @if ($consultation->jam_jemput)
@@ -81,7 +81,7 @@
 
                                 <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top: 24px;">
                                     <tr>
-                                        <td align="center" bgcolor="#d32f2f" style="border-radius: 999px;">
+                                        <td align="center" bgcolor="#dc2626" style="border-radius: 999px;">
                                             <a href="{{ $homeUrl }}" style="display: inline-block; padding: 13px 22px; border-radius: 999px; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none;">Kunjungi Empirise</a>
                                         </td>
                                     </tr>

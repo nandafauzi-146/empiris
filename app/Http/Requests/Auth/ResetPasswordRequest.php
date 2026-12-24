@@ -16,6 +16,7 @@ class ResetPasswordRequest extends FormRequest
     {
         $this->merge([
             'email' => Str::lower(trim((string) $this->input('email'))),
+            'otp' => (string) preg_replace('/\s+/', '', (string) $this->input('otp')),
         ]);
     }
 

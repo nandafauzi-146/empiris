@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>{{ $offer->judul ?: 'Proposal Penawaran Empirise' }}</title>
     @if (! ($isPdf ?? false))
-        <link rel="icon" type="image/png" href="{{ asset('images/destinasi/empirise-logo.png') }}">
+        <link rel="icon" type="image/png" href="{{ asset('images/figma/empirise-logo.png') }}">
     @endif
     <style>
         @page {
@@ -45,10 +45,10 @@
         .proposal-client-status {
             margin: 0 0 14px;
             padding: 12px 16px;
-            border: 1px solid #fecaca;
+            border: 1px solid rgba(220, 38, 38, 0.28);
             border-radius: 10px;
             background: #fff7f7;
-            color: #7f1d1d;
+            color: #dc2626;
         }
         .proposal-client-actions {
             display: flex;
@@ -70,7 +70,7 @@
             border: 0;
             border-radius: 999px;
             padding: 10px 16px;
-            background: #D32F2F;
+            background: #dc2626;
             color: #fff;
             font-size: 13px;
             font-weight: 700;
@@ -120,7 +120,7 @@
             margin-top: 6px;
         }
         .proposal-header-actions a {
-            color: #b91c1c;
+            color: #dc2626;
             font-weight: 700;
         }
         .sr-only {
@@ -151,7 +151,7 @@
         .proposal-share-links button {
             margin-left: 8px;
             background: transparent;
-            color: #b91c1c;
+            color: #dc2626;
             padding: 0;
         }
         .proposal-mobile-actions {
@@ -204,7 +204,7 @@
         @endif
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #D32F2F;
+            border-bottom: 2px solid #dc2626;
             padding-bottom: 10px;
             margin-bottom: 14px;
         }
@@ -245,7 +245,7 @@
         .brand-title {
             font-size: 20px;
             font-weight: bold;
-            color: #D32F2F;
+            color: #dc2626;
             margin: 0;
             letter-spacing: -0.5px;
         }
@@ -260,15 +260,15 @@
             color: #555;
         }
         .doc-title-block {
-            background-color: #FDE8E8;
-            border-left: 4px solid #D32F2F;
+            background-color: #fef2f2;
+            border-left: 4px solid #dc2626;
             padding: 10px 14px;
             margin-bottom: 16px;
         }
         .doc-title {
             font-size: 14px;
             font-weight: bold;
-            color: #991b1b;
+            color: #dc2626;
             margin: 0 0 4px 0;
         }
         .section-heading {
@@ -329,9 +329,9 @@
         .total-row td {
             background-color: #fef2f2;
             font-weight: bold;
-            color: #991b1b;
+            color: #dc2626;
             font-size: 11px;
-            border-top: 2px solid #D32F2F;
+            border-top: 2px solid #dc2626;
         }
         .day-box {
             background-color: #f9fafb;
@@ -342,7 +342,7 @@
         }
         .day-title {
             font-weight: bold;
-            color: #b91c1c;
+            color: #dc2626;
             margin-bottom: 2px;
         }
         .bullet-list {
@@ -437,13 +437,13 @@
         }
         .proposal-cover-accent {
             height: 3px;
-            background: #d32f2f;
+            background: #dc2626;
         }
         .proposal-cover-content {
             padding: 6% 8%;
         }
         .proposal-cover-eyebrow {
-            color: #d32f2f;
+            color: #dc2626;
             font-size: 8px;
             font-weight: 700;
             letter-spacing: .15em;
@@ -457,7 +457,7 @@
         .proposal-section-title {
             margin: 10px 0 5px;
             padding-left: 6px;
-            border-left: 3px solid #d32f2f;
+            border-left: 3px solid #dc2626;
             font-size: 11px;
             font-weight: 700;
         }
@@ -490,8 +490,8 @@
             margin-top: 4px;
             padding: 2px 6px;
             border-radius: 4px;
-            background: #fde8e8;
-            color: #d32f2f;
+            background: #fef2f2;
+            color: #dc2626;
             font-weight: 700;
         }
         .proposal-bullets {
@@ -508,7 +508,7 @@
         }
         .proposal-cost-table th {
             padding: 4px;
-            background: #d32f2f;
+            background: #dc2626;
             color: #fff;
             text-align: left;
         }
@@ -589,7 +589,7 @@
         $coverPhoto = $offer->photos->firstWhere('jenis', 'sampul');
         $coverImagePath = $coverPhoto
             ? 'storage/'.$coverPhoto->path
-            : 'images/destinasi/hero-solo.png';
+            : 'images/figma/hero-solo.png';
         $coverImageSource = $renderPdf ? public_path($coverImagePath) : asset($coverImagePath);
         $logoImagePath = $offer->logo_path ? public_path('storage/'.$offer->logo_path) : null;
         $logoImageSource = $renderPdf
@@ -667,7 +667,7 @@
             @else
                 <tr>
                     <td>
-                        <img src="{{ $renderPdf ? public_path('images/destinasi/hero-solo.png') : asset('images/destinasi/hero-solo.png') }}"
+                        <img src="{{ $renderPdf ? public_path('images/figma/hero-solo.png') : asset('images/figma/hero-solo.png') }}"
                              alt="Ilustrasi {{ $offer->consultation->tujuan ?: 'kegiatan' }}">
                         <p class="proposal-photo-caption">
                             {{ $offer->consultation->tujuan ?: 'Tujuan kegiatan' }} (ilustrasi)
@@ -808,7 +808,7 @@
                                         <form action="{{ route('api.payment-proofs.store', $term) }}" method="POST" enctype="multipart/form-data">
                                             @csrf
                                             <label class="sr-only" for="proposal-proof-{{ $term->id_termin }}">Unggah bukti untuk {{ $term->nama }}</label>
-                                            <input id="proposal-proof-{{ $term->id_termin }}" type="file" name="bukti" accept=".jpg,.jpeg,.png,.pdf" required>
+                                            <input id="proposal-proof-{{ $term->id_termin }}" type="file" name="bukti" accept="image/jpeg,image/png,.jpg,.jpeg,.png" required>
                                             <button class="proposal-action-link" type="submit">Unggah bukti</button>
                                         </form>
                                     @else

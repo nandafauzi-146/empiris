@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\KonsultasiStatus;
 use App\Enums\PenawaranStatus;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreConsultationReplyRequest;
 use App\Jobs\SendConsultationReplyNotification;
@@ -18,6 +19,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -40,6 +42,7 @@ class ConsultationController extends Controller
             'q.max' => 'Pencarian maksimal 120 karakter.',
         ]);
         $query = Consultation::query()
+            ->with('latestReply.sender')
             ->withCount('replies')
             ->when(
                 $validated['status'] ?? null,
@@ -57,13 +60,43 @@ class ConsultationController extends Controller
                 });
             });
 
+        $consultations = $query
+            ->orderByRaw("CASE WHEN status IN ('baru', 'dibalas') THEN 0 WHEN status = 'batal' THEN 2 ELSE 1 END")
+            ->latest('updated_at')
+            ->latest('id_konsultasi')
+            ->paginate(20)
+            ->withQueryString();
+
+        $activeConsultation = $consultations->first();
+        $activeReplies = collect();
+        $activeOffers = collect();
+        $activeMeetings = collect();
+
+        if ($activeConsultation instanceof Consultation) {
+            $activeReplies = $activeConsultation->replies()
+                ->with('sender')
+                ->reorder('created_at', 'desc')
+                ->orderByDesc('id_balasan')
+                ->limit(20)
+                ->get()
+                ->reverse()
+                ->values();
+            $activeOffers = $activeConsultation->offers()->with(['details', 'days', 'photos'])->get();
+            $activeMeetings = Schema::hasTable('pertemuan_konsultasi')
+                ? $activeConsultation->meetings()->get()
+                : collect();
+        }
+
         return view('admin.consultations.index', [
-            'consultations' => $query
-                ->orderByRaw("CASE WHEN status IN ('baru', 'dibalas') THEN 0 ELSE 1 END")
-                ->latest('updated_at')
-                ->latest('id_konsultasi')
-                ->paginate(20)
-                ->withQueryString(),
+            'consultations' => $consultations,
+            'sidebarConsultations' => $this->sidebarThreads($activeConsultation),
+            'activeSidebarConsultationId' => $activeConsultation?->getKey(),
+            'activeConsultation' => $activeConsultation,
+            'activeReplies' => $activeReplies,
+            'activeOffers' => $activeOffers,
+            'activeMeetings' => $activeMeetings,
+            'activeReplyCount' => $activeConsultation instanceof Consultation ? (int) $activeConsultation->replies_count : 0,
+            'activeMediaImages' => $this->collectImageMedia($activeOffers),
             'filters' => $validated,
             'needsResponseOnly' => $request->boolean('perlu_ditanggapi'),
         ]);
@@ -71,6 +104,8 @@ class ConsultationController extends Controller
 
     public function show(Consultation $consultation): View
     {
+        $consultation->loadMissing('latestReply.sender')->loadCount('replies');
+
         $replies = $consultation->replies()
             ->with('sender')
             ->reorder('created_at', 'desc')
@@ -78,11 +113,21 @@ class ConsultationController extends Controller
             ->paginate(20);
         $replies->setCollection($replies->getCollection()->reverse()->values());
         $offers = $consultation->offers()->with(['details', 'days', 'photos'])->get();
+        $meetings = Schema::hasTable('pertemuan_konsultasi')
+            ? $consultation->meetings()->get()
+            : collect();
+
+        $threadConsultations = $this->sidebarThreads($consultation);
 
         return view('admin.consultations.show', [
             'consultation' => $consultation,
+            'threadConsultations' => $threadConsultations,
+            'sidebarConsultations' => $threadConsultations,
+            'activeSidebarConsultationId' => $consultation->getKey(),
             'replies' => $replies,
             'offers' => $offers,
+            'meetings' => $meetings,
+            'mediaImages' => $this->collectImageMedia($offers),
             'activeDraft' => $offers
                 ->where('status', PenawaranStatus::Draft)
                 ->sortByDesc('versi')
@@ -90,11 +135,49 @@ class ConsultationController extends Controller
         ]);
     }
 
+    /**
+     * Collect image-only media paths from offer logos and photos; never expose documents or PDFs.
+     *
+     * @param  \Illuminate\Support\Collection<int, Penawaran>  $offers
+     * @return \Illuminate\Support\Collection<int, array{url: string, label: string}>
+     */
+    private function collectImageMedia(\Illuminate\Support\Collection $offers): \Illuminate\Support\Collection
+    {
+        $isImagePath = static fn (?string $path): bool => is_string($path)
+            && preg_match('/\.(jpe?g|png|webp|gif|avif)$/i', $path) === 1;
+
+        return $offers
+            ->flatMap(function (Penawaran $offer) use ($isImagePath): array {
+                $images = [];
+
+                if ($isImagePath($offer->logo_path)) {
+                    $images[] = [
+                        'url' => asset('storage/'.$offer->logo_path),
+                        'label' => 'Logo proposal v'.$offer->versi,
+                    ];
+                }
+
+                foreach ($offer->photos as $photo) {
+                    if ($isImagePath($photo->path)) {
+                        $images[] = [
+                            'url' => asset('storage/'.$photo->path),
+                            'label' => $photo->keterangan ?: ($photo->nama_destinasi ?: 'Foto '.$photo->jenis),
+                        ];
+                    }
+                }
+
+                return $images;
+            })
+            ->unique('url')
+            ->values();
+    }
+
     public function storeOffer(
         Request $request,
         Consultation $consultation,
         PenawaranService $service,
     ): RedirectResponse {
+        $this->ensureConsultationEditable($consultation);
         $validated = $request->validate([
             'judul' => ['nullable', 'string', 'max:190'],
             'pemahaman' => ['nullable', 'string', 'max:5000'],
@@ -154,6 +237,7 @@ class ConsultationController extends Controller
         Penawaran $offer,
         PenawaranService $service,
     ): RedirectResponse {
+        $this->ensureConsultationEditable($consultation);
         abort_unless($offer->id_konsultasi === $consultation->getKey(), 404);
         $newOffer = $service->buatVersiBaru($offer);
 
@@ -167,6 +251,7 @@ class ConsultationController extends Controller
         Penawaran $offer,
         PenawaranService $service,
     ): RedirectResponse {
+        $this->ensureConsultationEditable($consultation);
         abort_unless($offer->id_konsultasi === $consultation->getKey(), 404);
         $admin = $request->user();
         abort_unless($admin instanceof User, 403);
@@ -196,6 +281,7 @@ class ConsultationController extends Controller
 
     public function uploadLogo(Request $request, Consultation $consultation, Penawaran $offer): RedirectResponse
     {
+        $this->ensureConsultationEditable($consultation);
         abort_unless($offer->id_konsultasi === $consultation->getKey(), 404);
         abort_unless($offer->status === PenawaranStatus::Draft, 404);
         $request->validate([
@@ -215,6 +301,7 @@ class ConsultationController extends Controller
 
     public function uploadPhoto(Request $request, Consultation $consultation, Penawaran $offer): RedirectResponse
     {
+        $this->ensureConsultationEditable($consultation);
         abort_unless($offer->id_konsultasi === $consultation->getKey(), 404);
         abort_unless($offer->status === PenawaranStatus::Draft, 404);
         $validated = $request->validate([
@@ -272,6 +359,7 @@ class ConsultationController extends Controller
         Penawaran $offer,
         PenawaranFoto $photo,
     ): JsonResponse|RedirectResponse {
+        $this->ensureConsultationEditable($consultation);
         abort_unless($offer->id_konsultasi === $consultation->getKey(), 404);
         abort_unless($offer->status === PenawaranStatus::Draft, 404);
         abort_unless($photo->id_penawaran === $offer->getKey(), 404);
@@ -310,6 +398,7 @@ class ConsultationController extends Controller
 
     public function deletePhoto(Consultation $consultation, Penawaran $offer, PenawaranFoto $photo): RedirectResponse
     {
+        $this->ensureConsultationEditable($consultation);
         abort_unless($offer->id_konsultasi === $consultation->getKey(), 404);
         abort_unless($offer->status === PenawaranStatus::Draft, 404);
         abort_unless($photo->id_penawaran === $offer->getKey(), 404);
@@ -337,6 +426,7 @@ class ConsultationController extends Controller
         StoreConsultationReplyRequest $request,
         Consultation $consultation,
     ): JsonResponse|RedirectResponse {
+        $this->ensureConsultationEditable($consultation);
         [$reply, $emailLog] = DB::transaction(function () use ($request, $consultation): array {
             $reply = $consultation->replies()->create([
                 'id_pengirim' => $request->user()->getKey(),
@@ -369,5 +459,192 @@ class ConsultationController extends Controller
 
         return to_route('admin.consultations.show', $consultation)
             ->with('status', 'Balasan tersimpan dan email notifikasi dijadwalkan.');
+    }
+
+    public function updateStatus(Request $request, Consultation $consultation): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => [
+                'required',
+                'string',
+                Rule::in(array_column(KonsultasiStatus::cases(), 'value')),
+            ],
+        ], [
+            'status.required' => 'Pilih status konsultasi.',
+            'status.in' => 'Status konsultasi tidak valid.',
+        ]);
+
+        $consultation->update(['status' => $validated['status']]);
+
+        return back()->with('status', 'Status konsultasi berhasil diperbarui.');
+    }
+
+    public function reopen(Consultation $consultation): RedirectResponse
+    {
+        if (! $consultation->status->isCancelled()) {
+            return back()->with('status', 'Konsultasi sudah dalam status aktif.');
+        }
+
+        $hasSentOffer = $consultation->offers()
+            ->where('status', '!=', PenawaranStatus::Draft->value)
+            ->exists();
+        $hasAdminReply = $consultation->replies()
+            ->whereHas('sender', fn ($query) => $query->where('role', UserRole::Admin->value))
+            ->exists();
+
+        $restoredStatus = match (true) {
+            $hasSentOffer => KonsultasiStatus::Penawaran,
+            $hasAdminReply => KonsultasiStatus::Dibalas,
+            default => KonsultasiStatus::Baru,
+        };
+
+        $consultation->update(['status' => $restoredStatus]);
+
+        return to_route('admin.consultations.show', $consultation)
+            ->with('status', 'Konsultasi dibuka kembali dengan status '.$restoredStatus->label().'.');
+    }
+
+    public function storeMeeting(Request $request, Consultation $consultation): RedirectResponse
+    {
+        $this->ensureConsultationEditable($consultation);
+        $validated = $request->validate([
+            'tanggal_pertemuan' => ['required', 'date'],
+            'tempat_atau_link' => ['required', 'string', 'max:190'],
+            'hasil_diskusi' => ['required', 'string', 'max:2000'],
+        ], [
+            'tanggal_pertemuan.required' => 'Tanggal pertemuan wajib diisi.',
+            'tempat_atau_link.required' => 'Tempat atau tautan pertemuan wajib diisi.',
+            'hasil_diskusi.required' => 'Hasil diskusi wajib diisi.',
+        ]);
+
+        $consultation->meetings()->create([
+            'id_admin' => $request->user()?->getKey(),
+            'tanggal_pertemuan' => $validated['tanggal_pertemuan'],
+            'tempat_atau_link' => $validated['tempat_atau_link'],
+            'hasil_diskusi' => $validated['hasil_diskusi'],
+        ]);
+
+        return back()->with('status', 'Jadwal pertemuan dan hasil diskusi berhasil dicatat.');
+    }
+
+    public function storeQuickOffer(
+        Request $request,
+        Consultation $consultation,
+        PenawaranService $service,
+    ): RedirectResponse {
+        $this->ensureConsultationEditable($consultation);
+        abort_unless($consultation->id_klien !== null, 422, 'Penawaran hanya dapat dibuat untuk konsultasi yang tertaut ke klien.');
+
+        $validated = $request->validate([
+            'catatan_admin' => ['nullable', 'string', 'max:5000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.nama_item' => ['required', 'string', 'max:190'],
+            'items.*.jumlah' => ['required', 'numeric', 'min:0.01', 'max:999999'],
+            'items.*.harga_satuan' => ['required', 'integer', 'min:1', 'max:999999999999'],
+        ], [
+            'items.required' => 'Minimal satu komponen penawaran wajib diisi.',
+            'items.*.nama_item.required' => 'Nama komponen wajib diisi.',
+            'items.*.jumlah.required' => 'Jumlah komponen wajib diisi.',
+            'items.*.harga_satuan.required' => 'Harga satuan wajib lebih dari nol.',
+            'items.*.harga_satuan.min' => 'Harga satuan wajib lebih dari nol.',
+        ]);
+
+        $admin = $request->user();
+        abort_unless($admin instanceof User, 403);
+
+        $durasi = max(1, min(7, (int) ($consultation->durasi_hari ?: 1)));
+        $days = collect(range(1, $durasi))->map(fn (int $day): array => [
+            'judul' => 'Hari '.$day.': '.($day === 1 ? 'Kedatangan & Pembukaan' : ($day === $durasi ? 'Penutupan & Kepulangan' : 'Kegiatan Utama')),
+            'isi' => 'Aktivitas terkoordinasi dan kunjungan program sesuai kesepakatan dengan tim '.$consultation->nama.'.',
+        ])->all();
+
+        $draft = $consultation->offers()
+            ->where('status', PenawaranStatus::Draft)
+            ->first();
+
+        if ($draft === null) {
+            $draft = $service->buat(
+                $consultation,
+                collect($validated['items'])->map(fn (array $item): array => [
+                    'nama_item' => $item['nama_item'],
+                    'jumlah' => $item['jumlah'],
+                    'satuan' => 'unit',
+                    'harga_satuan' => (int) $item['harga_satuan'],
+                    'asal' => 'manual',
+                ])->all(),
+                $validated['catatan_admin'] ?? null,
+                [
+                    'judul' => 'Penawaran '.$consultation->layanan.($consultation->instansi ? ' - '.$consultation->instansi : ''),
+                    'pemahaman' => $consultation->cerita_kebutuhan ?: ('Rencana perjalanan '.$consultation->layanan.' untuk '.$consultation->nama.'.'),
+                    'days' => $days,
+                ],
+            );
+        } else {
+            DB::transaction(function () use ($draft, $validated, $service): void {
+                $draft->update([
+                    'catatan_admin' => $validated['catatan_admin'] ?? null,
+                ]);
+                $draft->details()->delete();
+
+                foreach (array_values($validated['items']) as $index => $item) {
+                    $draft->details()->create([
+                        'urutan' => $index + 1,
+                        'nama_item' => $item['nama_item'],
+                        'jumlah' => $item['jumlah'],
+                        'satuan' => 'unit',
+                        'harga_satuan' => (int) $item['harga_satuan'],
+                        'asal' => 'manual',
+                    ]);
+                }
+
+                $service->hitungTotal($draft);
+            });
+        }
+
+        $service->kirim($draft->fresh(), $admin);
+
+        return back()->with('status', 'Penawaran versi '.$draft->versi.' berhasil dikirim kepada klien.');
+    }
+
+    private function ensureConsultationEditable(Consultation $consultation): void
+    {
+        abort_if(
+            $consultation->status->isCancelled(),
+            422,
+            'Konsultasi berstatus Dibatalkan (arsip). Buka kembali konsultasi jika perlu mengirim pesan atau penawaran baru.',
+        );
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, Consultation>
+     */
+    private function sidebarThreads(?Consultation $current = null): \Illuminate\Support\Collection
+    {
+        $activeThreads = Consultation::query()
+            ->with('latestReply.sender')
+            ->withCount('replies')
+            ->where('status', '!=', KonsultasiStatus::Batal->value)
+            ->orderByRaw("CASE WHEN status IN ('baru', 'dibalas') THEN 0 ELSE 1 END")
+            ->latest('updated_at')
+            ->latest('id_konsultasi')
+            ->limit(12)
+            ->get();
+
+        $cancelledThreads = Consultation::query()
+            ->with('latestReply.sender')
+            ->withCount('replies')
+            ->where('status', KonsultasiStatus::Batal->value)
+            ->latest('updated_at')
+            ->latest('id_konsultasi')
+            ->limit(8)
+            ->get();
+
+        $threads = $activeThreads->concat($cancelledThreads);
+
+        if ($current instanceof Consultation && ! $threads->contains('id_konsultasi', $current->getKey())) {
+            $threads = $threads->prepend($current);
+        }
+
+        return $threads->values();
     }
 }

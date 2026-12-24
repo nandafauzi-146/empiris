@@ -7,6 +7,9 @@
         'outbound' => ['Outbound', 'Kegiatan luar ruang dan fun games yang dirancang untuk meningkatkan kebersamaan dengan fasilitator berpengalaman.'],
         'rental-armada' => ['Rental Armada', 'Pilihan bus dan minibus untuk membantu perjalanan kelompok dengan nyaman bersama pengemudi profesional.'],
         'team-building' => ['Team Building', 'Program pengembangan tim dengan aktivitas kolaboratif, sesi refleksi, dan tujuan yang disepakati bersama.'],
+        'kunjungan-industri-edukasi' => ['Kunjungan Industri & Edukasi', 'Program kunjungan perusahaan, pabrik, dan institusi pendidikan dengan fasilitasi audiensi profesional.'],
+        'pelatihan-pengembangan-sdm' => ['Pelatihan & Pengembangan SDM', 'Workshop, pelatihan kepemimpinan, dan pengembangan kapasitas kerja sama tim dengan kurikulum terarah.'],
+        'hiburan-awarding' => ['Hiburan & Awarding', 'Penyelenggaraan malam apresiasi, awarding night, konser intim, dan hiburan panggung berkelas.'],
     ];
     [$serviceTitle, $serviceDescription] = $services[$slug];
     $serviceImage = null;
@@ -35,6 +38,10 @@
             @endif
             <x-consultation-button :href="route('consultation.create')" />
         </section>
+
+        @if ($slug === 'rental-armada')
+            <x-bus-fleet-section />
+        @endif
 
         <section class="content-section content-section-tint">
             <div class="page-shell">

@@ -71,6 +71,29 @@ class Consultation extends Model
             ->oldest('id_balasan');
     }
 
+    public function latestReply(): HasOne
+    {
+        return $this->hasOne(ConsultationReply::class, 'id_konsultasi', 'id_konsultasi')
+            ->latestOfMany('id_balasan');
+    }
+
+    public function needsReplyFromAdmin(): bool
+    {
+        if (! in_array($this->status, [KonsultasiStatus::Baru, KonsultasiStatus::Dibalas], true)) {
+            return false;
+        }
+
+        $latestReply = $this->relationLoaded('latestReply')
+            ? $this->latestReply
+            : $this->latestReply()->with('sender')->first();
+
+        if ($latestReply === null) {
+            return true;
+        }
+
+        return $latestReply->sender?->role !== UserRole::Admin;
+    }
+
     public function project(): HasOne
     {
         return $this->hasOne(Project::class, 'id_konsultasi', 'id_konsultasi');
@@ -80,6 +103,13 @@ class Consultation extends Model
     {
         return $this->hasMany(Penawaran::class, 'id_konsultasi', 'id_konsultasi')
             ->latest('versi');
+    }
+
+    public function meetings(): HasMany
+    {
+        return $this->hasMany(ConsultationMeeting::class, 'id_konsultasi', 'id_konsultasi')
+            ->orderByDesc('tanggal_pertemuan')
+            ->orderByDesc('id_pertemuan');
     }
 
     public function scopeNeedsAdminResponse(Builder $query): Builder

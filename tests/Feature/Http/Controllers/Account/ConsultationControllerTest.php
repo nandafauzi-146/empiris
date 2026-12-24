@@ -346,3 +346,37 @@ it('prevents a client from submitting an account consultation on behalf of anoth
         'id_klien' => $otherClient->id,
     ]);
 });
+
+it('shows cancelled consultation badge and Konsultasi ulang button on user dashboard and prefills repeat consultation', function () {
+    $client = User::factory()->create(['role' => 'klien']);
+    $cancelledConsultation = Consultation::factory()->create([
+        'id_klien' => $client->id,
+        'layanan' => 'Team Building',
+        'tujuan' => 'Bandung',
+        'durasi_hari' => 2,
+        'jumlah_peserta' => 45,
+        'cerita_kebutuhan' => 'Agenda team building tahunan.',
+        'status' => 'batal',
+    ]);
+
+    $this->actingAs($client)
+        ->get(route('account.consultations.index'))
+        ->assertOk()
+        ->assertSeeText($cancelledConsultation->nomor_konsultasi)
+        ->assertSeeText('Dibatalkan')
+        ->assertSeeText('Konsultasi ulang')
+        ->assertSee(route('account.consultations.create', ['ulangi' => $cancelledConsultation->id_konsultasi]), false);
+
+    $this->actingAs($client)
+        ->get(route('account.consultations.create', ['ulangi' => $cancelledConsultation->id_konsultasi]))
+        ->assertOk()
+        ->assertSeeText('Mengulang konsultasi dari')
+        ->assertSee('value="Bandung"', false)
+        ->assertSeeText('Agenda team building tahunan.');
+
+    $this->actingAs($client)
+        ->post(route('account.consultations.replies.store', $cancelledConsultation), [
+            'pesan' => 'Balasan ke arsip',
+        ])
+        ->assertSessionHasErrors('pesan');
+});

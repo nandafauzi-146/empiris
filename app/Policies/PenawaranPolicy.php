@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\KonsultasiStatus;
 use App\Enums\PenawaranStatus;
 use App\Enums\UserRole;
 use App\Models\Penawaran;
@@ -25,7 +26,8 @@ class PenawaranPolicy
     public function update(User $user, Penawaran $offer): bool
     {
         return $user->role === UserRole::Admin
-            && $offer->status === PenawaranStatus::Draft;
+            && $offer->status === PenawaranStatus::Draft
+            && ! $offer->consultation->status->isCancelled();
     }
 
     public function send(User $user, Penawaran $offer): bool
@@ -37,6 +39,7 @@ class PenawaranPolicy
     {
         return $user->role === UserRole::Klien
             && $offer->consultation->id_klien === $user->getKey()
+            && ! $offer->consultation->status->isCancelled()
             && $offer->status === PenawaranStatus::Dikirim
             && ! $offer->hasNewerVersion();
     }

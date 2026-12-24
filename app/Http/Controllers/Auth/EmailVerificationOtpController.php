@@ -7,17 +7,32 @@ use App\Models\User;
 use App\Services\EmailVerificationOtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class EmailVerificationOtpController extends Controller
 {
-    public function notice(): View
+    public function notice(Request $request): View
     {
-        return view('auth.verify-email');
+        $user = $request->user();
+        $verification = $user instanceof User
+            ? DB::table('email_verification_otps')->where('user_id', $user->getKey())->first()
+            : null;
+        $resendCooldownSeconds = $verification !== null && now()->isBefore($verification->resend_available_at)
+            ? max(0, (int) ceil(now()->diffInSeconds($verification->resend_available_at, false)))
+            : 0;
+
+        return view('auth.verify-email', [
+            'resendCooldownSeconds' => $resendCooldownSeconds,
+        ]);
     }
 
     public function verify(Request $request, EmailVerificationOtpService $service): RedirectResponse
     {
+        $request->merge([
+            'otp' => (string) preg_replace('/\s+/', '', (string) $request->input('otp')),
+        ]);
+
         $validated = $request->validate([
             'otp' => ['required', 'string', 'regex:/^\d{6}$/'],
         ], [
@@ -65,6 +80,12 @@ class EmailVerificationOtpController extends Controller
         if (! $service->send($user, isResend: true)) {
             return back()->withErrors([
                 'otp' => 'Tunggu '.config('empirise.email_verification_otp.resend_seconds').' detik sebelum meminta kode OTP baru.',
+            ]);
+        }
+
+        if ($service->lastDeliveryFailed) {
+            return back()->withErrors([
+                'delivery' => 'Gagal mengirim email OTP. Periksa konfigurasi mail server atau log aplikasi, lalu coba kirim ulang.',
             ]);
         }
 

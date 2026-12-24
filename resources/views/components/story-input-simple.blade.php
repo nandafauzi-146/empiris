@@ -1,6 +1,6 @@
 @props([])
 
-<section class="content-section bg-white border-b border-gray-100" id="rencana-ai-beranda"
+<section class="content-section border-b border-neutral-200/80 bg-white dark:border-white/10 dark:bg-[#0d0d11]" id="rencana-ai-beranda"
     x-data="{
         story: '',
         samples: [
@@ -26,14 +26,13 @@
     }">
     <div class="page-shell max-w-3xl mx-auto px-4 sm:px-6">
         <x-section-heading
-            eyebrow="RENCANAKAN BERSAMA AI"
             title="Ceritakan Rencana Anda, AI Kami Memahami Dulu"
             subtitle="Tuliskan kebutuhan rombongan Anda. AI Empirise merancang rekomendasi destinasi dan gambaran rencana instan — gratis, tanpa komitmen."
         />
 
-        <div class="bg-white rounded-3xl shadow-xl border border-gray-200 p-6 sm:p-8">
-            <label for="cerita-beranda" class="block text-sm font-bold text-gray-900 mb-2">
-                Ceritakan Kebutuhan Kegiatan Anda <span class="text-[#D32F2F]">*</span>
+        <div class="bg-white dark:bg-[#16161b] rounded-3xl shadow-none border border-neutral-200/70 dark:border-white/10 p-6 sm:p-8">
+            <label for="cerita-beranda" class="block text-sm font-bold text-neutral-900 dark:text-zinc-100 mb-2">
+                Ceritakan Kebutuhan Kegiatan Anda <span class="text-brand dark:text-rose-400">*</span>
             </label>
 
             <textarea
@@ -43,33 +42,33 @@
                 maxlength="1500"
                 @keydown.ctrl.enter="goToConsultation()"
                 placeholder="Contoh: Kami dari kantor 40 orang ingin gathering di Yogyakarta selama 3 hari, ada team building santai dan wisata kuliner..."
-                class="w-full px-4 py-3.5 text-sm text-gray-900 bg-gray-50/50 border border-gray-300 rounded-2xl focus:ring-2 focus:ring-[#D32F2F]/20 focus:border-[#D32F2F] transition resize-y leading-relaxed"
+                class="w-full px-4 py-3.5 text-sm text-neutral-900 placeholder:text-neutral-600 placeholder:opacity-100 bg-neutral-50/70 hover:bg-white focus:bg-white border border-neutral-300 rounded-2xl focus:ring-2 focus:ring-brand/20 focus:border-brand focus:outline-hidden dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:bg-[#1c1c23] dark:hover:bg-[#22222b] dark:focus:bg-[#1c1c23] dark:border-white/15 dark:focus:ring-rose-400/30 dark:focus:border-rose-400 transition-colors duration-150 resize-y leading-relaxed"
             ></textarea>
 
             <div class="mt-4">
-                <div class="flex items-center gap-1.5 text-xs text-gray-500 font-medium mb-2.5">
-                    <svg class="w-3.5 h-3.5 text-[#D32F2F]" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
+                <div class="flex items-center gap-1.5 text-xs text-neutral-600 dark:text-zinc-400 font-medium mb-2.5">
+                    <svg class="w-3.5 h-3.5 text-brand dark:text-rose-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
                     <span>Inspirasi cepat (klik untuk mencoba langsung):</span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                <div class="flex flex-wrap gap-2.5">
                     <template x-for="(sample, i) in samples" :key="i">
                         <button
                             type="button"
                             @click="applySample(sample.text)"
                             :class="story === sample.text
-                                ? 'bg-[#D32F2F] text-white border-[#D32F2F] shadow-xs'
-                                : 'bg-gray-50 hover:bg-red-50/70 text-gray-700 hover:text-[#D32F2F] border-gray-200 hover:border-red-200'"
-                            class="w-full h-10 px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center transition cursor-pointer text-center truncate"
+                                ? 'bg-brand text-white border-brand shadow-none dark:bg-red-600 dark:border-red-500 dark:text-white'
+                                : 'bg-white text-neutral-700 border-neutral-200/80 shadow-none hover:border-rose-200 hover:bg-rose-50/40 hover:-translate-y-0.5 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.06)] hover:text-brand-700 active:bg-rose-100/60 dark:bg-[#1c1c23] dark:text-zinc-200 dark:border-white/12 dark:hover:shadow-none dark:hover:border-rose-400/45 dark:hover:bg-[#25252f] dark:hover:text-rose-200 dark:active:bg-[#2c2c38]'"
+                            class="min-h-10 px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center justify-center leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-rose-400 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer text-left"
                         >
-                            <span class="truncate" x-text="sample.label"></span>
+                            <span x-text="sample.label"></span>
                         </button>
                     </template>
                 </div>
             </div>
 
             <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <span class="text-xs text-gray-500 flex items-center gap-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <span class="text-xs text-neutral-600 dark:text-zinc-400 flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-neutral-500 dark:text-zinc-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                     </svg>
                     Gratis &bull; Tanpa komitmen biaya &bull; Privasi aman
@@ -78,7 +77,7 @@
                     type="button"
                     @click="goToConsultation()"
                     :disabled="!story || story.trim().length < 10"
-                    class="w-full sm:w-auto h-12 px-8 bg-[#D32F2F] hover:bg-[#B71C1C] text-white font-bold text-sm rounded-xl shadow-md disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 transition-colors"
+                    class="w-full sm:w-auto h-12 px-8 bg-brand hover:bg-brand-hover active:bg-brand-700 text-white font-bold text-sm rounded-xl shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:bg-red-600 dark:hover:bg-red-500 dark:active:bg-red-700 dark:focus-visible:outline-rose-400 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
                 >
                     <span>Lanjutkan</span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

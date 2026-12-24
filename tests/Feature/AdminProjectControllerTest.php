@@ -166,3 +166,79 @@ it('forbids clients from creating admin projects', function () {
         ->post(route('admin.projects.store'))
         ->assertForbidden();
 });
+
+it('filters projects by status, month, and search term and renders installment summary', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $client = User::factory()->create([
+        'role' => UserRole::Klien,
+        'name' => 'Dedi Kurniawan',
+    ]);
+    $consultation = Consultation::factory()->create(['id_klien' => $client->id]);
+    $matchingProject = Project::query()->create([
+        'nomor_proyek' => 'PR-201',
+        'id_konsultasi' => $consultation->id_konsultasi,
+        'id_klien' => $client->id,
+        'nama' => 'Gathering Tahunan PT Logistik Maju',
+        'tgl_mulai' => '2026-12-26',
+        'tgl_selesai' => '2026-12-28',
+        'status' => 'terjadwal',
+        'total_nilai' => 118000000,
+    ]);
+    $matchingProject->terms()->createMany([
+        [
+            'urutan' => 1,
+            'nama' => 'Termin 1 - Uang muka 30%',
+            'nominal' => 35400000,
+            'jatuh_tempo' => '2026-12-01',
+            'status' => 'lunas',
+            'jumlah_dibayar' => 35400000,
+            'tgl_bayar' => '2026-12-01',
+            'bukti_path' => 'bukti-pembayaran/bukti-dp.jpg',
+        ],
+        [
+            'urutan' => 2,
+            'nama' => 'Termin 2 - 40%',
+            'nominal' => 47200000,
+            'jatuh_tempo' => '2026-12-13',
+            'status' => 'lunas',
+            'jumlah_dibayar' => 47200000,
+            'tgl_bayar' => '2026-12-13',
+            'bukti_path' => 'bukti-pembayaran/bukti-t2.jpg',
+        ],
+        [
+            'urutan' => 3,
+            'nama' => 'Termin 3 - Pelunasan 30%',
+            'nominal' => 35400000,
+            'jatuh_tempo' => '2026-12-26',
+            'status' => 'belum_bayar',
+        ],
+    ]);
+
+    $otherConsultation = Consultation::factory()->create(['id_klien' => $client->id]);
+    Project::query()->create([
+        'nomor_proyek' => 'PR-202',
+        'id_konsultasi' => $otherConsultation->id_konsultasi,
+        'id_klien' => $client->id,
+        'nama' => 'Outing Januari',
+        'tgl_mulai' => '2027-01-10',
+        'tgl_selesai' => '2027-01-12',
+        'status' => 'selesai',
+        'total_nilai' => 50000000,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.projects.index', [
+            'status' => 'terjadwal',
+            'bulan' => '2026-12',
+            'q' => 'Logistik',
+        ]))
+        ->assertOk()
+        ->assertSeeText('PR-201')
+        ->assertSeeText('Gathering Tahunan PT Logistik Maju')
+        ->assertSeeText('Dedi Kurniawan')
+        ->assertSeeText('bukti-dp.jpg')
+        ->assertSeeText('Upload bukti')
+        ->assertSeeText('Sisa tagihan')
+        ->assertSeeText('Rp 35.400.000')
+        ->assertDontSeeText('Outing Januari');
+});

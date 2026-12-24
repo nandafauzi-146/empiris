@@ -16,38 +16,37 @@ class WebsiteContentSeeder extends Seeder
     public function run(): void
     {
         $this->seedContent('destinasi', [
-            ['Yogyakarta', 'yogyakarta', 'Kota budaya dengan candi, keraton, kuliner, dan pusat kerajinan yang ramah untuk rombongan besar.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Budaya', 'image' => 'images/destinasi/yogyakarta.png']],
-            ['Solo', 'solo', 'Kota batik dan keraton dengan kuliner khas, pasar tradisional, dan suasana yang tenang.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Budaya', 'image' => 'images/destinasi/solo.png']],
-            ['Semarang', 'semarang', 'Jelajahi kota tua, kekayaan kuliner, dan bangunan bersejarah di Semarang.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Budaya', 'image' => 'images/destinasi/semarang.png']],
-            ['Dieng', 'dieng', 'Nikmati udara pegunungan, telaga, dan lanskap alam dataran tinggi Dieng.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Alam', 'image' => 'images/destinasi/dieng.png']],
-            ['Malang', 'malang', 'Temukan suasana sejuk, wisata alam, dan ragam kuliner khas Malang.', ['wilayah' => 'Jawa Timur', 'kategori' => 'Alam', 'image' => 'images/destinasi/malang.png']],
-            ['Bali', 'bali', 'Rancang perjalanan untuk menikmati alam, budaya, dan pesisir Bali.', ['wilayah' => 'Bali', 'kategori' => 'Alam', 'image' => 'images/destinasi/bali.png']],
-            ['Lombok', 'lombok', 'Jelajahi pantai, pulau-pulau kecil, dan pemandangan Lombok.', ['wilayah' => 'Nusa Tenggara', 'kategori' => 'Alam', 'image' => 'images/destinasi/lombok.png']],
-            ['Labuan Bajo', 'labuan-bajo', 'Mulai perjalanan laut dan jelajahi pesona kepulauan Labuan Bajo.', ['wilayah' => 'Nusa Tenggara', 'kategori' => 'Alam', 'image' => 'images/destinasi/labuan-bajo.png']],
-            ['Bandung', 'bandung', 'Nikmati udara sejuk, suasana kota, dan destinasi sekitar Bandung.', ['wilayah' => 'Jawa Barat', 'kategori' => 'Alam', 'image' => 'images/destinasi/bandung.png']],
-            ['Jakarta', 'jakarta', 'Jelajahi ragam pengalaman kota dan destinasi bersejarah di Jakarta.', ['wilayah' => 'DKI Jakarta', 'kategori' => 'Kota', 'image' => 'images/destinasi/jakarta.png']],
-            ['Banyuwangi', 'banyuwangi', 'Temukan wisata alam dan budaya di ujung timur Pulau Jawa.', ['wilayah' => 'Jawa Timur', 'kategori' => 'Alam', 'image' => 'images/destinasi/banyuwangi.png']],
-            ['Karimunjawa', 'karimunjawa', 'Rencanakan perjalanan ke gugusan pulau dan perairan Karimunjawa.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Alam', 'image' => 'images/destinasi/karimunjawa.png']],
+            ['Yogyakarta', 'yogyakarta', 'Kota budaya dengan candi, keraton, kuliner, dan pusat kerajinan yang ramah untuk rombongan besar.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Budaya', 'kata_kunci' => 'budaya, candi, keraton, kuliner, heritage, rombongan', 'image' => 'images/figma/yogyakarta.png']],
+            ['Solo', 'solo', 'Kota batik dan keraton dengan kuliner khas, pasar tradisional, dan suasana yang tenang.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Budaya', 'kata_kunci' => 'batik, keraton, budaya, kuliner, heritage', 'image' => 'images/figma/solo.png']],
+            ['Semarang', 'semarang', 'Jelajahi kota tua, kekayaan kuliner, dan bangunan bersejarah di Semarang.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Budaya', 'kata_kunci' => 'kota tua, sejarah, kuliner, budaya', 'image' => 'images/figma/semarang.png']],
+            ['Dieng', 'dieng', 'Nikmati udara pegunungan, telaga, dan lanskap alam dataran tinggi Dieng.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Alam', 'kata_kunci' => 'pegunungan, telaga, dataran tinggi, alam, sejuk', 'image' => 'images/figma/dieng.png']],
+            ['Malang', 'malang', 'Temukan suasana sejuk, wisata alam, dan ragam kuliner khas Malang.', ['wilayah' => 'Jawa Timur', 'kategori' => 'Alam', 'kata_kunci' => 'sejuk, wisata alam, kuliner, edukasi, sekolah', 'image' => 'images/figma/malang.png']],
+            ['Bali', 'bali', 'Rancang perjalanan untuk menikmati alam, budaya, dan pesisir Bali.', ['wilayah' => 'Bali', 'kategori' => 'Alam', 'kata_kunci' => 'alam, budaya, pantai, pesisir, studi lapangan', 'image' => 'images/figma/bali.png']],
+            ['Lombok', 'lombok', 'Jelajahi pantai, pulau-pulau kecil, dan pemandangan Lombok.', ['wilayah' => 'Nusa Tenggara', 'kategori' => 'Alam', 'kata_kunci' => 'pantai, pulau, snorkeling, alam, team building', 'image' => 'images/figma/lombok.png']],
+            ['Labuan Bajo', 'labuan-bajo', 'Mulai perjalanan laut dan jelajahi pesona kepulauan Labuan Bajo.', ['wilayah' => 'Nusa Tenggara', 'kategori' => 'Alam', 'kata_kunci' => 'laut, kepulauan, retreat, team building, pesisir', 'image' => 'images/figma/labuan-bajo.png']],
+            ['Bandung', 'bandung', 'Nikmati udara sejuk, suasana kota, dan destinasi sekitar Bandung.', ['wilayah' => 'Jawa Barat', 'kategori' => 'Alam', 'kata_kunci' => 'sejuk, kota, rapat kerja, alam, kuliner', 'image' => 'images/figma/bandung.png']],
+            ['Jakarta', 'jakarta', 'Jelajahi ragam pengalaman kota dan destinasi bersejarah di Jakarta.', ['wilayah' => 'DKI Jakarta', 'kategori' => 'Kota', 'kata_kunci' => 'kota, sejarah, kunjungan kerja, urban', 'image' => 'images/figma/jakarta.png']],
+            ['Banyuwangi', 'banyuwangi', 'Temukan wisata alam dan budaya di ujung timur Pulau Jawa.', ['wilayah' => 'Jawa Timur', 'kategori' => 'Alam', 'kata_kunci' => 'alam, budaya, pesisir, adventure', 'image' => 'images/figma/banyuwangi.png']],
+            ['Karimunjawa', 'karimunjawa', 'Rencanakan perjalanan ke gugusan pulau dan perairan Karimunjawa.', ['wilayah' => 'Jawa Tengah & DIY', 'kategori' => 'Alam', 'kata_kunci' => 'pulau, perairan, snorkeling, pantai, pesisir', 'image' => 'images/figma/karimunjawa.png']],
         ]);
 
         $this->seedContent('layanan', [
-            ['Tour & Wisata', 'tour-wisata', 'Perjalanan wisata domestik dan internasional dengan itinerary yang disesuaikan.', ['icon' => 'map']],
-            ['Event & Gathering', 'event-gathering', 'Perencanaan acara perusahaan, gathering, dan perayaan dari konsep hingga pelaksanaan.', ['icon' => 'calendar']],
-            ['Outbound', 'outbound', 'Program outbound dan fun games dengan fasilitator berpengalaman.', ['icon' => 'gamepad']],
-            ['Rental Armada', 'rental-armada', 'Bus dan minibus untuk perjalanan kelompok bersama pengemudi profesional.', ['icon' => 'bus']],
-            ['Team Building', 'team-building', 'Kegiatan kolaboratif untuk mengembangkan kerja sama dan kebersamaan tim.', ['icon' => 'users']],
-            ['Kunjungan Industri & Edukasi', 'kunjungan-industri-edukasi', 'Program kunjungan perusahaan, pabrik, dan institusi pendidikan dengan fasilitasi audiensi profesional.', ['icon' => 'building']],
-            ['Pelatihan & Pengembangan SDM', 'pelatihan-pengembangan-sdm', 'Workshop, pelatihan kepemimpinan, dan pengembangan kapasitas kerja sama tim dengan kurikulum terarah.', ['icon' => 'award']],
-            ['Hiburan & Awarding', 'hiburan-awarding', 'Penyelenggaraan malam apresiasi, awarding night, konser intim, dan hiburan panggung berkelas.', ['icon' => 'sparkles']],
+            ['Tour & Wisata', 'tour-wisata', 'Perjalanan wisata domestik dan internasional dengan itinerary yang disesuaikan untuk rombongan perusahaan, kampus, dan komunitas.', ['icon' => 'map', 'image' => 'images/packages/paket-budaya.webp']],
+            ['Event & Gathering', 'event-gathering', 'Perencanaan acara perusahaan, family gathering, dan perayaan korporat mulai dari konsep hingga pelaksanaan di lapangan.', ['icon' => 'calendar', 'image' => 'images/portfolios/korporat-gathering-tahunan-1.webp']],
+            ['Outbound', 'outbound', 'Program outbound dan fun games interaktif bersama fasilitator berpengalaman untuk membangun keakraban peserta.', ['icon' => 'gamepad', 'image' => 'images/portfolios/instansi-outbound-pegawai-1.webp']],
+            ['Rental Armada', 'rental-armada', 'Penyewaan bus pariwisata, hiace, dan minibus nyaman bersama pengemudi profesional untuk perjalanan kelompok.', ['icon' => 'bus', 'image' => 'images/bus/big-bus.webp']],
+            ['Team Building', 'team-building', 'Modul penguatan kolaborasi, komunikasi tim, dan sesi refleksi terarah yang selaras dengan target organisasi.', ['icon' => 'users', 'image' => 'images/portfolios/korporat-team-building-1.webp']],
+            ['Kunjungan Industri & Edukasi', 'kunjungan-industri-edukasi', 'Program kunjungan perusahaan, pabrik, dan institusi pendidikan dengan koordinasi audiensi yang tertata rapi.', ['icon' => 'building', 'image' => 'images/portfolios/kampus-studi-arsitektur-1.webp']],
+            ['Pelatihan & Pengembangan SDM', 'pelatihan-pengembangan-sdm', 'Workshop, pelatihan kepemimpinan, dan pengembangan kapasitas kerja sama tim dengan kurikulum terarah.', ['icon' => 'award', 'image' => 'images/portfolios/instansi-rapat-kerja-2.webp']],
+            ['Hiburan & Awarding', 'hiburan-awarding', 'Penyelenggaraan malam apresiasi, awarding night, konser intim, dan hiburan panggung berkelas.', ['icon' => 'sparkles', 'image' => 'images/portfolios/korporat-gathering-tahunan-4.webp']],
         ]);
 
         $this->seedContent('portofolio', [
-            ['Rapat Kerja Nasional Instansi', 'rapat-kerja-nasional-instansi', null, ['lokasi' => 'Bandung', 'kategori' => 'Instansi', 'tahun' => '2025', 'image' => 'images/destinasi/bandung.png']],
-            ['Gathering Tahunan 400 Karyawan', 'gathering-tahunan-400-karyawan', null, ['lokasi' => 'Yogyakarta', 'kategori' => 'Korporat', 'tahun' => '2024', 'image' => 'images/destinasi/yogyakarta.png']],
-            ['Studi Lapangan Mahasiswa Arsitektur', 'studi-lapangan-mahasiswa-arsitektur', null, ['lokasi' => 'Bali', 'kategori' => 'Kampus', 'tahun' => '2024', 'image' => 'images/destinasi/bali.png']],
-            ['Outbound Pegawai Dinas', 'outbound-pegawai-dinas', null, ['lokasi' => 'Bogor', 'kategori' => 'Instansi', 'tahun' => '2023', 'image' => 'images/destinasi/malang.png']],
-            ['Team Building Startup Teknologi', 'team-building-startup-teknologi', null, ['lokasi' => 'Labuan Bajo', 'kategori' => 'Korporat', 'tahun' => '2025', 'image' => 'images/destinasi/labuan-bajo.png']],
-            ['Wisuda & Wisata Angkatan', 'wisuda-wisata-angkatan', null, ['lokasi' => 'Malang', 'kategori' => 'Kampus', 'tahun' => '2025', 'image' => 'images/destinasi/malang.png']],
+            ['Rapat Kerja Nasional Instansi', 'rapat-kerja-nasional-instansi', 'Koordinasi penuh rapat kerja nasional lintas unit selama tiga hari di Bandung, mulai dari tata ruang sidang, akomodasi, hingga sesi ramah tamah.', ['lokasi' => 'Bandung', 'kategori' => 'Instansi', 'tahun' => '2025', 'image' => 'images/portfolios/instansi-rapat-kerja-1.webp']],
+            ['Gathering Tahunan 400 Karyawan', 'gathering-tahunan-400-karyawan', 'Pengelolaan gathering tahunan 400 karyawan di Yogyakarta dengan alur registrasi terstruktur, permainan interaktif, dan malam apresiasi.', ['lokasi' => 'Yogyakarta', 'kategori' => 'Korporat', 'tahun' => '2024', 'image' => 'images/portfolios/korporat-gathering-tahunan-1.webp']],
+            ['Studi Lapangan Mahasiswa Arsitektur', 'studi-lapangan-mahasiswa-arsitektur', 'Pendampingan perjalanan akademik mahasiswa arsitektur di Bali untuk observasi bangunan vernakular, tata kawasan budaya, dan diskusi lapangan.', ['lokasi' => 'Bali', 'kategori' => 'Kampus', 'tahun' => '2024', 'image' => 'images/portfolios/kampus-studi-arsitektur-1.webp']],
+            ['Outbound Pegawai Dinas', 'outbound-pegawai-dinas', 'Program outbound sehari penuh untuk 200 pegawai dengan 12 fasilitator.', ['lokasi' => 'Bogor', 'kategori' => 'Instansi', 'tahun' => '2023', 'image' => 'images/portfolios/instansi-outbound-pegawai-1.webp']],
+            ['Team Building Startup Teknologi', 'team-building-startup-teknologi', 'Retreat dan team building perusahaan teknologi di Labuan Bajo yang memadukan sesi strategi tim, dinamika kelompok, dan eksplorasi kepulauan.', ['lokasi' => 'Labuan Bajo', 'kategori' => 'Korporat', 'tahun' => '2025', 'image' => 'images/portfolios/korporat-team-building-1.webp']],
         ]);
 
         $this->seedContent('klien', [
@@ -62,6 +61,7 @@ class WebsiteContentSeeder extends Seeder
             ['PN Wates', 'pn-wates', null, ['bagian' => 'beranda']],
             ['Ngatmombilung', 'ngatmombilung', null, ['bagian' => 'beranda']],
             ['Pendheza', 'pendheza', null, ['bagian' => 'beranda']],
+            ['Lembaga Yogya', 'lembaga-yogya', null, ['bagian' => 'beranda']],
             ['Kemendikdasmen', 'kemendikdasmen', null, ['bagian' => 'beranda']],
             ['KAI', 'kai', null, ['bagian' => 'beranda']],
             ['Pertamina', 'pertamina', null, ['bagian' => 'beranda']],
@@ -101,9 +101,9 @@ class WebsiteContentSeeder extends Seeder
         ]);
 
         $this->seedContent('tim', [
-            ['Management Team', 'management-team', 'Juru pikir dan juru lambak.', []],
-            ['Operations Team', 'operations-team', 'Penganut Faham “Oke, siap!”.', []],
-            ['Support Team', 'support-team', 'Penganut Faham “Oke, bisa!”.', []],
+            ['Management Team', 'management-team', 'Juru pikir dan juru lambak.', ['image' => 'images/portfolios/instansi-rapat-kerja-2.webp']],
+            ['Operations Team', 'operations-team', 'Penganut Faham “Oke, siap!”.', ['image' => 'images/portfolios/instansi-outbound-pegawai-1.webp']],
+            ['Support Team', 'support-team', 'Penganut Faham “Oke, bisa!”.', ['image' => 'images/portfolios/korporat-team-building-1.webp']],
         ]);
     }
 
@@ -113,7 +113,7 @@ class WebsiteContentSeeder extends Seeder
     private function seedContent(string $type, array $records): void
     {
         foreach ($records as $index => [$title, $slug, $description, $metadata]) {
-            $contentExists = AdminContent::query()
+            $existing = AdminContent::query()
                 ->where('jenis', $type)
                 ->where(function (Builder $query) use ($slug, $title): void {
                     $query->where('slug', $slug)
@@ -122,9 +122,41 @@ class WebsiteContentSeeder extends Seeder
                                 ->where('judul', $title);
                         });
                 })
-                ->exists();
+                ->first();
 
-            if ($contentExists) {
+            if ($existing !== null) {
+                $existingMeta = is_array($existing->metadata) ? $existing->metadata : [];
+                $updatedMeta = $existingMeta;
+                $needsUpdate = false;
+
+                if (! filled($existing->deskripsi) && filled($description)) {
+                    $existing->deskripsi = $description;
+                    $needsUpdate = true;
+                }
+
+                if (array_key_exists('contoh', $updatedMeta)) {
+                    unset($updatedMeta['contoh']);
+                    $needsUpdate = true;
+                }
+
+                foreach ($metadata as $key => $value) {
+                    $currentVal = $updatedMeta[$key] ?? null;
+                    $isOldPortfolioFigma = $type === 'portofolio'
+                        && $key === 'image'
+                        && is_string($currentVal)
+                        && str_starts_with($currentVal, 'images/figma/');
+
+                    if (! filled($currentVal) || $isOldPortfolioFigma) {
+                        $updatedMeta[$key] = $value;
+                        $needsUpdate = true;
+                    }
+                }
+
+                if ($needsUpdate) {
+                    $existing->metadata = $updatedMeta;
+                    $existing->save();
+                }
+
                 continue;
             }
 
@@ -133,7 +165,7 @@ class WebsiteContentSeeder extends Seeder
                 'judul' => $title,
                 'slug' => $slug,
                 'deskripsi' => $description,
-                'metadata' => ['contoh' => true, ...$metadata],
+                'metadata' => $metadata,
                 'status' => 'tampil',
                 'aktif' => true,
                 'urutan' => $index + 1,

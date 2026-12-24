@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminContent;
+use App\Support\DestinationPackageCatalog;
 use Illuminate\Contracts\View\View;
 
 class DestinationController extends Controller
@@ -41,7 +42,7 @@ class DestinationController extends Controller
                     'category' => $destination[2],
                     'slug' => $slug,
                     'description' => $destination[3],
-                    'image' => 'images/destinasi/'.$slug.'.png',
+                    'image' => 'images/figma/'.$slug.'.png',
                 ])
             : $managed
                 ->where('aktif', true)
@@ -57,7 +58,7 @@ class DestinationController extends Controller
                         'category' => $this->metadataValue($metadata, ['category', 'kategori'], 'Wisata'),
                         'slug' => $slug,
                         'description' => $content->deskripsi ?? '',
-                        'image' => $this->metadataValue($metadata, ['image', 'gambar'], 'images/destinasi/solo.png'),
+                        'image' => $this->metadataValue($metadata, ['image', 'gambar'], 'images/figma/solo.png'),
                     ];
                 });
 
@@ -84,7 +85,7 @@ class DestinationController extends Controller
                 'category' => $this->metadataValue($metadata, ['category', 'kategori'], 'Wisata'),
                 'slug' => $slug,
                 'description' => $managed->deskripsi ?? '',
-                'image' => $this->metadataValue($metadata, ['image', 'gambar'], 'images/destinasi/solo.png'),
+                'image' => $this->metadataValue($metadata, ['image', 'gambar'], 'images/figma/solo.png'),
             ];
         } elseif ($managedContents->isNotEmpty()) {
             abort(404);
@@ -96,13 +97,59 @@ class DestinationController extends Controller
                 'category' => $category,
                 'slug' => $slug,
                 'description' => $description,
-                'image' => 'images/destinasi/'.$slug.'.png',
+                'image' => 'images/figma/'.$slug.'.png',
             ];
         } else {
             abort(404);
         }
 
-        return view('pages.destinations.show', ['destination' => $destination]);
+        $otherDestinations = ($managedContents->isNotEmpty()
+            ? $managedContents
+                ->where('aktif', true)
+                ->where('status', 'tampil')
+                ->sortBy(['urutan', 'judul'])
+                ->map(function (AdminContent $content): array {
+                    $itemSlug = $content->slug ?: str($content->judul)->slug()->toString();
+                    $itemMeta = $content->metadata ?? [];
+
+                    return [
+                        'name' => $content->judul,
+                        'slug' => $itemSlug,
+                        'image' => $this->metadataValue($itemMeta, ['image', 'gambar'], 'images/figma/solo.png'),
+                    ];
+                })
+            : collect(self::defaultCitySummaries()))
+            ->reject(fn (array $item): bool => $item['slug'] === $slug)
+            ->take(4)
+            ->values();
+
+        return view('pages.destinations.show', [
+            'destination' => $destination,
+            'packages' => DestinationPackageCatalog::forCity($destination),
+            'regularPackages' => DestinationPackageCatalog::regularForCity($destination),
+            'customPackage' => DestinationPackageCatalog::customForCity($destination),
+            'otherDestinations' => $otherDestinations,
+        ]);
+    }
+
+    /**
+     * @return list<array{name: string, slug: string, image: string, region: string, category: string}>
+     */
+    public static function defaultCitySummaries(): array
+    {
+        $summaries = [];
+
+        foreach (self::DEFAULT_DESTINATIONS as $slug => [$name, $region, $category]) {
+            $summaries[] = [
+                'name' => $name,
+                'slug' => $slug,
+                'region' => $region,
+                'category' => $category,
+                'image' => 'images/figma/'.$slug.'.png',
+            ];
+        }
+
+        return $summaries;
     }
 
     /**

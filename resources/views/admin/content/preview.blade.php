@@ -47,7 +47,7 @@
             @case('destinasi')
                 <section class="destination-detail-hero">
                     <img
-                        src="{{ $previewImageUrl ?? asset('images/destinasi/solo.png') }}"
+                        src="{{ $previewImageUrl ?? asset('images/figma/solo.png') }}"
                         alt=""
                         data-preview-public-image
                     >
@@ -121,7 +121,7 @@
                             </p>
                             <p class="portfolio-card-meta" data-preview-public-image-meta @if (! $previewImageUrl) hidden @endif>
                                 <span class="portfolio-card-location">
-                                    <img src="{{ asset('images/destinasi/icon-pin.svg') }}" alt="" aria-hidden="true">
+                                    <img src="{{ asset('images/figma/icon-pin.svg') }}" alt="" aria-hidden="true">
                                     <span data-preview-public-image-location>{{ $previewLocation ?: 'Lokasi' }}</span>
                                 </span>
                             </p>
@@ -173,7 +173,14 @@
             @case('tim')
                 <div class="about-team-grid">
                     <article>
-                        <div class="about-team-photo" aria-hidden="true"></div>
+                        <div class="about-team-photo overflow-hidden" aria-hidden="true">
+                            <img
+                                class="h-full w-full object-cover"
+                                @if ($previewImageUrl) src="{{ $previewImageUrl }}" @else hidden @endif
+                                alt=""
+                                data-preview-public-image
+                            >
+                        </div>
                         <div>
                             <h3 data-preview-public-title>{{ $previewTitle ?: 'Nama tim' }}</h3>
                             <p data-preview-public-description>{{ $previewDescription ?: 'Deskripsi tim akan tampil di sini.' }}</p>

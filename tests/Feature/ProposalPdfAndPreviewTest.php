@@ -48,7 +48,7 @@ it('allows admin to download proposal pdf and view preview', function () {
         ->assertSeeText('Empirise Jalan-Jalan')
         ->assertSeeText('Proposal Solo Wisata Budaya')
         ->assertSeeText('Paket Wisata Solo 2 Hari')
-        ->assertSee(asset('images/destinasi/hero-solo.png'), false)
+        ->assertSee(asset('images/figma/hero-solo.png'), false)
         ->assertSeeText('Sampul ilustrasi')
         ->assertSeeText('Pemahaman Kebutuhan')
         ->assertSeeText('Rencana Kegiatan')
@@ -312,7 +312,7 @@ it('returns JSON for image changes and renders the changed cover in the proposal
 
     $this->get(route('admin.consultations.offers.preview', [$consultation, $offer]))
         ->assertOk()
-        ->assertSee(asset('images/destinasi/hero-solo.png'), false);
+        ->assertSee(asset('images/figma/hero-solo.png'), false);
     Storage::disk('public')->assertMissing($photo->path);
 });
 

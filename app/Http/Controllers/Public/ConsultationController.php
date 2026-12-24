@@ -19,14 +19,21 @@ class ConsultationController extends Controller
 {
     public function create(Request $request): View|RedirectResponse
     {
-        // Klien yang sudah login dan terverifikasi → form konsultasi akun (bawa preferensi dari halaman publik)
-        if ($request->user()?->role === UserRole::Klien && $request->user()->hasVerifiedEmail()) {
-            return redirect()->route('account.consultations.create', $request->query());
-        }
+        $validServices = [
+            'Tour & Wisata',
+            'Event & Gathering',
+            'Outbound',
+            'Rental Armada',
+            'Team Building',
+            'Kunjungan Industri & Edukasi',
+            'Pelatihan & Pengembangan SDM',
+            'Hiburan & Awarding',
+        ];
+        $requestedService = (string) $request->query('layanan', '');
 
         return view('pages.consultation.create', [
-            'selectedService' => $request->query('layanan') === 'Rental Armada'
-                ? 'Rental Armada'
+            'selectedService' => in_array($requestedService, $validServices, true)
+                ? $requestedService
                 : '',
         ]);
     }

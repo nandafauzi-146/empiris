@@ -42,7 +42,7 @@
                                 <p id="email-error" class="form-error" role="alert">{{ $message }}</p>
                             @enderror
                         </div>
-                        <button class="button-primary auth-submit" type="submit">Kirim kode OTP</button>
+                        <button class="button-primary auth-submit" type="submit" data-submit-loading="Mengirim OTP...">Kirim kode OTP</button>
                         <p class="auth-switch">
                             Sudah punya kode OTP? <a href="{{ route('password.reset') }}">Masukkan kode</a>
                         </p>
